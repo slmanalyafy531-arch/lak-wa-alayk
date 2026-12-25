@@ -75,6 +75,7 @@
     .pill-btn.active { border-color: var(--primary); color: var(--primary); background: rgba(0,122,255,0.08); }
     .img-preview { width: 100%; max-height: 200px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; background: var(--bg-sec); }
     .photo-badge { background: none; border: none; font-size: 16px; cursor: pointer; padding: 2px 4px; vertical-align: middle; }
+    .status-box { padding: 14px; border-radius: 12px; background: var(--bg-sec); border: 1px solid var(--border); margin-bottom: 14px; text-align: center; line-height: 1.6; }
     @media print { body { height: auto; overflow: visible; } .no-print { display: none !important; } }
   </style>
 </head>
@@ -165,7 +166,7 @@
       <button class="drawer-item" onclick="document.getElementById('importFile').click()">♻️ استرجاع قاعدة البيانات</button>
       <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
       <button class="drawer-item" onclick="openSettings()">⚙️ الإعدادات والعملات</button>
-      <button class="drawer-item" onclick="openActivationModal()">🔑 تفعيل / تجديد الاشتراك</button>
+      <button class="drawer-item" onclick="openActivationModal()">⭐ الاشتراك والتفعيل</button>
       <button class="drawer-item" onclick="contactSupport()">💬 للتواصل والدعم</button>
       <button class="drawer-item" onclick="openAbout()">ℹ️ حول البرنامج</button>
     </div>
@@ -184,7 +185,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBuYqkoNWF61R9imYac2oEIvLwUH7Evi90",
@@ -206,8 +207,10 @@ const FREE_LIMIT = 200;
 
 let state = {
   deviceId: '',
-  activated: false,
-  expiresAt: null, // null = دائم، رقم = تاريخ انتهاء بالملي ثانية
+  userName: '',
+  userPhone: '',
+  subStatus: 'free', // free | pending | approved | rejected
+  expiresAt: null,
   dark: false,
   privacy: false,
   sortAsc: false,
@@ -234,7 +237,6 @@ let state = {
 let currentAccId = null;
 let tempImageData = null;
 
-// --- IndexedDB Storage ---
 function openIDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open('LakWaAlaykDB', 1);
@@ -274,13 +276,13 @@ const fmt = (m) => state.privacy ? '••••' : Math.abs(fromMinor(m)).toLoc
 function genDeviceId() { return 'LW-' + Math.floor(10000 + Math.random() * 90000); }
 
 function isSubscriptionActive() {
-  if (!state.activated) return false;
+  if (state.subStatus !== 'approved') return false;
   if (state.expiresAt && Date.now() >= state.expiresAt) return false;
   return true;
 }
 
 function isSubscriptionExpired() {
-  return state.activated && state.expiresAt && Date.now() >= state.expiresAt;
+  return state.subStatus === 'approved' && state.expiresAt && Date.now() >= state.expiresAt;
 }
 
 async function loadState() {
@@ -295,7 +297,7 @@ async function loadState() {
   if (!state.deviceId) state.deviceId = genDeviceId();
   if (state.dark) document.body.classList.add('dark');
   await saveState();
-  syncSupportPhone();
+  syncCloudStatus(false);
 }
 
 async function saveState() {
@@ -303,22 +305,45 @@ async function saveState() {
   catch (e) { showToast('تعذر الحفظ، تحقق من المساحة'); }
 }
 
-async function syncSupportPhone() {
-  if (!fbDb || !navigator.onLine) return;
+// --- مزامنة حالة الاشتراك ورقم الدعم من Firebase تلقائياً ---
+window.syncCloudStatus = async (notify = false) => {
+  if (!fbDb || !navigator.onLine) {
+    if (notify) showToast('يجب توفر اتصال بالإنترنت للتحديث');
+    return;
+  }
   try {
-    const snap = await getDoc(doc(fbDb, 'settings', 'app'));
-    if (snap.exists() && snap.data().supportPhone) {
-      state.supportPhone = snap.data().supportPhone;
-      await saveState();
+    const setSnap = await getDoc(doc(fbDb, 'settings', 'app'));
+    if (setSnap.exists() && setSnap.data().supportPhone) {
+      state.supportPhone = setSnap.data().supportPhone;
     }
-  } catch (e) {}
-}
+
+    const devSnap = await getDoc(doc(fbDb, 'devices', state.deviceId));
+    if (devSnap.exists()) {
+      const d = devSnap.data();
+      state.subStatus = d.status || 'free';
+      state.expiresAt = d.expiresAt || null;
+      if (d.name) state.userName = d.name;
+      if (d.phone) state.userPhone = d.phone;
+    }
+    await saveState();
+    renderHome();
+    if (notify) {
+      if (isSubscriptionActive()) showToast('اشتراكك مفعّل الآن بنجاح 🎉');
+      else if (state.subStatus === 'pending') showToast('طلبك ما زال قيد المراجعة من الإدارة');
+      else if (state.subStatus === 'rejected') showToast('تم رفض أو إيقاف الطلب، تواصل مع الإدارة');
+      else showToast('تم تحديث الحالة');
+      openActivationModal(false);
+    }
+  } catch (e) {
+    if (notify) showToast('تعذر الاتصال بالسيرفر');
+  }
+};
 
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.style.display = 'block';
-  setTimeout(() => t.style.display = 'none', 2500);
+  setTimeout(() => t.style.display = 'none', 2600);
 }
 
 function activeTxCount() { return state.transactions.filter(t => !t.deleted).length; }
@@ -339,7 +364,6 @@ function getAccStats(accId) {
   return { count: txs.length, bal };
 }
 
-// --- ضغط صورة الفاتورة تلقائياً ---
 window.handleImageFile = (e) => {
   const file = e.target.files[0];
   e.target.value = '';
@@ -395,8 +419,10 @@ window.renderHome = () => {
     } else {
       badgeTxt = `النسخة الدائمة مفعلة ✅ (${state.deviceId})`;
     }
+  } else if (state.subStatus === 'pending') {
+    badgeTxt = `طلب التفعيل قيد المراجعة ⏳ (${state.deviceId})`;
   } else if (isSubscriptionExpired()) {
-    badgeTxt = `انتهى الاشتراك ⚠️ يرجى التجديد (${state.deviceId})`;
+    badgeTxt = `انتهى الاشتراك ⚠️ يرجى التجديد`;
   } else {
     badgeTxt = `النسخة المجانية: ${activeTxCount()}/${FREE_LIMIT} عملية (${state.deviceId})`;
   }
@@ -762,62 +788,92 @@ window.addCustomCurrency = async () => {
   await saveState(); showToast('تمت إضافة العملة');
 };
 
+// --- شاشة الاشتراك والتفعيل بالاسم ورقم الجوال ---
 window.openActivationModal = (locked = false) => {
   closeDrawer();
+  const active = isSubscriptionActive();
   const expired = isSubscriptionExpired();
+  const waMsg = `السلام عليكم، أرسلت طلب تفعيل تطبيق (لك وعليك).\nالاسم: ${state.userName || '-'}\nالجوال: ${state.userPhone || '-'}\nمعرف الجهاز: ${state.deviceId}`;
+  const waUrl = `https://wa.me/${state.supportPhone}?text=${encodeURIComponent(waMsg)}`;
+
+  if (active) {
+    const expTxt = state.expiresAt
+      ? `صالح حتى: <b>${new Date(state.expiresAt).toISOString().slice(0,10)}</b>`
+      : '<b>اشتراك دائم (مدى الحياة)</b>';
+    showModal(`
+      <h2>حالة الاشتراك <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+      <div class="status-box">
+        <div style="font-size:20px;font-weight:800;color:var(--green);">اشتراكك مفعّل ✅</div>
+        <div style="margin-top:6px;">${expTxt}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">${escapeHtml(state.userName)} • ${escapeHtml(state.userPhone)}</div>
+      </div>
+      <button class="btn-sec" style="width:100%;" onclick="syncCloudStatus(true)">تحديث حالة الاشتراك</button>
+    `);
+    return;
+  }
+
+  if (state.subStatus === 'pending') {
+    showModal(`
+      <h2>طلب التفعيل قيد المراجعة <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+      <div class="status-box">
+        <div style="font-size:18px;font-weight:800;color:var(--primary);">⏳ تم إرسال طلبك للإدارة</div>
+        <div style="font-size:14px;color:var(--muted);margin-top:6px;">الاسم: <b>${escapeHtml(state.userName)}</b><br>الجوال: <b>${escapeHtml(state.userPhone)}</b></div>
+        <div style="font-size:13px;color:var(--muted);margin-top:8px;">بمجرد سداد الاشتراك وموافقة الإدارة، اضغط على زر التحديث بالأسفل.</div>
+      </div>
+      <button class="btn-primary" style="margin-bottom:10px;" onclick="syncCloudStatus(true)">🔄 تحديث حالة الاشتراك الآن</button>
+      <a href="${waUrl}" target="_blank" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;">💬 تواصل مع الإدارة عبر واتساب</a>
+    `);
+    return;
+  }
+
   const title = expired
     ? 'انتهى اشتراكك، يرجى التجديد'
-    : (locked ? 'انتهى الحد المجاني (200 عملية)' : 'تفعيل / تجديد الاشتراك');
-  const waMsg = `السلام عليكم، أرغب بتفعيل أو تجديد اشتراك تطبيق (لك وعليك).\nرقم معرف جهازي: ${state.deviceId}`;
-  const waUrl = `https://wa.me/${state.supportPhone}?text=${encodeURIComponent(waMsg)}`;
+    : (state.subStatus === 'rejected' ? 'تم إيقاف/رفض الاشتراك' : (locked ? 'انتهى الحد المجاني (200 عملية)' : 'طلب تفعيل الاشتراك'));
+
   showModal(`
     <h2>${title} <button class="icon-btn" onclick="closeModal()">✕</button></h2>
-    <p style="font-size:14px;color:var(--muted);line-height:1.6;">
-      بياناتك محفوظة بأمان. للتفعيل أو التجديد (شهري / سنوي / دائم)، تواصل مع الإدارة عبر واتساب للحصول على كود التفعيل السحابي:
+    <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-top:0;">
+      أدخل اسمك ورقم جوالك لإرسال طلب التفعيل مباشرة إلى إدارة التطبيق، ثم تواصل معنا عبر واتساب لإتمام السداد والتفعيل الفوري:
     </p>
-    <div style="background:var(--bg-sec);padding:12px;border-radius:12px;text-align:center;font-size:20px;font-weight:800;letter-spacing:1px;margin-bottom:12px;">${state.deviceId}</div>
-    <a href="${waUrl}" target="_blank" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;margin-bottom:14px;">تواصل مع الإدارة عبر واتساب</a>
-    <div class="field"><label>أدخل كود التفعيل</label><input id="actCode" placeholder="مثال: LAK-XXXXXX" style="text-transform:uppercase;" /></div>
-    <button id="actBtn" class="btn-primary" onclick="verifyActivation()">تفعيل الآن</button>
+    <div class="field"><label>الاسم الكامل / اسم المحل</label><input id="reqName" value="${escapeHtml(state.userName)}" placeholder="مثال: محمد اليافعي" /></div>
+    <div class="field"><label>رقم الجوال (واتساب)</label><input id="reqPhone" type="tel" value="${escapeHtml(state.userPhone)}" placeholder="مثال: 96777XXXXXXX" /></div>
+    <button id="reqBtn" class="btn-primary" style="margin-bottom:10px;" onclick="submitSubRequest()">إرسال طلب التفعيل</button>
+    <a href="${waUrl}" target="_blank" class="btn-sec" style="display:block;text-align:center;text-decoration:none;">💬 تواصل مع الإدارة عبر واتساب</a>
   `);
 };
 
-window.verifyActivation = async () => {
-  const code = document.getElementById('actCode').value.trim().toUpperCase();
-  if (!code) return showToast('أدخل كود التفعيل');
-  if (!navigator.onLine || !fbDb) return showToast('يجب توفر اتصال بالإنترنت للتحقق من الكود');
+window.submitSubRequest = async () => {
+  const name = document.getElementById('reqName').value.trim();
+  const phone = document.getElementById('reqPhone').value.trim();
+  if (!name) return showToast('أدخل الاسم الكامل');
+  if (!phone || phone.length < 7) return showToast('أدخل رقم جوال صحيح');
+  if (!navigator.onLine || !fbDb) return showToast('يجب توفر اتصال بالإنترنت لإرسال الطلب');
 
-  const btn = document.getElementById('actBtn');
-  btn.disabled = true; btn.textContent = 'جاري التحقق...';
+  const btn = document.getElementById('reqBtn');
+  btn.disabled = true; btn.textContent = 'جاري إرسال الطلب...';
 
   try {
-    const ref = doc(fbDb, 'codes', code);
-    const snap = await getDoc(ref);
-    if (!snap.exists()) {
-      showToast('كود التفعيل غير صحيح');
-    } else if (snap.data().used === true) {
-      showToast('هذا الكود مستخدم مسبقاً على جهاز آخر');
-    } else {
-      const days = Number(snap.data().durationDays || 0);
-      let newExpiresAt = null;
-      if (days > 0) {
-        const base = (state.activated && state.expiresAt && state.expiresAt > Date.now())
-          ? state.expiresAt
-          : Date.now();
-        newExpiresAt = base + (days * 24 * 60 * 60 * 1000);
-      }
-      await updateDoc(ref, { used: true, deviceId: state.deviceId, usedAt: serverTimestamp() });
-      state.activated = true;
-      state.expiresAt = newExpiresAt;
-      await saveState();
-      closeModal();
-      renderHome();
-      showToast(days > 0 ? `تم تفعيل الاشتراك لمدة ${days} يوم بنجاح 🎉` : 'تم تفعيل النسخة الدائمة بنجاح 🎉');
-    }
+    await setDoc(doc(fbDb, 'devices', state.deviceId), {
+      deviceId: state.deviceId,
+      name,
+      phone,
+      status: 'pending',
+      expiresAt: null,
+      requestedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    state.userName = name;
+    state.userPhone = phone;
+    state.subStatus = 'pending';
+    state.expiresAt = null;
+    await saveState();
+    renderHome();
+    openActivationModal(false);
+    showToast('تم إرسال طلبك للإدارة بنجاح ✅');
   } catch (e) {
-    showToast('حدث خطأ أثناء التحقق، حاول مجدداً');
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'تفعيل الآن'; }
+    showToast('تعذر إرسال الطلب، تأكد من الاتصال');
+    if (btn) { btn.disabled = false; btn.textContent = 'إرسال طلب التفعيل'; }
   }
 };
 
@@ -825,7 +881,7 @@ window.openAbout = () => {
   closeDrawer();
   showModal(`
     <h2>حول البرنامج <button class="icon-btn" onclick="closeModal()">✕</button></h2>
-    <p><b>تطبيق لك وعليك</b> - الإصدار <b>2.1.0</b></p>
+    <p><b>تطبيق لك وعليك</b> - الإصدار <b>3.0.0</b></p>
     <p style="font-size:14px;color:var(--muted);">جميع بياناتك وصور فواتيرك محفوظة محلياً على جهازك بخصوصية تامة.</p>
   `);
 };
