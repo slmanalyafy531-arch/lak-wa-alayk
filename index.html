@@ -176,9 +176,9 @@
     <div class="modal" id="modalContent"></div>
   </div>
 
-  <!-- مدخلات الكاميرا والاستوديو المخفية -->
-  <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageFile(event)" />
-  <input type="file" id="galInput" accept="image/*" class="hidden" onchange="handleImageFile(event)" />
+  <!-- مدخلات الكاميرا والاستوديو المتوافقة مع الآيفون -->
+  <input type="file" id="camInput" accept="image/*" capture="environment" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="handleImageFile(event)" />
+  <input type="file" id="galInput" accept="image/*" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="handleImageFile(event)" />
 
   <div id="toast" class="toast"></div>
 
@@ -488,8 +488,8 @@ window.openAddTxModal = (preAccId = null) => {
     <div class="field">
       <label>إرفاق صورة الفاتورة (اختياري)</label>
       <div class="row2">
-        <button type="button" class="btn-sec" onclick="document.getElementById('camInput').click()">📷 الكاميرا</button>
-        <button type="button" class="btn-sec" onclick="document.getElementById('galInput').click()">🖼️ الاستوديو</button>
+        <label for="camInput" class="btn-sec" style="text-align:center;display:block;margin:0;color:var(--text);font-size:14px;">📷 الكاميرا</label>
+        <label for="galInput" class="btn-sec" style="text-align:center;display:block;margin:0;color:var(--text);font-size:14px;">🖼️ الاستوديو</label>
       </div>
       <div id="imgPreviewBox"></div>
     </div>
@@ -546,8 +546,8 @@ window.openEditTxModal = (txId) => {
     <div class="field">
       <label>صورة الفاتورة</label>
       <div class="row2">
-        <button type="button" class="btn-sec" onclick="document.getElementById('camInput').click()">📷 الكاميرا</button>
-        <button type="button" class="btn-sec" onclick="document.getElementById('galInput').click()">🖼️ الاستوديو</button>
+        <label for="camInput" class="btn-sec" style="text-align:center;display:block;margin:0;color:var(--text);font-size:14px;">📷 الكاميرا</label>
+        <label for="galInput" class="btn-sec" style="text-align:center;display:block;margin:0;color:var(--text);font-size:14px;">🖼️ الاستوديو</label>
       </div>
       <div id="imgPreviewBox"></div>
     </div>
