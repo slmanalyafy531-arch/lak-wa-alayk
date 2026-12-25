@@ -1,16 +1,22 @@
 {
-  "name": "لك وعليك - إدارة الحسابات",
+  "name": "لك وعليك",
   "short_name": "لك وعليك",
-  "description": "تطبيق آمن وسريع لإدارة الحسابات والديون بخصوصية تامة",
+  "description": "تطبيق محاسبي سريع وآمن لإدارة حسابات العملاء والموردين",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#007aff",
-  "dir": "rtl",
-  "lang": "ar",
+  "orientation": "portrait",
+  "background_color": "#0A192F",
+  "theme_color": "#0A192F",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2382/2382461.png",
+      "src": "./logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
