@@ -366,6 +366,7 @@ try {
   fbDb = getFirestore(fbApp);
 } catch (e) {}
 
+const APP_VERSION = '6.6.0';
 const OLD_LS_KEY = 'lak_wa_alayk_db_v1';
 const FREE_LIMIT = 200;
 const WARN_THRESHOLD = 10;
@@ -379,6 +380,8 @@ let state = {
   lastActiveAt: 0,
   lifetimeTxCount: 0,
   lastUsagePingAt: 0,
+  lastReportedTxCount: -1,
+  lastReportedVersion: '',
   pinCode: '',
   pinHash: '',
   biometricEnabled: false,
@@ -424,6 +427,7 @@ let pinLockUntil = 0;
 let stmtSortCol = 'date';
 let stmtSortAsc = false;
 let deferredInstallPrompt = null;
+let cloudDocExists = false;
 
 // --- دوال الأمان والتشفير والتحقق ---
 function escapeHtml(s) {
@@ -458,7 +462,7 @@ async function hashPin(pin, salt) {
   return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-// --- نظام التثبيت الذكي (PWA) بدون تعليق أو عشوائية ---
+// --- نظام التثبيت الذكي (PWA) ---
 function isStandaloneApp() {
   try {
     return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -749,25 +753,34 @@ async function saveState() {
   catch (e) { showToast('تعذر الحفظ، تحقق من المساحة'); }
 }
 
+// --- التتبع اللحظي والآمن لجميع الأجهزة (مجاني ومفعّل) ---
 async function reportDeviceUsage(force = false) {
   if (!fbDb || !navigator.onLine) return;
-  if (state.subStatus === 'approved' || state.subStatus === 'rejected') return;
-  const ONE_DAY = 24 * 60 * 60 * 1000;
-  if (!force && state.lastUsagePingAt && (Date.now() - state.lastUsagePingAt) < ONE_DAY) return;
+  const used = getUsedTxCount();
+  const SIX_HOURS = 6 * 60 * 60 * 1000;
+  const changed = used !== state.lastReportedTxCount || state.lastReportedVersion !== APP_VERSION;
+  const stale = !state.lastUsagePingAt || (Date.now() - state.lastUsagePingAt) >= SIX_HOURS;
+
+  if (!force && cloudDocExists && !changed && !stale) return;
 
   try {
     const payload = {
       deviceId: state.deviceId,
-      status: state.subStatus === 'pending' ? 'pending' : 'free',
-      expiresAt: null,
-      txCount: getUsedTxCount(),
+      txCount: used,
       platform: detectPlatform(),
-      appVersion: '6.5.0',
+      appVersion: APP_VERSION,
       lastSeenAt: serverTimestamp()
     };
-    if (!state.lastUsagePingAt) payload.firstSeenAt = serverTimestamp();
+    if (!cloudDocExists) {
+      payload.status = state.subStatus === 'pending' ? 'pending' : 'free';
+      payload.expiresAt = null;
+      payload.firstSeenAt = serverTimestamp();
+    }
     await setDoc(doc(fbDb, 'devices', state.deviceId), payload, { merge: true });
+    cloudDocExists = true;
     state.lastUsagePingAt = Date.now();
+    state.lastReportedTxCount = used;
+    state.lastReportedVersion = APP_VERSION;
     await saveState();
   } catch (e) {}
 }
@@ -875,6 +888,7 @@ window.syncCloudStatus = async (notify = false) => {
     }
     const devSnap = await getDoc(doc(fbDb, 'devices', state.deviceId));
     if (devSnap.exists()) {
+      cloudDocExists = true;
       const d = devSnap.data();
       state.subStatus = ['free', 'pending', 'approved', 'rejected'].includes(d.status) ? d.status : 'free';
       state.expiresAt = typeof d.expiresAt === 'number' ? d.expiresAt : null;
@@ -883,6 +897,8 @@ window.syncCloudStatus = async (notify = false) => {
       }
       if (d.name) state.userName = String(d.name).slice(0, 80);
       if (d.phone) state.userPhone = String(d.phone).slice(0, 25);
+    } else {
+      cloudDocExists = false;
     }
     await saveState();
     await reportDeviceUsage(false);
@@ -1466,14 +1482,15 @@ window.saveTx = async (type) => {
   if (currentAccId) renderStatement(); else renderHome();
   showToast('تم حفظ العملية بنجاح');
 
+  // تحديث عدّاد العمليات في لوحة الإدارة فورياً في الخلفية
+  reportDeviceUsage(true);
+
   if (!isSubscriptionActive()) {
     const rem = getRemainingFreeTx();
     if (rem === 0) {
-      reportDeviceUsage(true);
       openLimitLockedModal('limit');
     } else if (rem <= WARN_THRESHOLD) {
       if (rem === 10 || rem === 5 || rem === 3 || rem === 1) {
-        reportDeviceUsage(true);
         openNearLimitNotice(rem);
       } else {
         showToast(`⚠️ تنبيه: متبقي لك ${rem} عمليات مجانية فقط، يرجى التجديد`);
@@ -1573,6 +1590,7 @@ window.closeAccountBalance = async () => {
     state.lifetimeTxCount = Math.max((state.lifetimeTxCount || 0) + 1, state.transactions.length);
   }
   await saveState(); closeModal(); renderStatement(); showToast('تم إغلاق الحساب وتصفية الرصيد');
+  reportDeviceUsage(true);
 };
 
 window.openCatPicker = () => {
@@ -1736,7 +1754,7 @@ window.importBackup = (e) => {
       if (typeof data.printFooterNote === 'string') state.printFooterNote = data.printFooterNote.slice(0, 200);
       if (typeof data.confirmTemplate === 'string') state.confirmTemplate = data.confirmTemplate.slice(0, 500);
 
-      await saveState(); renderHome(); showToast('تم استرجاع البيانات بأمان ✅');
+      await saveState(); renderHome(); reportDeviceUsage(true); showToast('تم استرجاع البيانات بأمان ✅');
     } catch { showToast('ملف النسخة غير صالح'); }
   };
   reader.readAsText(file);
@@ -1907,9 +1925,10 @@ window.submitSubRequest = async () => {
   try {
     await setDoc(doc(fbDb, 'devices', state.deviceId), {
       deviceId: state.deviceId, name, phone, status: 'pending', expiresAt: null,
-      txCount: getUsedTxCount(), platform: detectPlatform(), appVersion: '6.5.0',
+      txCount: getUsedTxCount(), platform: detectPlatform(), appVersion: APP_VERSION,
       requestedAt: serverTimestamp(), updatedAt: serverTimestamp(), lastSeenAt: serverTimestamp()
     }, { merge: true });
+    cloudDocExists = true;
     state.userName = name; state.userPhone = phone; state.subStatus = 'pending'; state.expiresAt = null;
     await saveState(); renderHome(); openActivationModal(false); showToast('تم إرسال طلبك للإدارة بنجاح ✅');
   } catch (e) {
@@ -1924,7 +1943,7 @@ window.openAbout = () => {
     <h2>حول برنامج «لك وعليك» <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <div class="status-box" style="margin-bottom:12px;">
       <div style="font-size:18px;font-weight:800;color:var(--primary);">تطبيق لك وعليك</div>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px;">دقة • سهولة • أمان | الإصدار 6.5.0</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;">دقة • سهولة • أمان | الإصدار ${APP_VERSION}</div>
       <div style="font-size:12px;color:var(--muted);margin-top:4px;">تطوير وإدارة: سلمان اليافعي</div>
     </div>
 
