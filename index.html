@@ -7,124 +7,115 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="لك وعليك" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2382/2382461.png" />
   <style>
     :root {
-      --bg: #f4f6f9; --bg-sec: #eef2f6; --card: #ffffff; --text: #0f172a;
-      --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --primary-soft: rgba(37,99,235,0.1);
-      --green: #16a34a; --green-soft: rgba(22,163,74,0.1);
-      --red: #dc2626; --red-soft: rgba(220,38,38,0.1);
+      --bg: #ffffff; --bg-sec: #f2f2f7; --card: #ffffff; --text: #111111;
+      --muted: #6e6e73; --border: #e5e5ea; --primary: #007aff;
+      --green: #34c759; --red: #ff3b30;
       --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
     .dark {
-      --bg: #0b1120; --bg-sec: #1e293b; --card: #151e32;
-      --text: #f8fafc; --muted: #94a3b8; --border: #263248; --primary: #3b82f6;
-      --primary-soft: rgba(59,130,246,0.18);
+      --bg: #000000; --bg-sec: #1c1c1e; --card: #1c1c1e;
+      --text: #ffffff; --muted: #8e8e93; --border: #2c2c2e;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
     button, input, select, textarea { font-family: inherit; }
 
-    .topbar { padding: calc(10px + var(--safe-top)) 14px 10px; display: flex; align-items: center; justify-content: space-between; background: var(--card); border-bottom: 1px solid var(--border); }
-    .topbar h1 { margin: 0; font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
-    .icon-btn { position: relative; background: none; border: none; color: var(--text); font-size: 20px; width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    /* الشريط العلوي النظيف */
+    .topbar { padding: calc(10px + var(--safe-top)) 14px 10px; display: flex; align-items: center; justify-content: space-between; background: var(--bg); }
+    .topbar h1 { margin: 0; font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; text-align: center; }
+    .icon-btn { position: relative; background: none; border: none; color: var(--primary); font-size: 22px; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
     .icon-btn:active { background: var(--bg-sec); }
     .bell-dot { position: absolute; top: 3px; right: 3px; background: var(--red); color: #fff; font-size: 10px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 99px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 
-    /* بطاقة الملخص وأزرار العملات السريعة */
-    .summary-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 14px 4px; }
-    .sum-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
-    .sum-label { font-size: 11px; font-weight: 700; color: var(--muted); }
-    .sum-val { font-size: 17px; font-weight: 800; direction: ltr; text-align: right; }
-    .curr-tabs { display: flex; gap: 6px; padding: 8px 14px 2px; overflow-x: auto; }
-    .curr-pill { flex: 1; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; text-align: center; }
-    .curr-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .search-wrap { padding: 8px 14px; }
-    .search-box { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 12px; padding: 9px 12px; border: 1px solid var(--border); }
-    .search-box input { border: none; background: transparent; color: var(--text); width: 100%; font-size: 14px; outline: none; }
+    /* شريط البحث الدائري */
+    .search-wrap { padding: 4px 14px 10px; background: var(--bg); }
+    .search-box { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 26px; padding: 9px 14px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+    .search-box input { border: none; background: transparent; color: var(--text); width: 100%; font-size: 15px; outline: none; }
     .date-filter-bar { display: flex; gap: 6px; padding: 0 14px 8px; align-items: center; }
-    .date-filter-bar input { flex: 1; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12px; }
+    .date-filter-bar input { flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-sec); color: var(--text); font-size: 12px; }
 
-    .main-list { flex: 1; overflow-y: auto; padding: 4px 12px 14px; }
-    .acc-row { display: grid; grid-template-columns: 36px 1fr auto auto 18px; align-items: center; gap: 10px; padding: 12px; margin-bottom: 8px; border-radius: 14px; border: 1px solid var(--border); cursor: pointer; background: var(--card); }
-    .acc-row:active { transform: scale(0.99); background: var(--bg-sec); }
-    .quick-plus { width: 34px; height: 34px; border-radius: 10px; border: none; background: var(--primary-soft); color: var(--primary); font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .acc-name { font-size: 15px; font-weight: 700; color: var(--text); }
+    /* قائمة الحسابات المرتبة */
+    .main-list { flex: 1; overflow-y: auto; background: var(--bg); }
+    .acc-row { display: grid; grid-template-columns: 36px 1fr auto auto 18px; align-items: center; gap: 10px; padding: 13px 14px; border-bottom: 1px solid var(--border); cursor: pointer; background: var(--bg); }
+    .acc-row:active { background: var(--bg-sec); }
+    .quick-plus { width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: var(--text); font-size: 24px; font-weight: 500; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .quick-plus:active { background: var(--bg-sec); }
+    .acc-name { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.3; }
     .acc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .tx-count { font-size: 11px; font-weight: 700; color: var(--muted); background: var(--bg-sec); border-radius: 8px; padding: 3px 8px; min-width: 28px; text-align: center; }
-    .acc-bal { font-size: 15px; font-weight: 800; text-align: left; direction: ltr; }
+    .tx-count { font-size: 12px; font-weight: 600; color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 2px 9px; min-width: 30px; text-align: center; }
+    .acc-bal { font-size: 16px; font-weight: 700; text-align: left; direction: ltr; }
     .tri-up { color: var(--green); font-size: 13px; }
     .tri-down { color: var(--red); font-size: 13px; }
 
-    .bottom-bar { padding: 10px 14px calc(10px + var(--safe-bottom)); background: var(--card); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .fab-add { background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 10px 18px; font-size: 15px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(37,99,235,0.28); }
-    .totals-box { text-align: center; font-size: 13px; font-weight: 700; line-height: 1.4; flex: 1; }
+    /* الشريط السفلي */
+    .bottom-bar { padding: 8px 14px calc(10px + var(--safe-bottom)); background: var(--bg); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .totals-box { text-align: center; font-size: 14px; font-weight: 700; line-height: 1.45; flex: 1; }
+    .cat-switch-btn { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--primary); background: transparent; color: var(--primary); font-size: 18px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 
+    /* جدول كشف الحساب داخل التطبيق */
+    .stmt-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .stmt-table th { position: sticky; top: 0; background: var(--bg-sec); color: var(--text); padding: 10px 6px; border-bottom: 1px solid var(--border); font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .stmt-table td { padding: 11px 6px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
+    .stmt-table td.note-col { text-align: center; max-width: 145px; word-break: break-word; font-weight: 600; }
+    .date-sub { display: block; font-size: 11px; color: var(--muted); direction: ltr; margin-top: 2px; }
+
+    /* الأزرار والنوافذ */
     .btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; }
     .btn-sec { background: var(--bg-sec); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
     .btn-danger { background: var(--red); color: #fff; border: none; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .badge-word { background: #2b579a; color: #fff; font-size: 12px; font-weight: 800; padding: 5px 8px; border-radius: 6px; border: none; cursor: pointer; }
+    .badge-excel { background: #1d6f42; color: #fff; font-size: 12px; font-weight: 800; padding: 5px 8px; border-radius: 6px; border: none; cursor: pointer; }
+    .badge-pdf { background: #d93025; color: #fff; font-size: 12px; font-weight: 800; padding: 5px 8px; border-radius: 6px; border: none; cursor: pointer; }
 
-    .stmt-table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
-    .stmt-table th { position: sticky; top: 0; background: var(--bg-sec); color: var(--text); padding: 10px 6px; border-bottom: 1px solid var(--border); font-weight: 700; cursor: pointer; user-select: none; }
-    .stmt-table td { padding: 10px 6px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
-    .stmt-table td.note-col { text-align: right; max-width: 140px; word-break: break-word; }
-    .date-sub { display: block; font-size: 11px; color: var(--muted); direction: ltr; }
-
-    .overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 50; display: none; backdrop-filter: blur(2px); }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50; display: none; }
     .overlay.show { display: flex; }
-    .drawer { width: 80%; max-width: 315px; background: var(--card); height: 100%; padding: calc(16px + var(--safe-top)) 12px calc(16px + var(--safe-bottom)); overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
-    .drawer-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; border: none; background: transparent; color: var(--text); font-size: 14px; font-weight: 600; text-align: right; cursor: pointer; width: 100%; }
+    .drawer { width: 78%; max-width: 310px; background: var(--bg); height: 100%; padding: calc(16px + var(--safe-top)) 12px calc(16px + var(--safe-bottom)); overflow-y: auto; display: flex; flex-direction: column; gap: 2px; box-shadow: -4px 0 20px rgba(0,0,0,0.15); }
+    .drawer-item { display: flex; align-items: center; gap: 12px; padding: 11px 10px; border-radius: 10px; border: none; background: transparent; color: var(--text); font-size: 15px; font-weight: 600; text-align: right; cursor: pointer; width: 100%; }
     .drawer-item:active { background: var(--bg-sec); }
     .modal-wrap { align-items: flex-end; justify-content: center; }
-    .modal { background: var(--card); width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; border-radius: 22px 22px 0 0; padding: 18px 16px calc(20px + var(--safe-bottom)); }
+    .modal { background: var(--bg); width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 16px calc(20px + var(--safe-bottom)); }
     .modal h2 { margin: 0 0 14px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     .field input, .field select, .field textarea { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-sec); color: var(--text); font-size: 15px; outline: none; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .badge-excel { background: #15803d; color: #fff; font-size: 12px; font-weight: 800; padding: 6px 9px; border-radius: 8px; border: none; cursor: pointer; }
-    .badge-pdf { background: #dc2626; color: #fff; font-size: 12px; font-weight: 800; padding: 6px 9px; border-radius: 8px; border: none; cursor: pointer; }
-    .badge-wa { background: #16a34a; color: #fff; font-size: 12px; font-weight: 800; padding: 6px 9px; border-radius: 8px; border: none; cursor: pointer; }
     .hidden { display: none !important; }
-    .toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; z-index: 200; display: none; text-align: center; max-width: 88vw; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
-    .empty-state { text-align: center; padding: 44px 20px; color: var(--muted); font-size: 14px; }
-    .pill-list { display: flex; flex-direction: column; gap: 8px; }
-    .pill-btn { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-sec); color: var(--text); font-size: 14px; font-weight: 600; text-align: right; cursor: pointer; }
-    .pill-btn.active { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; z-index: 200; display: none; text-align: center; max-width: 88vw; }
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 14px; }
+    .pill-list { display: flex; flex-direction: column; gap: 6px; }
+    .pill-btn { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-sec); color: var(--text); font-size: 15px; font-weight: 600; text-align: right; cursor: pointer; }
+    .pill-btn.active { border-color: var(--primary); color: var(--primary); background: rgba(0,122,255,0.08); }
     .img-preview { width: 100%; max-height: 200px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; background: var(--bg-sec); }
     .photo-badge { background: none; border: none; font-size: 16px; cursor: pointer; padding: 2px 4px; vertical-align: middle; }
     .status-box { padding: 14px; border-radius: 12px; background: var(--bg-sec); border: 1px solid var(--border); margin-bottom: 14px; text-align: center; line-height: 1.6; }
-    .sec-title { font-size: 12px; font-weight: 800; color: var(--primary); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
-    .logo-preview { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; border: 1px solid var(--border); background: var(--bg-sec); }
-    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--bg-sec); border-radius: 10px; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+    .sec-title { font-size: 12px; font-weight: 800; color: var(--muted); background: var(--bg-sec); padding: 6px 10px; border-radius: 8px; margin: 14px 0 8px; }
+    .logo-preview { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--bg-sec); }
+    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 4px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 600; }
+    .guide-item { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+    .guide-item summary { padding: 12px; font-weight: 700; font-size: 14px; background: var(--bg-sec); cursor: pointer; list-style: none; }
+    .guide-item div { padding: 12px; font-size: 13px; line-height: 1.75; color: var(--text); white-space: pre-line; }
 
-    /* شاشة القفل بالرمز السري والبصمة */
+    /* شاشة القفل */
     .pin-screen { position: fixed; inset: 0; background: var(--bg); z-index: 150; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
     .pin-dots { display: flex; gap: 14px; margin: 18px 0 24px; }
     .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--primary); background: transparent; }
     .pin-dot.filled { background: var(--primary); }
     .pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; direction: ltr; }
-    .pin-key { width: 72px; height: 72px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 24px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .pin-key { width: 72px; height: 72px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-sec); color: var(--text); font-size: 24px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .pin-key:active { background: var(--primary); color: #fff; }
-    .bio-btn { margin-top: 22px; background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); border-radius: 14px; padding: 10px 22px; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .bio-btn { margin-top: 22px; background: rgba(0,122,255,0.1); color: var(--primary); border: 1px solid var(--primary); border-radius: 14px; padding: 10px 22px; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
 
-    /* ترويسة الطباعة الرسمية PDF */
-    .print-only { display: none; }
+    /* كشف الطباعة الرسمي PDF (مطابق تماماً لتصميم الـ 5 أعمدة) */
+    #printSheet { display: none; }
     @media print {
-      body { height: auto; overflow: visible; background: #fff !important; color: #000 !important; }
-      .no-print { display: none !important; }
-      .print-only { display: block !important; }
-      .main-list { overflow: visible !important; padding: 0 !important; }
-      .print-header { border-bottom: 2px solid #111; padding-bottom: 12px; margin-bottom: 14px; }
-      .print-title { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
-      .print-meta { display: flex; justify-content: space-between; font-size: 13px; color: #333; margin-top: 8px; }
-      .print-summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 16px; padding: 12px; border: 1px solid #ccc; border-radius: 8px; text-align: center; font-weight: 700; }
-      .stmt-table { border-radius: 0; }
-      .stmt-table th { background: #f0f0f0 !important; color: #000 !important; border: 1px solid #ccc; }
-      .stmt-table td { border: 1px solid #ddd; color: #000 !important; }
+      body { height: auto !important; overflow: visible !important; background: #fff !important; color: #000 !important; }
+      #homeView, #stmtView, #pinScreen, #drawerOverlay, #modalOverlay, .no-print { display: none !important; }
+      #printSheet { display: block !important; width: 100%; padding: 8px; }
     }
   </style>
 </head>
@@ -159,35 +150,28 @@
   <div id="homeView" style="display:flex;flex-direction:column;height:100%;">
     <div class="topbar no-print">
       <button class="icon-btn" onclick="openDrawer()">☰</button>
-      <h1 id="homeTitle" onclick="openCatPicker()" style="cursor:pointer;">عملاء ▾</h1>
-      <div style="display:flex;align-items:center;">
-        <button class="icon-btn" onclick="openRemindersModal()" title="التنبيهات">
-          🔔<span id="bellCount" class="bell-dot hidden">0</span>
-        </button>
-        <button class="icon-btn" onclick="togglePrivacy()" title="إخفاء الأرقام">👁️</button>
-        <button class="icon-btn" onclick="openTrash()" title="سلة المحذوفات">🗑️</button>
-      </div>
+      <h1 id="homeTitle" onclick="openCatPicker()" style="cursor:pointer;">عملاء</h1>
+      <button class="icon-btn" onclick="openRemindersModal()" title="التنبيهات">
+        ⏰<span id="bellCount" class="bell-dot hidden">0</span>
+      </button>
     </div>
-
-    <!-- بطاقة الملخص المالي -->
-    <div class="summary-strip no-print" id="homeSummary"></div>
-
-    <!-- أزرار العملات السريعة (محلي - سعودي - دولار) -->
-    <div class="curr-tabs no-print" id="currTabs"></div>
 
     <div class="search-wrap no-print">
       <div class="search-box">
         <span>🔍</span>
-        <input id="homeSearch" type="search" placeholder="بحث عن عميل أو رقم جوال..." oninput="renderHome()" />
+        <input id="homeSearch" type="search" placeholder="بحث" oninput="renderHome()" />
       </div>
     </div>
 
     <div id="accountsList" class="main-list"></div>
 
     <div class="bottom-bar no-print">
-      <button class="btn-sec" style="padding:9px 12px;" onclick="openCatPicker()">📂 التصنيفات</button>
-      <button class="icon-btn" onclick="toggleSort()" title="ترتيب">⇅</button>
-      <button class="fab-add" onclick="openAddTxModal()"><span>＋</span> عملية جديدة</button>
+      <button class="cat-switch-btn" onclick="openCatPicker()" title="التصنيفات والعملات">↗</button>
+      <div class="totals-box" id="homeTotals"></div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="icon-btn" onclick="toggleSort()" title="ترتيب">⇄</button>
+        <button class="icon-btn" style="font-size:30px;font-weight:500;" onclick="openAddTxModal()" title="إضافة عملية">＋</button>
+      </div>
     </div>
   </div>
 
@@ -195,59 +179,63 @@
   <div id="stmtView" class="hidden" style="display:flex;flex-direction:column;height:100%;">
     <div class="topbar no-print">
       <button class="icon-btn" onclick="closeStatement()">❮</button>
-      <h1 id="stmtTitle" onclick="openEditAccountModal()" style="cursor:pointer;" title="تعديل بيانات العميل">اسم العميل ✎</h1>
-      <div style="display:flex;gap:5px;align-items:center;">
-        <button class="badge-wa" onclick="shareWhatsApp()">واتس</button>
-        <button class="badge-excel" onclick="exportExcel()">X</button>
-        <button class="badge-pdf" onclick="printStatement()">PDF</button>
+      <h1 id="stmtTitle" onclick="openEditAccountModal()" style="cursor:pointer;" title="تعديل بيانات العميل">اسم العميل</h1>
+      <div style="display:flex;gap:4px;align-items:center;">
+        <button class="icon-btn" style="width:30px;height:30px;font-size:16px;" onclick="toggleStmtSearch()" title="بحث">🔍</button>
+        <button class="badge-word" onclick="exportWord()" title="تصدير وورد">W</button>
+        <button class="badge-excel" onclick="exportExcel()" title="تصدير إكسل">X</button>
+        <button class="badge-pdf" onclick="printStatement()" title="طباعة PDF">PDF</button>
       </div>
     </div>
 
-    <div class="search-wrap no-print">
-      <div class="search-box">
-        <span>🔍</span>
-        <input id="stmtSearch" type="search" placeholder="بحث بالتفاصيل، التاريخ (2026-12)، أو المبلغ..." oninput="renderStatement()" />
+    <div id="stmtSearchWrap" class="hidden no-print">
+      <div class="search-wrap">
+        <div class="search-box">
+          <span>🔍</span>
+          <input id="stmtSearch" type="search" placeholder="بحث بالتفاصيل، التاريخ (2026-12)، أو المبلغ..." oninput="renderStatement()" />
+        </div>
+      </div>
+      <div class="date-filter-bar">
+        <input type="date" id="filterFrom" onchange="renderStatement()" title="من تاريخ" />
+        <span style="font-size:12px;color:var(--muted);">إلى</span>
+        <input type="date" id="filterTo" onchange="renderStatement()" title="إلى تاريخ" />
+        <button class="btn-sec" style="padding:6px 10px;font-size:12px;" onclick="clearDateFilter()">الكل</button>
       </div>
     </div>
-
-    <div class="date-filter-bar no-print">
-      <input type="date" id="filterFrom" onchange="renderStatement()" title="من تاريخ" />
-      <span style="font-size:12px;color:var(--muted);">إلى</span>
-      <input type="date" id="filterTo" onchange="renderStatement()" title="إلى تاريخ" />
-      <button class="btn-sec" style="padding:6px 10px;font-size:12px;" onclick="clearDateFilter()">الكل</button>
-    </div>
-
-    <!-- ترويسة الطباعة الرسمية PDF -->
-    <div id="printHeader" class="print-only print-header"></div>
 
     <div class="main-list">
       <table class="stmt-table">
         <thead>
           <tr>
-            <th onclick="sortStatementBy('date')">التاريخ ⇅</th>
-            <th onclick="sortStatementBy('amount')">المبلغ ⇅</th>
+            <th onclick="sortStatementBy('date')">التاريخ</th>
+            <th onclick="sortStatementBy('amount')">المبلغ</th>
             <th>التفاصيل</th>
-            <th onclick="sortStatementBy('running')">الرصيد ⇅</th>
+            <th onclick="sortStatementBy('running')">الرصيد</th>
           </tr>
         </thead>
         <tbody id="stmtBody"></tbody>
       </table>
-      <div id="printSummary" class="print-only print-summary"></div>
     </div>
 
     <div class="bottom-bar no-print">
-      <button class="btn-sec" onclick="openAccountActionsModal()">☰ خيارات</button>
+      <button class="icon-btn" onclick="openAccountActionsModal()" title="خيارات الحساب">☰</button>
       <div class="totals-box" id="stmtTotals"></div>
-      <button class="fab-add" onclick="openAddTxModal()"><span>＋</span> إضافة</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="icon-btn" onclick="sortStatementBy('date')" title="عكس الترتيب">⇄</button>
+        <button class="icon-btn" style="font-size:30px;font-weight:500;" onclick="openAddTxModal()" title="إضافة عملية">＋</button>
+      </div>
     </div>
   </div>
+
+  <!-- ورقة الطباعة الرسمية للـ PDF -->
+  <div id="printSheet"></div>
 
   <!-- القائمة الجانبية -->
   <div id="drawerOverlay" class="overlay no-print" onclick="if(event.target===this) closeDrawer()">
     <div class="drawer">
-      <div style="padding:8px 12px 14px;border-bottom:1px solid var(--border);margin-bottom:6px;">
-        <div style="font-size:19px;font-weight:800;color:var(--primary);">لك وعليك</div>
-        <div id="subBadge" style="font-size:12px;color:var(--muted);margin-top:4px;">جاري التحميل...</div>
+      <div style="padding:6px 10px 12px;border-bottom:1px solid var(--border);margin-bottom:4px;">
+        <div style="font-size:18px;font-weight:800;color:var(--primary);">لك وعليك</div>
+        <div id="subBadge" style="font-size:12px;color:var(--muted);margin-top:3px;">جاري التحميل...</div>
       </div>
       <button class="drawer-item" onclick="openReport('totals')">📊 تقرير - إجمالي المبالغ</button>
       <button class="drawer-item" onclick="openReport('details')">📋 تقرير - تفاصيل كل المبالغ</button>
@@ -255,13 +243,16 @@
       <button class="drawer-item" onclick="openReport('categories')">🗂️ تقرير - إجمالي التصنيفات</button>
       <button class="drawer-item" onclick="openReport('activity')">⚡ تقرير - حركة الحسابات</button>
       <hr style="border:none;border-top:1px solid var(--border);width:100%;" />
-      <button class="drawer-item" onclick="exportBackup()">💾 حفظ / مشاركة نسخة احتياطية</button>
+      <button class="drawer-item" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button>
       <button class="drawer-item" onclick="document.getElementById('importFile').click()">♻️ استرجاع قاعدة البيانات</button>
       <input type="file" id="importFile" accept=".json,application/json" class="hidden" onchange="importBackup(event)" />
-      <button class="drawer-item" onclick="openSettings()">⚙️ الإعدادات والشعار والأمان</button>
+      <button class="drawer-item" onclick="openTrash()">🗑️ سلة المحذوفات</button>
+      <button class="drawer-item" onclick="togglePrivacy();closeDrawer();">👁️ إخفاء / إظهار الأرقام</button>
+      <hr style="border:none;border-top:1px solid var(--border);width:100%;" />
       <button class="drawer-item" onclick="openActivationModal()">⭐ الاشتراك والتفعيل</button>
-      <button class="drawer-item" onclick="contactSupport()">💬 للتواصل والدعم</button>
+      <button class="drawer-item" onclick="contactSupport()">📞 للتواصل والدعم</button>
       <button class="drawer-item" onclick="openAbout()">ℹ️ حول البرنامج</button>
+      <button class="drawer-item" onclick="openSettings()">⚙️ إعدادات</button>
     </div>
   </div>
 
@@ -312,11 +303,17 @@ let state = {
   dark: false,
   privacy: false,
   sortAsc: false,
+  hideZeroAccounts: false,
+  globalSearch: false,
+  dateAscDefault: false,
+  notifyAfterTx: false,
+  printShowInfo: true,
+  printFooterNote: '',
   supportPhone: '967770000000',
   businessName: 'لك وعليك للحسابات',
+  businessAddress: '',
   businessPhone: '',
   businessLogo: '',
-  printShowInfo: true,
   confirmTemplate: 'الأخ المحترم {name}، تحية طيبة...\nنرجو منكم المصادقة على صحة رصيدكم لدينا وهو ({type}: {balance} {currency}) حتى تاريخ {date}.\nمع تحيات: {biz}',
   currentCatId: 'cat_clients',
   currentCurr: 'YER',
@@ -326,7 +323,7 @@ let state = {
     { id: 'cat_general', name: 'عام' }
   ],
   currencies: [
-    { code: 'YER', name: 'محلي (يمني)' },
+    { code: 'YER', name: 'محلي' },
     { code: 'SAR', name: 'سعودي' },
     { code: 'USD', name: 'دولار' }
   ],
@@ -375,7 +372,8 @@ async function idbSet(key, val) {
 
 const toMinor = (v) => Math.round((parseFloat(v) || 0) * 100);
 const fromMinor = (m) => (m / 100);
-const fmt = (m) => state.privacy ? '••••' : Math.abs(fromMinor(m)).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const fmtRaw = (m) => Math.abs(fromMinor(m)).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const fmt = (m) => state.privacy ? '••••' : fmtRaw(m);
 function genDeviceId() { return 'LW-' + Math.floor(10000 + Math.random() * 90000); }
 
 function bufToB64(buf) {
@@ -410,7 +408,6 @@ async function loadState() {
     if (saved) state = { ...state, ...saved };
   } catch (e) {}
 
-  // تنظيف العملات الزائدة (الدرهم واليورو) إذا لم تكن مستخدمة في أي حساب
   const usedCurrs = new Set(state.accounts.filter(a => !a.deleted).map(a => a.curr));
   state.currencies = state.currencies.filter(c => ['YER', 'SAR', 'USD'].includes(c.code) || usedCurrs.has(c.code));
   if (!state.currencies.find(c => c.code === state.currentCurr)) state.currentCurr = 'YER';
@@ -441,31 +438,28 @@ async function saveState() {
 function initSwipeNavigation() {
   const el = document.getElementById('accountsList');
   let startX = 0, startY = 0;
-  el.addEventListener('touchstart', (e) => {
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-  }, { passive: true });
+  el.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
   el.addEventListener('touchend', (e) => {
     const dx = e.changedTouches[0].clientX - startX;
     const dy = e.changedTouches[0].clientY - startY;
     if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      const idx = state.currencies.findIndex(c => c.code === state.currentCurr);
+      const pairs = [];
+      state.categories.forEach(cat => state.currencies.forEach(cur => pairs.push({ catId: cat.id, curr: cur.code })));
+      const idx = pairs.findIndex(p => p.catId === state.currentCatId && p.curr === state.currentCurr);
       if (idx === -1) return;
-      const nextIdx = dx > 0 ? (idx + 1) % state.currencies.length : (idx - 1 + state.currencies.length) % state.currencies.length;
-      selectCatCurr(state.currentCatId, state.currencies[nextIdx].code);
+      const nextIdx = dx > 0 ? (idx + 1) % pairs.length : (idx - 1 + pairs.length) % pairs.length;
+      selectCatCurr(pairs[nextIdx].catId, pairs[nextIdx].curr);
+      showToast(`${getCatName(pairs[nextIdx].catId)} (${getCurrName(pairs[nextIdx].curr)})`);
     }
   }, { passive: true });
 }
 
 window.pinPress = (d) => {
   if (pinBuffer.length >= 4) return;
-  pinBuffer += d;
-  updatePinDots();
+  pinBuffer += d; updatePinDots();
   if (pinBuffer.length === 4) {
     if (pinBuffer === state.pinCode) {
-      document.getElementById('pinScreen').classList.add('hidden');
-      pinBuffer = '';
-      updatePinDots();
+      document.getElementById('pinScreen').classList.add('hidden'); pinBuffer = ''; updatePinDots();
     } else {
       document.getElementById('pinHint').textContent = 'الرمز غير صحيح، حاول مجدداً';
       document.getElementById('pinHint').style.color = 'var(--red)';
@@ -473,16 +467,13 @@ window.pinPress = (d) => {
     }
   }
 };
-
 window.pinDel = () => { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); };
-function updatePinDots() {
-  document.querySelectorAll('#pinDots .pin-dot').forEach((el, i) => el.classList.toggle('filled', i < pinBuffer.length));
-}
+function updatePinDots() { document.querySelectorAll('#pinDots .pin-dot').forEach((el, i) => el.classList.toggle('filled', i < pinBuffer.length)); }
 
 window.toggleBiometric = async () => {
   if (state.biometricEnabled) {
     state.biometricEnabled = false; state.biometricCredId = '';
-    await saveState(); showToast('تم إيقاف الدخول بالبصمة'); openSettings(); return;
+    await saveState(); showToast('تم إيقاف الدخول بالبصمة'); openOtherSettings(); return;
   }
   if (!state.pinCode) return showToast('فعّل الرمز السري (4 أرقام) أولاً كخيار احتياطي');
   if (!window.PublicKeyCredential || !navigator.credentials) return showToast('هذا الجهاز أو المتصفح لا يدعم البصمة');
@@ -499,7 +490,7 @@ window.toggleBiometric = async () => {
     });
     if (cred && cred.rawId) {
       state.biometricCredId = bufToB64(cred.rawId); state.biometricEnabled = true;
-      await saveState(); showToast('تم تفعيل البصمة / بصمة الوجه بنجاح 👆'); openSettings();
+      await saveState(); showToast('تم تفعيل البصمة / بصمة الوجه بنجاح 👆'); openOtherSettings();
     }
   } catch (e) { showToast('تعذر تفعيل البصمة، تأكد من وجود قفل شاشة في جوالك'); }
 };
@@ -567,12 +558,10 @@ window.handleImageFile = (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
   compressImg(file, 1000, 0.72, (dataUrl) => { tempImageData = dataUrl; updatePreviewUI(); showToast('تم إرفاق وضغط صورة الفاتورة'); });
 };
-
 window.handleLogoFile = (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
-  compressImg(file, 300, 0.8, async (dataUrl) => { state.businessLogo = dataUrl; await saveState(); showToast('تم حفظ شعار المحل'); openSettings(); });
+  compressImg(file, 260, 0.8, async (dataUrl) => { state.businessLogo = dataUrl; await saveState(); showToast('تم حفظ شعار المحل'); openPersonalSettings(); });
 };
-
 function compressImg(file, maxW, quality, cb) {
   const reader = new FileReader();
   reader.onload = (ev) => {
@@ -589,15 +578,12 @@ function compressImg(file, maxW, quality, cb) {
   };
   reader.readAsDataURL(file);
 }
-
 function updatePreviewUI() {
   const box = document.getElementById('imgPreviewBox');
   if (!box) return;
   box.innerHTML = tempImageData
-    ? `<img src="${tempImageData}" class="img-preview" /><button class="btn-sec" style="width:100%;margin-top:6px;color:var(--red);" onclick="removeTempImg()">حذف الصورة</button>`
-    : '';
+    ? `<img src="${tempImageData}" class="img-preview" /><button class="btn-sec" style="width:100%;margin-top:6px;color:var(--red);" onclick="removeTempImg()">حذف الصورة</button>` : '';
 }
-
 window.removeTempImg = () => { tempImageData = null; updatePreviewUI(); };
 window.viewPhoto = (txId) => {
   const tx = state.transactions.find(t => t.id === txId);
@@ -614,12 +600,8 @@ function updateBellBadge() {
 }
 
 window.renderHome = () => {
-  document.getElementById('homeTitle').textContent = `${getCatName(state.currentCatId)} ▾`;
+  document.getElementById('homeTitle').textContent = getCatName(state.currentCatId);
   updateBellBadge();
-
-  document.getElementById('currTabs').innerHTML = state.currencies.map(c => `
-    <button class="curr-pill ${c.code === state.currentCurr ? 'active' : ''}" onclick="selectCatCurr('${state.currentCatId}','${c.code}')">${c.name}</button>
-  `).join('');
 
   let badgeTxt = '';
   if (isSubscriptionActive()) {
@@ -637,33 +619,25 @@ window.renderHome = () => {
   document.getElementById('subBadge').textContent = badgeTxt;
 
   const q = document.getElementById('homeSearch').value.trim().toLowerCase();
-  let accs = state.accounts.filter(a => !a.deleted && a.catId === state.currentCatId && a.curr === state.currentCurr);
+  let accs = state.accounts.filter(a => !a.deleted && (state.globalSearch && q ? true : (a.catId === state.currentCatId && a.curr === state.currentCurr)));
   if (q) accs = accs.filter(a => a.name.toLowerCase().includes(q) || (a.phone || '').includes(q));
 
   let totalLa = 0, totalAl = 0;
-  const rows = accs.map(a => {
+  let rows = accs.map(a => {
     const s = getAccStats(a.id);
-    if (s.bal > 0) totalLa += s.bal;
-    if (s.bal < 0) totalAl += Math.abs(s.bal);
+    if (a.catId === state.currentCatId && a.curr === state.currentCurr) {
+      if (s.bal > 0) totalLa += s.bal;
+      if (s.bal < 0) totalAl += Math.abs(s.bal);
+    }
     return { acc: a, ...s };
   });
 
+  if (state.hideZeroAccounts && !q) rows = rows.filter(r => r.bal !== 0);
   rows.sort((a, b) => state.sortAsc ? a.acc.name.localeCompare(b.acc.name, 'ar') : Math.abs(b.bal) - Math.abs(a.bal));
-
-  document.getElementById('homeSummary').innerHTML = `
-    <div class="sum-card" style="border-right:4px solid var(--green);">
-      <span class="sum-label">إجمالي له (${getCurrName(state.currentCurr)})</span>
-      <span class="sum-val" style="color:var(--green);">${fmt(totalLa)}</span>
-    </div>
-    <div class="sum-card" style="border-right:4px solid var(--red);">
-      <span class="sum-label">إجمالي عليه (${getCurrName(state.currentCurr)})</span>
-      <span class="sum-val" style="color:var(--red);">${fmt(totalAl)}</span>
-    </div>
-  `;
 
   const list = document.getElementById('accountsList');
   if (!rows.length) {
-    list.innerHTML = `<div class="empty-state">لا توجد حسابات في <b>${getCatName(state.currentCatId)} (${getCurrName(state.currentCurr)})</b>.<br><br>اضغط <b>＋ عملية جديدة</b> بالأسفل للبدء.</div>`;
+    list.innerHTML = `<div class="empty-state">لا توجد حسابات في <b>${getCatName(state.currentCatId)} (${getCurrName(state.currentCurr)})</b>.<br><br>اضغط زر <b>＋</b> بالأسفل لإضافة أول عملية.</div>`;
   } else {
     list.innerHTML = rows.map(r => {
       const overLimit = r.acc.creditLimitMinor > 0 && r.bal < 0 && Math.abs(r.bal) > r.acc.creditLimitMinor;
@@ -671,8 +645,8 @@ window.renderHome = () => {
         <div class="acc-row" onclick="openStatement('${r.acc.id}')">
           <button class="quick-plus" onclick="event.stopPropagation();openAddTxModal('${r.acc.id}')">＋</button>
           <div>
-            <div class="acc-name">${escapeHtml(r.acc.name)} ${overLimit ? '<span title="تجاوز سقف الحساب">⚠️</span>' : ''}</div>
-            ${r.acc.phone ? `<div class="acc-sub">${escapeHtml(r.acc.phone)}</div>` : ''}
+            <div class="acc-name">${escapeHtml(r.acc.name)} ${overLimit ? '<span title="تجاوز السقف">⚠️</span>' : ''}</div>
+            ${state.globalSearch && q ? `<div class="acc-sub">${getCatName(r.acc.catId)} (${getCurrName(r.acc.curr)})</div>` : ''}
           </div>
           <div class="tx-count">${r.count}</div>
           <div class="acc-bal">${fmt(r.bal)}</div>
@@ -681,13 +655,21 @@ window.renderHome = () => {
       `;
     }).join('');
   }
+
+  document.getElementById('homeTotals').innerHTML = `
+    <div>له = ${fmt(totalLa)}</div>
+    <div>عليه = ${fmt(totalAl)} ${getCurrName(state.currentCurr)}</div>
+  `;
 };
+
+window.toggleStmtSearch = () => document.getElementById('stmtSearchWrap').classList.toggle('hidden');
 
 window.openStatement = (accId) => {
   currentAccId = accId;
-  stmtSortCol = 'date'; stmtSortAsc = false;
+  stmtSortCol = 'date'; stmtSortAsc = !!state.dateAscDefault;
   document.getElementById('homeView').classList.add('hidden');
   document.getElementById('stmtView').classList.remove('hidden');
+  document.getElementById('stmtSearchWrap').classList.add('hidden');
   document.getElementById('stmtSearch').value = '';
   document.getElementById('filterFrom').value = '';
   document.getElementById('filterTo').value = '';
@@ -701,29 +683,23 @@ window.closeStatement = () => {
   renderHome();
 };
 
-window.clearDateFilter = () => {
-  document.getElementById('filterFrom').value = '';
-  document.getElementById('filterTo').value = '';
-  renderStatement();
-};
-
+window.clearDateFilter = () => { document.getElementById('filterFrom').value = ''; document.getElementById('filterTo').value = ''; renderStatement(); };
 window.sortStatementBy = (col) => {
   if (stmtSortCol === col) stmtSortAsc = !stmtSortAsc;
   else { stmtSortCol = col; stmtSortAsc = false; }
   renderStatement();
 };
 
-window.renderStatement = () => {
+// --- تجهيز بيانات كشف الحساب المفلترة ---
+function getStatementData() {
   const acc = state.accounts.find(a => a.id === currentAccId);
-  if (!acc) return closeStatement();
-  document.getElementById('stmtTitle').textContent = acc.name + ' ✎';
-
+  if (!acc) return null;
   const q = document.getElementById('stmtSearch').value.trim().toLowerCase();
   const dFrom = document.getElementById('filterFrom').value;
   const dTo = document.getElementById('filterTo').value;
   const allTxs = state.transactions.filter(t => t.accId === acc.id && !t.deleted).sort((a, b) => a.date.localeCompare(b.date));
 
-  let running = 0, sumCredit = 0, sumDebit = 0;
+  let running = 0;
   const computed = allTxs.map(t => {
     running += (t.type === 'credit' ? t.amountMinor : -t.amountMinor);
     return { ...t, running };
@@ -737,9 +713,92 @@ window.renderStatement = () => {
     return true;
   });
 
-  filtered.forEach(t => {
-    if (t.type === 'credit') sumCredit += t.amountMinor; else sumDebit += t.amountMinor;
-  });
+  let sumCredit = 0, sumDebit = 0;
+  filtered.forEach(t => { if (t.type === 'credit') sumCredit += t.amountMinor; else sumDebit += t.amountMinor; });
+  const finalBal = filtered.length ? filtered[filtered.length - 1].running : running;
+
+  return { acc, filtered, sumCredit, sumDebit, running: finalBal, dFrom, dTo };
+}
+
+// --- بناء جدول الكشف الرسمي بـ 5 أعمدة (للوورد والإكسل والـ PDF) ---
+function buildOfficialStatementHTML(isExcel = false) {
+  const data = getStatementData();
+  if (!data) return '';
+  const { acc, filtered, sumCredit, sumDebit, running, dFrom, dTo } = data;
+  const currName = getCurrName(acc.curr);
+  const today = new Date().toISOString().slice(0, 10);
+  const periodTxt = (dFrom || dTo) ? ` (${dFrom || '...'} إلى ${dTo || '...'})` : '';
+  const fmtDate = (iso) => { const p = iso.slice(0,10).split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : iso.slice(0,10); };
+
+  const headerRows = state.printShowInfo ? `
+    <tr>
+      <td colspan="5" style="border:1px solid #333;padding:10px 12px;background:#fff;">
+        <table width="100%" style="border-collapse:collapse;border:none;">
+          <tr>
+            <td style="border:none;text-align:right;vertical-align:middle;width:38%;font-size:13px;line-height:1.6;">
+              <div style="font-weight:bold;font-size:15px;">${escapeHtml(state.businessName)}</div>
+              ${state.businessAddress ? `<div>${escapeHtml(state.businessAddress)}</div>` : ''}
+              ${state.businessPhone ? `<div style="direction:ltr;text-align:right;font-weight:bold;">${escapeHtml(state.businessPhone)}</div>` : ''}
+            </td>
+            <td style="border:none;text-align:center;vertical-align:middle;width:24%;">
+              ${(!isExcel && state.businessLogo) ? `<img src="${state.businessLogo}" width="64" height="64" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #0284c7;" />` : ''}
+            </td>
+            <td style="border:none;text-align:left;vertical-align:middle;width:38%;font-size:12px;color:#555;">
+              <div>تاريخ الطباعة: ${today}</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  ` : '';
+
+  const rowsHtml = filtered.map(t => `
+    <tr>
+      <td style="border:1px solid #444;padding:6px 8px;text-align:center;white-space:nowrap;direction:ltr;">${fmtDate(t.date)}</td>
+      <td style="border:1px solid #444;padding:6px 8px;text-align:right;">${escapeHtml(t.note || '-')}</td>
+      <td style="border:1px solid #444;padding:6px 8px;text-align:center;direction:ltr;">${t.type === 'debit' ? fmtRaw(t.amountMinor) : ''}</td>
+      <td style="border:1px solid #444;padding:6px 8px;text-align:center;direction:ltr;">${t.type === 'credit' ? fmtRaw(t.amountMinor) : ''}</td>
+      <td style="border:1px solid #444;padding:6px 8px;text-align:center;font-weight:bold;direction:ltr;">${fmtRaw(t.running)}</td>
+    </tr>
+  `).join('');
+
+  return `
+    <table dir="rtl" width="100%" style="width:100%;border-collapse:collapse;font-family:Tahoma,Arial,sans-serif;font-size:13px;color:#000;background:#fff;">
+      ${headerRows}
+      <tr>
+        <td colspan="5" style="border:1px solid #333;padding:8px;text-align:center;font-weight:bold;font-size:14px;background:#f8fafc;">
+          كشف الحساب #${escapeHtml(acc.name)} ${escapeHtml(currName)}${periodTxt}
+        </td>
+      </tr>
+      <tr style="background:#e5e7eb;font-weight:bold;">
+        <th style="border:1px solid #333;padding:8px;width:18%;text-align:center;">التاريخ</th>
+        <th style="border:1px solid #333;padding:8px;width:37%;text-align:right;">التفاصيل</th>
+        <th style="border:1px solid #333;padding:8px;width:15%;text-align:center;">عليه</th>
+        <th style="border:1px solid #333;padding:8px;width:15%;text-align:center;">له</th>
+        <th style="border:1px solid #333;padding:8px;width:15%;text-align:center;">الرصيد</th>
+      </tr>
+      ${rowsHtml || '<tr><td colspan="5" style="border:1px solid #444;padding:16px;text-align:center;">لا توجد عمليات</td></tr>'}
+      <tr style="font-weight:bold;background:#f8fafc;">
+        <td colspan="2" style="border:1px solid #333;padding:8px;text-align:right;">إجمالي العمليات</td>
+        <td style="border:1px solid #333;padding:8px;text-align:center;direction:ltr;">${fmtRaw(sumDebit)}</td>
+        <td style="border:1px solid #333;padding:8px;text-align:center;direction:ltr;">${fmtRaw(sumCredit)}</td>
+        <td style="border:1px solid #333;padding:8px;"></td>
+      </tr>
+      <tr style="font-weight:bold;font-size:14px;background:#f1f5f9;">
+        <td colspan="2" style="border:1px solid #333;padding:9px;text-align:right;">الإجمالي - ${running >= 0 ? 'له' : 'عليه'}</td>
+        <td colspan="3" style="border:1px solid #333;padding:9px;text-align:center;">${fmtRaw(running)} ${escapeHtml(currName)}</td>
+      </tr>
+    </table>
+    ${state.printFooterNote ? `<div style="margin-top:12px;text-align:center;font-size:12px;color:#444;">${escapeHtml(state.printFooterNote)}</div>` : ''}
+    <div style="margin-top:10px;text-align:left;font-size:11px;color:#666;direction:ltr;">${today}</div>
+  `;
+}
+
+window.renderStatement = () => {
+  const data = getStatementData();
+  if (!data) return closeStatement();
+  const { acc, filtered, running } = data;
+  document.getElementById('stmtTitle').textContent = acc.name;
 
   const sorted = [...filtered].sort((a, b) => {
     let diff = 0;
@@ -751,7 +810,7 @@ window.renderStatement = () => {
 
   const tbody = document.getElementById('stmtBody');
   if (!sorted.length) {
-    tbody.innerHTML = `<tr><td colspan="4" style="padding:30px;color:var(--muted);">لا توجد عمليات في هذه الفترة</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="4" style="padding:30px;color:var(--muted);">لا توجد عمليات</td></tr>`;
   } else {
     tbody.innerHTML = sorted.map(t => {
       const [d, tm] = t.date.split('T');
@@ -759,7 +818,7 @@ window.renderStatement = () => {
       return `
         <tr onclick="openEditTxModal('${t.id}')" style="cursor:pointer;">
           <td>${d}<span class="date-sub">${(tm || '').slice(0,5)}</span></td>
-          <td style="font-weight:700;color:${t.type === 'credit' ? 'var(--green)' : 'var(--red)'};">${fmt(t.amountMinor)}</td>
+          <td style="font-weight:700;">${fmt(t.amountMinor)}</td>
           <td class="note-col">${escapeHtml(t.note || '-')} ${photoBtn}</td>
           <td style="font-weight:700;direction:ltr;">${fmt(t.running)} <span class="${t.running >= 0 ? 'tri-up' : 'tri-down'}">${t.running >= 0 ? '▲' : '▼'}</span></td>
         </tr>
@@ -768,54 +827,64 @@ window.renderStatement = () => {
   }
 
   document.getElementById('stmtTotals').innerHTML = `
-    <div style="color:${running >= 0 ? 'var(--green)' : 'var(--red)'};">${running >= 0 ? 'له' : 'عليه'} = ${fmt(running)}</div>
-    <div style="font-size:11px;color:var(--muted);">${getCurrName(acc.curr)}</div>
+    <div>${running >= 0 ? 'له' : 'عليه'} = ${fmt(running)}</div>
+    <div style="font-size:12px;color:var(--muted);">${getCurrName(acc.curr)}</div>
   `;
 
-  const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'الآن'}` : 'كشف حساب شامل';
-  const bizHtml = state.printShowInfo ? `
-    <div style="display:flex;align-items:center;gap:12px;">
-      ${state.businessLogo ? `<img src="${state.businessLogo}" style="width:54px;height:54px;border-radius:10px;object-fit:cover;" />` : ''}
-      <div>
-        <div class="print-title">${escapeHtml(state.businessName)}</div>
-        ${state.businessPhone ? `<div style="font-size:13px;">جوال: ${escapeHtml(state.businessPhone)}</div>` : ''}
-      </div>
-    </div>
-  ` : `<div class="print-title">كشف حساب</div>`;
+  document.getElementById('printSheet').innerHTML = buildOfficialStatementHTML(false);
+};
 
-  document.getElementById('printHeader').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      ${bizHtml}
-      <div style="text-align:left;font-size:13px;">
-        <div><b>كشف حساب رسمي</b></div>
-        <div>التاريخ: ${new Date().toISOString().slice(0,10)}</div>
-      </div>
-    </div>
-    <div class="print-meta">
-      <div><b>العميل:</b> ${escapeHtml(acc.name)} ${acc.phone ? `(${escapeHtml(acc.phone)})` : ''}</div>
-      <div><b>العملة:</b> ${getCurrName(acc.curr)} | ${periodTxt}</div>
-    </div>
+// --- تصدير وورد (.doc) رسمي ومرتب ---
+window.exportWord = async () => {
+  const data = getStatementData();
+  if (!data) return;
+  const html = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl" lang="ar">
+    <head><meta charset="utf-8" /><title>كشف حساب ${escapeHtml(data.acc.name)}</title>
+    <style>@page { size: A4; margin: 1.5cm; } body { font-family: Tahoma, Arial, sans-serif; direction: rtl; }</style>
+    </head><body>${buildOfficialStatementHTML(false)}</body></html>
   `;
-  document.getElementById('printSummary').innerHTML = `
-    <div style="color:#15803d;">إجمالي له: ${fmt(sumCredit)}</div>
-    <div style="color:#b91c1c;">إجمالي عليه: ${fmt(sumDebit)}</div>
-    <div>الرصيد النهائي (${running >= 0 ? 'له' : 'عليه'}): ${fmt(running)} ${getCurrName(acc.curr)}</div>
+  await shareOrDownloadFile('\uFEFF' + html, `كشف_حساب_${data.acc.name}.doc`, 'application/msword');
+  showToast('تم تجهيز كشف الحساب بصيغة وورد ✅');
+};
+
+// --- تصدير إكسل (.xls) رسمي بحدود واتجاه عربي ---
+window.exportExcel = async () => {
+  const data = getStatementData();
+  if (!data) return;
+  const html = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl">
+    <head><meta charset="utf-8" />
+    <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>كشف الحساب</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+    </head><body>${buildOfficialStatementHTML(true)}</body></html>
   `;
+  await shareOrDownloadFile('\uFEFF' + html, `كشف_حساب_${data.acc.name}.xls`, 'application/vnd.ms-excel');
+  showToast('تم تجهيز كشف الحساب بصيغة إكسل ✅');
+};
+
+window.printStatement = () => {
+  document.getElementById('printSheet').innerHTML = buildOfficialStatementHTML(false);
+  window.print();
 };
 
 window.openAccountActionsModal = () => {
   const acc = state.accounts.find(a => a.id === currentAccId);
   if (!acc) return;
-  const limitTxt = acc.creditLimitMinor > 0 ? `(${fmt(acc.creditLimitMinor)})` : '(غير محدد)';
+  const limitTxt = acc.creditLimitMinor > 0 ? `(${fmt(acc.creditLimitMinor)})` : '';
   showModal(`
-    <h2>خيارات: ${escapeHtml(acc.name)} <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+    <h2>خيارات الحساب <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <div class="pill-list">
-      <button class="pill-btn" onclick="openAccountConfirmModal()">✅ مصادقة على الحساب (قالب رسمي)</button>
+      <button class="pill-btn" onclick="closeModal();printStatement()">📄 PDF (كشف حساب رسمي)</button>
+      <button class="pill-btn" onclick="closeModal();exportWord()">📘 وورد (Word)</button>
+      <button class="pill-btn" onclick="closeModal();exportExcel()">📗 إكسل (Excel)</button>
+      <button class="pill-btn" onclick="closeModal();toggleStmtSearch()">🔍 بحث متقدم بالتاريخ</button>
+      <button class="pill-btn" onclick="shareWhatsApp()">💬 واتساب</button>
+      <button class="pill-btn" onclick="sendSMS()">📩 رسالة نصية (SMS)</button>
+      <button class="pill-btn" onclick="closeAccountBalance()">🔒 إغلاق الرصيد</button>
+      <button class="pill-btn" onclick="openAddReminderModal('${acc.id}')">⏰ التنبيهات</button>
       <button class="pill-btn" onclick="openCreditLimitModal()">🛡️ سقف الحساب ${limitTxt}</button>
-      <button class="pill-btn" onclick="openAddReminderModal('${acc.id}')">⏰ إضافة تنبيه / موعد سداد</button>
-      <button class="pill-btn" onclick="sendSMS()">📩 إرسال رسالة نصية (SMS)</button>
+      <button class="pill-btn" onclick="openAccountConfirmModal()">✅ مصادقة على الحساب</button>
       <button class="pill-btn" onclick="openEditAccountModal()">✏️ تعديل اسم / رقم العميل</button>
-      <button class="pill-btn" style="color:var(--red);" onclick="closeAccountBalance()">🔒 إغلاق الرصيد وترحيله</button>
     </div>
   `);
 };
@@ -833,7 +902,7 @@ window.openAccountConfirmModal = () => {
     <h2>مصادقة على الحساب <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <textarea rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-sec);color:var(--text);">${txt}</textarea>
     <div class="row2" style="margin-top:12px;">
-      <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}" target="_blank" class="btn-primary" style="text-align:center;text-decoration:none;background:#16a34a;">إرسال واتساب</a>
+      <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}" target="_blank" class="btn-primary" style="text-align:center;text-decoration:none;background:#25d366;">إرسال واتساب</a>
       <a href="sms:${cleanPhone}?body=${encodeURIComponent(txt)}" class="btn-sec" style="text-align:center;text-decoration:none;">رسالة SMS</a>
     </div>
   `);
@@ -866,7 +935,7 @@ window.openRemindersModal = () => {
     const acc = state.accounts.find(a => a.id === r.accId);
     const isDue = r.date <= today;
     return `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--border);background:${isDue ? 'var(--red-soft)' : 'transparent'};border-radius:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--border);background:${isDue ? 'rgba(255,59,48,0.08)' : 'transparent'};border-radius:8px;">
         <div>
           <b>${acc ? escapeHtml(acc.name) : 'تنبيه عام'}</b>
           <div style="font-size:12px;color:${isDue ? 'var(--red)' : 'var(--muted)'};">📅 ${r.date} ${isDue ? '(مستحق)' : ''}</div>
@@ -876,7 +945,6 @@ window.openRemindersModal = () => {
       </div>
     `;
   }).join('') : '<div class="empty-state">لا توجد تنبيهات مجدولة حالياً</div>';
-
   showModal(`<h2>⏰ التنبيهات ومواعيد السداد <button class="icon-btn" onclick="closeModal()">✕</button></h2>${listHtml}<button class="btn-primary" style="margin-top:12px;" onclick="openAddReminderModal()">+ إضافة تنبيه جديد</button>`);
 };
 
@@ -887,7 +955,7 @@ window.openAddReminderModal = (preAccId = '') => {
     <h2>إضافة تنبيه سداد <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <div class="field"><label>العميل</label><select id="remAcc">${accOpts}</select></div>
     <div class="field"><label>تاريخ التنبيه</label><input id="remDate" type="date" value="${new Date().toISOString().slice(0, 10)}" /></div>
-    <div class="field"><label>ملاحظة</label><input id="remNote" placeholder="مثال: موعد سداد الدفعة الأولى" /></div>
+    <div class="field"><label>ملاحظة</label><input id="remNote" placeholder="مثال: موعد سداد الدفعة" /></div>
     <button class="btn-primary" onclick="saveReminder()">حفظ التنبيه</button>
   `);
 };
@@ -900,7 +968,6 @@ window.saveReminder = async () => {
   state.reminders.push({ id: 'rem_' + Date.now(), accId, date, note, done: false });
   await saveState(); updateBellBadge(); closeModal(); showToast('تم حفظ التنبيه ⏰');
 };
-
 window.completeReminder = async (id) => {
   const r = state.reminders.find(x => x.id === id);
   if (r) { r.done = true; await saveState(); updateBellBadge(); openRemindersModal(); }
@@ -928,7 +995,6 @@ window.saveAccountEdit = async () => {
   await saveState(); closeModal(); renderStatement(); showToast('تم تحديث بيانات العميل');
 };
 
-// --- إصلاح زر الإضافة ليتعرف تلقائياً على العميل المفتوح ---
 window.openAddTxModal = (preAccId = null) => {
   if (!canAddTx()) return;
   tempImageData = null;
@@ -939,7 +1005,7 @@ window.openAddTxModal = (preAccId = null) => {
     .map(a => `<option value="${escapeHtml(a.name)}">`).join('');
 
   showModal(`
-    <h2>${acc ? `إضافة عملية: ${escapeHtml(acc.name)}` : 'إضافة عملية جديدة'} <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+    <h2>${acc ? `إضافة عملية: ${escapeHtml(acc.name)}` : 'إضافة عملية'} <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <div class="field">
       <label>اسم العميل / الحساب</label>
       <input id="txAccName" list="accSuggestions" value="${acc ? escapeHtml(acc.name) : ''}" ${acc ? 'readonly' : ''} placeholder="اكتب الاسم أو اختره" />
@@ -960,8 +1026,8 @@ window.openAddTxModal = (preAccId = null) => {
       <div id="imgPreviewBox"></div>
     </div>
     <div class="row2" style="margin-top:14px;">
-      <button class="btn-primary" style="background:var(--green);" onclick="saveTx('credit')">له (إيداع/سداد) ▲</button>
-      <button class="btn-primary" style="background:var(--red);" onclick="saveTx('debit')">عليه (فاتورة/دين) ▼</button>
+      <button class="btn-primary" style="background:var(--green);" onclick="saveTx('credit')">له ▲</button>
+      <button class="btn-primary" style="background:var(--red);" onclick="saveTx('debit')">عليه ▼</button>
     </div>
   `);
 };
@@ -1003,6 +1069,15 @@ window.saveTx = async (type) => {
   await saveState(); closeModal();
   if (currentAccId) renderStatement(); else renderHome();
   showToast('تم حفظ العملية بنجاح');
+
+  if (state.notifyAfterTx) {
+    const s = getAccStats(acc.id);
+    const txt = `إشعار عملية من ${state.businessName}\nالعميل: ${acc.name}\nالمبلغ (${type==='credit'?'له':'عليه'}): ${fmt(amountMinor)} ${getCurrName(acc.curr)}\nالبيان: ${note || '-'}\nالرصيد الحالي (${s.bal>=0?'له':'عليه'}): ${fmt(s.bal)} ${getCurrName(acc.curr)}`;
+    const cleanPhone = (acc.phone || '').replace(/\D/g, '');
+    if (confirm('هل تريد إرسال إشعار العملية للعميل عبر واتساب؟')) {
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+  }
 };
 
 window.openEditTxModal = (txId) => {
@@ -1049,6 +1124,7 @@ window.softDeleteTx = async (txId) => {
 };
 
 window.openTrash = () => {
+  closeDrawer();
   const deleted = state.transactions.filter(t => t.deleted);
   const html = deleted.length
     ? deleted.map(t => {
@@ -1056,7 +1132,7 @@ window.openTrash = () => {
         return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--border);"><div><b>${acc ? escapeHtml(acc.name) : 'حساب'}</b> - ${fmt(t.amountMinor)}<div style="font-size:12px;color:var(--muted);">${escapeHtml(t.note || '')} (${t.date.slice(0,10)})</div></div><button class="btn-sec" onclick="restoreTx('${t.id}')">استرجاع</button></div>`;
       }).join('')
     : '<div class="empty-state">سلة المحذوفات فارغة</div>';
-  showModal(`<h2>سلة المحذوفات <button class="icon-btn" onclick="closeModal()">✕</button></h2>${html}`);
+  showModal(`<h2>🗑️ سلة المحذوفات <button class="icon-btn" onclick="closeModal()">✕</button></h2>${html}`);
 };
 
 window.restoreTx = async (txId) => {
@@ -1082,10 +1158,14 @@ window.closeAccountBalance = async () => {
 };
 
 window.openCatPicker = () => {
-  const items = state.categories.map(cat => `
-    <button class="pill-btn ${cat.id === state.currentCatId ? 'active' : ''}" onclick="selectCatCurr('${cat.id}','${state.currentCurr}')">📂 ${cat.name}</button>
-  `).join('');
-  showModal(`<h2>اختر التصنيف <button class="icon-btn" onclick="closeModal()">✕</button></h2><div class="pill-list">${items}</div>`);
+  let items = '';
+  state.categories.forEach(cat => {
+    state.currencies.forEach(cur => {
+      const active = cat.id === state.currentCatId && cur.code === state.currentCurr ? 'active' : '';
+      items += `<button class="pill-btn ${active}" onclick="selectCatCurr('${cat.id}','${cur.code}')">${cat.name} (${cur.name})</button>`;
+    });
+  });
+  showModal(`<h2>التصنيفات والعملات <button class="icon-btn" onclick="closeModal()">✕</button></h2><div class="pill-list">${items}</div>`);
 };
 
 window.selectCatCurr = async (catId, curr) => {
@@ -1103,25 +1183,11 @@ window.shareWhatsApp = () => {
     <h2>مشاركة عبر واتساب <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <textarea rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-sec);color:var(--text);">${txt}</textarea>
     <div class="row2" style="margin-top:12px;">
-      <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}" target="_blank" class="btn-primary" style="text-align:center;text-decoration:none;background:#16a34a;">${cleanPhone ? 'إرسال لرقم العميل' : 'إرسال لواتساب'}</a>
+      <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}" target="_blank" class="btn-primary" style="text-align:center;text-decoration:none;background:#25d366;">${cleanPhone ? 'إرسال لرقم العميل' : 'إرسال لواتساب'}</a>
       <button class="btn-sec" onclick="navigator.clipboard.writeText(\`${txt.replace(/`/g,'')}\`);showToast('تم النسخ')">نسخ النص</button>
     </div>
   `);
 };
-
-window.exportExcel = () => {
-  const acc = state.accounts.find(a => a.id === currentAccId);
-  if (!acc) return;
-  const txs = state.transactions.filter(t => t.accId === acc.id && !t.deleted).sort((a,b)=>a.date.localeCompare(b.date));
-  let run = 0, csv = '\uFEFFالتاريخ,النوع,المبلغ,التفاصيل,الرصيد\n';
-  txs.forEach(t => {
-    run += (t.type === 'credit' ? t.amountMinor : -t.amountMinor);
-    csv += `"${t.date.replace('T',' ')}","${t.type==='credit'?'له':'عليه'}",${fromMinor(t.amountMinor)},"${(t.note||'').replace(/"/g,'""')}",${fromMinor(run)}\n`;
-  });
-  shareOrDownloadFile(csv, `كشف_${acc.name}.csv`, 'text/csv;charset=utf-8;');
-};
-
-window.printStatement = () => window.print();
 
 window.openReport = (type) => {
   closeDrawer();
@@ -1149,7 +1215,7 @@ window.openReport = (type) => {
     });
     html = Object.keys(byM).sort().reverse().map(m => `<div style="padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><b>${m}</b><span>له: ${fmt(byM[m].la)} | عليه: ${fmt(byM[m].al)}</span></div>`).join('') || '<div class="empty-state">لا توجد بيانات</div>';
   } else if (type === 'activity') {
-    title = 'تقرير - حركة الحسابات (الأحدث)';
+    title = 'تقرير - حركة الحسابات';
     const recent = state.transactions.filter(t => !t.deleted).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40);
     html = recent.map(t => {
       const acc = state.accounts.find(a => a.id === t.accId);
@@ -1162,7 +1228,6 @@ window.openReport = (type) => {
   showModal(`<h2>${title} <button class="icon-btn" onclick="closeModal()">✕</button></h2>${html}`);
 };
 
-// --- إصلاح حفظ ومشاركة النسخة الاحتياطية كملف رسمي على الآيفون والأندرويد ---
 async function shareOrDownloadFile(content, filename, mime) {
   try {
     const file = new File([content], filename, { type: mime });
@@ -1170,10 +1235,8 @@ async function shareOrDownloadFile(content, filename, mime) {
       await navigator.share({ files: [file], title: filename });
       return;
     }
-  } catch (e) {
-    if (e && e.name === 'AbortError') return;
-  }
-  const blob = new Blob([content], { type: 'application/octet-stream' });
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = filename;
@@ -1184,13 +1247,12 @@ async function shareOrDownloadFile(content, filename, mime) {
 window.exportBackup = async () => {
   closeDrawer();
   const safeBackup = {
-    businessName: state.businessName, businessPhone: state.businessPhone, businessLogo: state.businessLogo,
-    printShowInfo: state.printShowInfo, confirmTemplate: state.confirmTemplate,
-    categories: state.categories, currencies: state.currencies,
+    businessName: state.businessName, businessAddress: state.businessAddress, businessPhone: state.businessPhone,
+    businessLogo: state.businessLogo, printShowInfo: state.printShowInfo, printFooterNote: state.printFooterNote,
+    confirmTemplate: state.confirmTemplate, categories: state.categories, currencies: state.currencies,
     accounts: state.accounts, transactions: state.transactions, reminders: state.reminders
   };
-  const filename = `نسخة_لك_وعليك_${new Date().toISOString().slice(0,10)}.json`;
-  await shareOrDownloadFile(JSON.stringify(safeBackup), filename, 'application/json');
+  await shareOrDownloadFile(JSON.stringify(safeBackup), `نسخة_لك_وعليك_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
   showToast('تم تجهيز ملف النسخة الاحتياطية ✅');
 };
 
@@ -1206,9 +1268,11 @@ window.importBackup = (e) => {
       if (Array.isArray(data.currencies)) state.currencies = data.currencies;
       if (Array.isArray(data.reminders)) state.reminders = data.reminders;
       if (data.businessName) state.businessName = data.businessName;
+      if (data.businessAddress) state.businessAddress = data.businessAddress;
       if (data.businessPhone) state.businessPhone = data.businessPhone;
       if (data.businessLogo) state.businessLogo = data.businessLogo;
       if (typeof data.printShowInfo === 'boolean') state.printShowInfo = data.printShowInfo;
+      if (data.printFooterNote) state.printFooterNote = data.printFooterNote;
       if (data.confirmTemplate) state.confirmTemplate = data.confirmTemplate;
       await saveState(); renderHome(); showToast('تم استرجاع البيانات بأمان ✅');
     } catch { showToast('ملف النسخة غير صالح'); }
@@ -1219,55 +1283,80 @@ window.importBackup = (e) => {
 
 window.openSettings = () => {
   closeDrawer();
+  const renewTxt = isSubscriptionActive()
+    ? (state.expiresAt ? `تاريخ التجديد: ${new Date(state.expiresAt).toISOString().slice(0,10)}` : 'الاشتراك: دائم (مدى الحياة)')
+    : 'الاشتراك: النسخة المجانية';
   showModal(`
-    <h2>الإعدادات <button class="icon-btn" onclick="closeModal()">✕</button></h2>
-    <div class="sec-title">1. البيانات الشخصية والشعار</div>
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-      ${state.businessLogo ? `<img src="${state.businessLogo}" class="logo-preview" />` : `<div class="logo-preview" style="display:flex;align-items:center;justify-content:center;font-size:24px;">🏪</div>`}
-      <div style="flex:1;">
-        <label for="logoInput" class="btn-sec" style="display:block;text-align:center;margin-bottom:6px;">🖼️ اختيار / تغيير شعار المحل</label>
-        ${state.businessLogo ? `<button class="btn-sec" style="width:100%;color:var(--red);padding:6px;" onclick="removeLogo()">حذف الشعار</button>` : ''}
-      </div>
+    <h2>إعدادات <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+    <div class="sec-title">البيانات الشخصية</div>
+    <div class="pill-list">
+      <button class="pill-btn" onclick="openPersonalSettings()">إضافة / تعديل البيانات الشخصية والشعار</button>
+      <button class="pill-btn" onclick="openConfirmTemplateSettings()">قالب المصادقة على الحساب</button>
     </div>
-    <div class="field"><label>اسم نشاطك / محلك</label><input id="setBiz" value="${escapeHtml(state.businessName)}" /></div>
-    <div class="field"><label>رقم جوال المحل</label><input id="setBizPhone" type="tel" value="${escapeHtml(state.businessPhone || '')}" /></div>
-
-    <div class="sec-title">2. خيارات الطباعة والمصادقة</div>
-    <div class="switch-row">
-      <span>إظهار بياناتي وشعاري في كشف PDF</span>
-      <input type="checkbox" id="setPrintInfo" ${state.printShowInfo ? 'checked' : ''} style="width:20px;height:20px;" />
+    <div class="sec-title">إعدادات النظام</div>
+    <div class="pill-list">
+      <button class="pill-btn" onclick="addCustomCategory()">التصنيفات (+ إضافة تصنيف)</button>
+      <button class="pill-btn" onclick="addCustomCurrency()">العملات (+ إضافة عملة)</button>
+      <button class="pill-btn" onclick="openOtherSettings()">إعدادات أخرى (البصمة، القفل، العرض)</button>
+      <button class="pill-btn" onclick="openActivationModal()">${renewTxt}</button>
     </div>
-    <div class="field">
-      <label>قالب رسالة المصادقة على الحساب</label>
-      <textarea id="setConfirmTpl" rows="3">${escapeHtml(state.confirmTemplate)}</textarea>
-    </div>
-
-    <div class="sec-title">3. الأمان والقفل</div>
-    <div class="row2" style="margin-bottom:10px;">
-      <button class="btn-sec" onclick="configurePin()">${state.pinCode ? 'تعديل/إلغاء الرمز 🔒' : 'تفعيل رمز سري 🔒'}</button>
-      <button class="btn-sec" onclick="toggleBiometric()">${state.biometricEnabled ? 'إيقاف البصمة 👆' : 'تفعيل البصمة / الوجه 👆'}</button>
-    </div>
-
-    <div class="sec-title">4. التصنيفات والعملات والمظهر</div>
-    <div class="row2" style="margin-bottom:10px;">
-      <button class="btn-sec" onclick="addCustomCurrency()">+ إضافة عملة</button>
-      <button class="btn-sec" onclick="addCustomCategory()">+ إضافة تصنيف</button>
-    </div>
-    <button class="btn-sec" style="width:100%;margin-bottom:14px;" onclick="toggleDark()">تبديل الوضع الليلي 🌙</button>
-
-    <button class="btn-primary" onclick="saveSettings()">حفظ جميع الإعدادات</button>
   `);
 };
 
-window.removeLogo = async () => { state.businessLogo = ''; await saveState(); openSettings(); };
-
-window.saveSettings = async () => {
-  state.businessName = document.getElementById('setBiz').value.trim() || 'لك وعليك';
-  state.businessPhone = document.getElementById('setBizPhone').value.trim();
-  state.printShowInfo = document.getElementById('setPrintInfo').checked;
-  state.confirmTemplate = document.getElementById('setConfirmTpl').value.trim() || state.confirmTemplate;
-  await saveState(); closeModal(); showToast('تم حفظ الإعدادات بنجاح');
+window.openPersonalSettings = () => {
+  showModal(`
+    <h2>البيانات الشخصية <button class="icon-btn" onclick="openSettings()">❮</button></h2>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+      ${state.businessLogo ? `<img src="${state.businessLogo}" class="logo-preview" />` : `<div class="logo-preview" style="display:flex;align-items:center;justify-content:center;font-size:24px;">🏪</div>`}
+      <div style="flex:1;">
+        <label for="logoInput" class="btn-sec" style="display:block;text-align:center;margin-bottom:6px;">🖼️ تغيير شعار المحل</label>
+        ${state.businessLogo ? `<button class="btn-sec" style="width:100%;color:var(--red);padding:6px;" onclick="removeLogo()">حذف الشعار</button>` : ''}
+      </div>
+    </div>
+    <div class="field"><label>الاسم / اسم المحل</label><input id="setBiz" value="${escapeHtml(state.businessName)}" /></div>
+    <div class="field"><label>المدينة / العنوان</label><input id="setBizAddr" value="${escapeHtml(state.businessAddress || '')}" placeholder="مثال: عدن" /></div>
+    <div class="field"><label>رقم الجوال</label><input id="setBizPhone" type="tel" value="${escapeHtml(state.businessPhone || '')}" /></div>
+    <button class="btn-primary" onclick="savePersonalSettings()">حفظ البيانات</button>
+  `);
 };
+
+window.removeLogo = async () => { state.businessLogo = ''; await saveState(); openPersonalSettings(); };
+window.savePersonalSettings = async () => {
+  state.businessName = document.getElementById('setBiz').value.trim() || 'لك وعليك';
+  state.businessAddress = document.getElementById('setBizAddr').value.trim();
+  state.businessPhone = document.getElementById('setBizPhone').value.trim();
+  await saveState(); openSettings(); showToast('تم حفظ البيانات الشخصية');
+};
+
+window.openConfirmTemplateSettings = () => {
+  showModal(`
+    <h2>قالب المصادقة <button class="icon-btn" onclick="openSettings()">❮</button></h2>
+    <div class="field"><label>نص رسالة المصادقة (المتغيرات: {name} {type} {balance} {currency} {date} {biz})</label><textarea id="setConfirmTpl" rows="5">${escapeHtml(state.confirmTemplate)}</textarea></div>
+    <button class="btn-primary" onclick="saveConfirmTemplate()">حفظ القالب</button>
+  `);
+};
+window.saveConfirmTemplate = async () => {
+  state.confirmTemplate = document.getElementById('setConfirmTpl').value.trim() || state.confirmTemplate;
+  await saveState(); openSettings(); showToast('تم حفظ قالب المصادقة');
+};
+
+window.openOtherSettings = () => {
+  showModal(`
+    <h2>إعدادات أخرى <button class="icon-btn" onclick="openSettings()">❮</button></h2>
+    <div class="switch-row"><span>إظهار البيانات الشخصية بالطباعة</span><input type="checkbox" ${state.printShowInfo ? 'checked' : ''} onchange="toggleBool('printShowInfo', this.checked)" style="width:20px;height:20px;" /></div>
+    <div class="switch-row"><span>الدخول بالبصمة / بصمة الوجه</span><button class="btn-sec" style="padding:6px 12px;font-size:12px;" onclick="toggleBiometric()">${state.biometricEnabled ? 'مفعّل ✅' : 'تفعيل'}</button></div>
+    <div class="switch-row"><span>قفل برمز سري (PIN)</span><button class="btn-sec" style="padding:6px 12px;font-size:12px;" onclick="configurePin()">${state.pinCode ? 'تعديل / إلغاء' : 'تفعيل'}</button></div>
+    <div class="switch-row"><span>ترتيب التاريخ تصاعدياً</span><input type="checkbox" ${state.dateAscDefault ? 'checked' : ''} onchange="toggleBool('dateAscDefault', this.checked)" style="width:20px;height:20px;" /></div>
+    <div class="switch-row"><span>البحث بجميع العملات والتصنيفات</span><input type="checkbox" ${state.globalSearch ? 'checked' : ''} onchange="toggleBool('globalSearch', this.checked)" style="width:20px;height:20px;" /></div>
+    <div class="switch-row"><span>إخفاء الحسابات الصفرية</span><input type="checkbox" ${state.hideZeroAccounts ? 'checked' : ''} onchange="toggleBool('hideZeroAccounts', this.checked)" style="width:20px;height:20px;" /></div>
+    <div class="switch-row"><span>إظهار إشعار واتساب بعد إضافة مبلغ</span><input type="checkbox" ${state.notifyAfterTx ? 'checked' : ''} onchange="toggleBool('notifyAfterTx', this.checked)" style="width:20px;height:20px;" /></div>
+    <div class="switch-row"><span>الوضع الليلي</span><input type="checkbox" ${state.dark ? 'checked' : ''} onchange="toggleDark()" style="width:20px;height:20px;" /></div>
+    <div class="field" style="margin-top:12px;"><label>ملاحظة أسفل كشف الحساب (PDF / وورد)</label><input id="setFooterNote" value="${escapeHtml(state.printFooterNote || '')}" placeholder="مثال: نشكركم على حسن تعاملكم معنا" onchange="saveFooterNote(this.value)" /></div>
+  `);
+};
+
+window.toggleBool = async (key, val) => { state[key] = val; await saveState(); renderHome(); };
+window.saveFooterNote = async (val) => { state.printFooterNote = val.trim(); await saveState(); showToast('تم حفظ الملاحظة'); };
 
 window.configurePin = async () => {
   const val = prompt('أدخل رمزاً سرياً من 4 أرقام لقفل التطبيق (أو اتركه فارغاً لإلغاء القفل):', state.pinCode || '');
@@ -1275,9 +1364,9 @@ window.configurePin = async () => {
   const clean = val.trim();
   if (clean === '') {
     state.pinCode = ''; state.biometricEnabled = false; state.biometricCredId = '';
-    await saveState(); showToast('تم إلغاء القفل السري والبصمة'); openSettings();
+    await saveState(); showToast('تم إلغاء القفل السري'); openOtherSettings();
   } else if (/^\d{4}$/.test(clean)) {
-    state.pinCode = clean; await saveState(); showToast('تم تفعيل الرمز السري بنجاح 🔒'); openSettings();
+    state.pinCode = clean; await saveState(); showToast('تم تفعيل الرمز السري 🔒'); openOtherSettings();
   } else { showToast('يجب إدخال 4 أرقام إنجليزية فقط'); }
 };
 
@@ -1325,7 +1414,7 @@ window.openActivationModal = (locked = false) => {
         <div style="font-size:13px;color:var(--muted);margin-top:8px;">بمجرد سداد الاشتراك وموافقة الإدارة، اضغط على زر التحديث بالأسفل.</div>
       </div>
       <button class="btn-primary" style="margin-bottom:10px;" onclick="syncCloudStatus(true)">🔄 تحديث حالة الاشتراك الآن</button>
-      <a href="${waUrl}" target="_blank" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#16a34a;">💬 تواصل مع الإدارة عبر واتساب</a>
+      <a href="${waUrl}" target="_blank" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;">💬 تواصل مع الإدارة عبر واتساب</a>
     `);
     return;
   }
@@ -1333,7 +1422,7 @@ window.openActivationModal = (locked = false) => {
   const title = expired ? 'انتهى اشتراكك، يرجى التجديد' : (state.subStatus === 'rejected' ? 'تم إيقاف/رفض الاشتراك' : (locked ? 'انتهى الحد المجاني (200 عملية)' : 'طلب تفعيل الاشتراك'));
   showModal(`
     <h2>${title} <button class="icon-btn" onclick="closeModal()">✕</button></h2>
-    <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-top:0;">أدخل اسمك ورقم جوالك لإرسال طلب التفعيل مباشرة إلى إدارة التطبيق، ثم تواصل معنا عبر واتساب لإتمام السداد والتفعيل الفوري:</p>
+    <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-top:0;">أدخل اسمك ورقم جوالك لإرسال طلب التفعيل مباشرة إلى إدارة تطبيق لك وعليك، ثم تواصل معنا عبر واتساب لإتمام السداد والتفعيل الفوري:</p>
     <div class="field"><label>الاسم الكامل / اسم المحل</label><input id="reqName" value="${escapeHtml(state.userName)}" placeholder="مثال: محمد اليافعي" /></div>
     <div class="field"><label>رقم الجوال (واتساب)</label><input id="reqPhone" type="tel" value="${escapeHtml(state.userPhone)}" placeholder="مثال: 96777XXXXXXX" /></div>
     <button id="reqBtn" class="btn-primary" style="margin-bottom:10px;" onclick="submitSubRequest()">إرسال طلب التفعيل</button>
@@ -1367,9 +1456,61 @@ window.submitSubRequest = async () => {
 window.openAbout = () => {
   closeDrawer();
   showModal(`
-    <h2>حول البرنامج <button class="icon-btn" onclick="closeModal()">✕</button></h2>
-    <p><b>تطبيق لك وعليك</b> - الإصدار <b>5.1.0</b></p>
-    <p style="font-size:14px;color:var(--muted);">دقة، سهولة، أمان. جميع حساباتك وصور فواتيرك محفوظة محلياً على جهازك بخصوصية تامة.</p>
+    <h2>حول برنامج «لك وعليك» <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+    <div class="status-box" style="margin-bottom:12px;">
+      <div style="font-size:18px;font-weight:800;color:var(--primary);">تطبيق لك وعليك</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;">دقة • سهولة • أمان | الإصدار 6.1.0</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">تطوير وإدارة: سلمان اليافعي</div>
+    </div>
+
+    <details class="guide-item" open>
+      <summary>1. مقدمة عن لك وعليك</summary>
+      <div>مرحباً بك مع برنامج «لك وعليك»
+دقة، سهولة، أمان.
+
+يوفر لك التطبيق:
+• متابعة المبالغ الدائنة (له) والمدينة (عليه) بدقة عالية.
+• إنجاز الحسابات التجميعية والتقارير آلياً.
+• إرفاق وحفظ صور الفواتير والسندات مع كل عملية.
+• تصدير كشوفات رسمية منظمة بصيغ PDF وWord وExcel.
+• خاصية النسخ الاحتياطي واسترجاع قاعدة البيانات بأمان تام.</div>
+    </details>
+
+    <details class="guide-item">
+      <summary>2. إضافة مبلغ وتعديل البيانات</summary>
+      <div>يمكنك إضافة عملية بطريقتين:
+• بالنقر على زر (＋) أسفل الشاشة لإدخال عميل جديد أو اختياره من القائمة.
+• بالنقر على زر (＋) الموجود بجانب اسم العميل في القائمة الرئيسية أو داخل كشف حسابه.
+• لتعديل أو حذف أي عملية: انقر عليها داخل كشف الحساب لتفتح نافذة التعديل أو النقل لسلة المحذوفات.</div>
+    </details>
+
+    <details class="guide-item">
+      <summary>3. الطباعة والمشاركة والمصادقة</summary>
+      <div>من داخل كشف حساب أي عميل يمكنك:
+• تصدير كشف حساب رسمي (PDF أو Word أو Excel) بترويسة محلك وشعارك وبجدول منظم (التاريخ، التفاصيل، عليه، له، الرصيد).
+• إرسال الرصيد عبر واتساب أو رسالة نصية (SMS).
+• إرسال رسالة «مصادقة على الحساب» لتأكيد الرصيد مع العميل، وتحديد «سقف الحساب» للتنبيه عند تجاوز الدين.</div>
+    </details>
+
+    <details class="guide-item">
+      <summary>4. البحث والترتيب والتصنيفات والعملات</summary>
+      <div>• البحث: يمكنك البحث بالاسم، رقم الجوال، التفاصيل، المبلغ، أو بالتاريخ (مثل 2026-12).
+• الترتيب: انقر على رأس أي عمود في كشف الحساب للترتيب تصاعدياً أو تنازلياً.
+• التصنيفات والعملات: انقر زر (↗) أسفل الشاشة أو اسحب يميناً ويساراً للتنقل السريع بين التصنيفات والعملات (محلي، سعودي، دولار).</div>
+    </details>
+
+    <details class="guide-item">
+      <summary>5. إغلاق الحساب وحماية البيانات</summary>
+      <div>• إغلاق الرصيد: من خيارات الحساب، يقوم بأرشفة كل العمليات السابقة وتجميعها في رصيد مرحّل واحد.
+• النسخ الاحتياطي: جميع بياناتك وصور فواتيرك محفوظة محلياً على جهازك بخصوصية تامة. يُنصح بحفظ نسخة احتياطية دورياً.
+• الأمان: يمكنك حماية التطبيق برمز سري (PIN) والدخول بالبصمة أو بصمة الوجه من الإعدادات.</div>
+    </details>
+
+    <details class="guide-item">
+      <summary>6. النسخة الكاملة والاشتراك</summary>
+      <div>• يمنحك تطبيق «لك وعليك» تجربة مجانية كاملة حتى 200 عملية.
+• للحصول على عدد غير محدود من العمليات، افتح (الاشتراك والتفعيل) من القائمة وأرسل طلبك بالاسم ورقم الجوال، ثم تواصل مع الإدارة للتفعيل الفوري.</div>
+    </details>
   `);
 };
 
