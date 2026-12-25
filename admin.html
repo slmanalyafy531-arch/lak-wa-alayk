@@ -3,78 +3,170 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>إدارة لك وعليك</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.gstatic.com; object-src 'none'; base-uri 'self';" />
+  <title>لوحة إدارة لك وعليك</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
   <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --primary: #0A192F; --accent: #2563eb;
+      --green: #16a34a; --red: #dc2626; --amber: #d97706;
+    }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100dvh; padding: 14px; }
-    .container { max-width: 600px; margin: 0 auto; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-    h1, h2 { margin: 0 0 12px; font-size: 18px; }
-    label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; font-weight: 600; }
-    input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 10px; outline: none; }
-    button { padding: 10px 14px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .btn-full { width: 100%; }
-    .btn-primary { background: #3b82f6; color: #fff; }
-    .btn-green { background: #10b981; color: #fff; }
-    .btn-red { background: #ef4444; color: #fff; }
-    .btn-sec { background: #334155; color: #fff; }
-    .btn-wa { background: #25d366; color: #fff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .tab-btn { background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 10px 6px; border-radius: 12px; font-size: 13px; font-weight: 700; }
-    .tab-btn.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
-    .req-card { background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .req-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
-    .req-name { font-size: 16px; font-weight: 800; color: #fff; }
-    .req-meta { font-size: 13px; color: #94a3b8; line-height: 1.6; }
-    .badge { font-size: 11px; padding: 3px 8px; border-radius: 8px; font-weight: 700; display: inline-block; }
-    .b-pending { background: #78350f; color: #fde68a; }
-    .b-approved { background: #065f46; color: #6ee7b7; }
-    .b-rejected { background: #7f1d1d; color: #fca5a5; }
-    .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100dvh; }
+    button, input { font-family: inherit; }
+
+    /* شاشة تسجيل الدخول */
+    .login-wrap { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { background: var(--card); width: 100%; max-width: 390px; padding: 26px 22px; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(15,23,42,0.08); }
+    .login-card h1 { margin: 0 0 6px; font-size: 21px; text-align: center; color: var(--primary); }
+    .login-card p { margin: 0 0 20px; font-size: 13px; color: var(--muted); text-align: center; }
+
+    /* الشريط العلوي */
+    .topbar { background: var(--primary); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 20; }
+    .topbar h1 { margin: 0; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .topbar img { width: 28px; height: 28px; border-radius: 7px; }
+    .top-actions { display: flex; gap: 6px; }
+    .top-btn { background: rgba(255,255,255,0.14); color: #fff; border: none; border-radius: 9px; padding: 7px 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .top-btn:active { opacity: 0.8; }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 14px; }
+
+    /* بطاقات الإحصائيات */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 680px) { .stats-grid { grid-template-columns: repeat(5, 1fr); } }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: transform 0.12s; }
+    .stat-card:active { transform: scale(0.98); }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .stat-num { font-size: 24px; font-weight: 900; margin-top: 4px; direction: ltr; text-align: right; }
+
+    /* بطاقة رقم مدير النظام */
+    .settings-bar { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .settings-bar label { font-size: 13px; font-weight: 700; color: var(--text); }
+    .settings-bar input { flex: 1; min-width: 170px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; font-size: 14px; direction: ltr; text-align: right; }
+
+    /* البحث والفلاتر */
+    .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .search-input { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); font-size: 14px; outline: none; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .tab-btn { padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* بطاقات الأجهزة */
+    .dev-list { display: flex; flex-direction: column; gap: 10px; }
+    .dev-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .dev-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .dev-title { font-size: 16px; font-weight: 800; }
+    .dev-id { font-size: 12px; color: var(--muted); font-family: monospace; direction: ltr; display: inline-block; margin-top: 2px; }
+    .badge { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+    .b-pending { background: #fef3c7; color: #92400e; }
+    .b-approved { background: #dcfce7; color: #166534; }
+    .b-free { background: #e0f2fe; color: #075985; }
+    .b-rejected { background: #fee2e2; color: #991b1b; }
+    .b-expired { background: #ffedd5; color: #9a3412; }
+
+    .dev-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+    .dev-meta b { color: var(--text); }
+    .tx-bar-wrap { margin-bottom: 10px; }
+    .tx-bar-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .tx-bar { height: 7px; border-radius: 99px; background: #e2e8f0; overflow: hidden; }
+    .tx-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+    .tx-fill.warn { background: var(--amber); }
+    .tx-fill.full { background: var(--red); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn { border: none; border-radius: 9px; padding: 8px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-amber { background: #f59e0b; color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-sec { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .field input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; font-size: 15px; outline: none; }
     .hidden { display: none !important; }
-    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #10b981; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; font-weight: 700; display: none; z-index: 99; }
+    .empty { text-align: center; padding: 40px 16px; color: var(--muted); background: var(--card); border-radius: 14px; border: 1px solid var(--border); }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; z-index: 100; display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- شاشة تسجيل الدخول -->
-    <div id="loginView" class="card" style="margin-top: 12vh;">
-      <h1 style="text-align:center;">🔐 دخول مدير النظام</h1>
-      <label>البريد الإلكتروني</label>
-      <input id="email" type="email" placeholder="admin@example.com" />
-      <label>كلمة المرور</label>
-      <input id="password" type="password" placeholder="••••••••" />
-      <button class="btn-primary btn-full" onclick="loginAdmin()">تسجيل الدخول</button>
+
+  <!-- شاشة تسجيل دخول المدير -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <h1>لوحة إدارة لك وعليك</h1>
+      <p>سجّل الدخول بحساب مدير النظام</p>
+      <div class="field">
+        <label>البريد الإلكتروني</label>
+        <input id="loginEmail" type="email" placeholder="admin@example.com" dir="ltr" />
+      </div>
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input id="loginPass" type="password" placeholder="••••••••" dir="ltr" />
+      </div>
+      <button id="loginBtn" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:15px;" onclick="doLogin()">دخول</button>
+      <div id="loginErr" style="color:var(--red);font-size:13px;margin-top:10px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- لوحة التحكم -->
+  <div id="adminView" class="hidden">
+    <div class="topbar">
+      <h1><img src="./logo.png" alt="" onerror="this.style.display='none'" /> إدارة لك وعليك</h1>
+      <div class="top-actions">
+        <button class="top-btn" onclick="loadDashboard()">🔄 تحديث</button>
+        <button class="top-btn" onclick="doLogout()">خروج</button>
+      </div>
     </div>
 
-    <!-- لوحة الإدارة -->
-    <div id="adminView" class="hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h1 style="margin:0;">👑 إدارة «لك وعليك»</h1>
-        <div style="display:flex;gap:8px;">
-          <button class="btn-sec" onclick="loadDevices()">تحديث</button>
-          <button class="btn-red" onclick="logoutAdmin()">خروج</button>
+    <div class="container">
+      <!-- بطاقات الإحصائيات الشاملة -->
+      <div class="stats-grid">
+        <div class="stat-card" onclick="setFilter('all')">
+          <div class="stat-label">إجمالي الأجهزة</div>
+          <div id="stTotal" class="stat-num" style="color:var(--primary);">0</div>
+        </div>
+        <div class="stat-card" onclick="setFilter('today')">
+          <div class="stat-label">النشطين اليوم</div>
+          <div id="stToday" class="stat-num" style="color:var(--accent);">0</div>
+        </div>
+        <div class="stat-card" onclick="setFilter('free')">
+          <div class="stat-label">أجهزة مجانية</div>
+          <div id="stFree" class="stat-num" style="color:#0284c7;">0</div>
+        </div>
+        <div class="stat-card" onclick="setFilter('pending')">
+          <div class="stat-label">طلبات جديدة</div>
+          <div id="stPending" class="stat-num" style="color:var(--amber);">0</div>
+        </div>
+        <div class="stat-card" onclick="setFilter('approved')">
+          <div class="stat-label">مشتركون مفعّلون</div>
+          <div id="stApproved" class="stat-num" style="color:var(--green);">0</div>
         </div>
       </div>
 
-      <!-- إعداد رقم الواتساب -->
-      <div class="card">
-        <h2>📱 رقم واتساب الإدارة (للتواصل والدفع)</h2>
-        <div style="display:flex;gap:8px;">
-          <input id="supportPhone" type="tel" placeholder="967770000000" style="margin:0;flex:1;" />
-          <button class="btn-primary" onclick="savePhone()">حفظ</button>
+      <!-- رقم واتساب مدير النظام -->
+      <div class="settings-bar">
+        <label for="supportPhoneInput">📞 رقم واتساب مدير النظام (بدون +):</label>
+        <input id="supportPhoneInput" type="tel" placeholder="96777XXXXXXX" />
+        <button class="btn btn-dark" onclick="saveSupportPhone()">حفظ الرقم</button>
+      </div>
+
+      <!-- البحث وأزرار التصفية -->
+      <div class="controls">
+        <input id="searchInput" class="search-input" type="search" placeholder="بحث بالاسم، رقم الجوال، معرف الجهاز، أو نوع الجوال..." oninput="renderList()" />
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="all" onclick="setFilter('all')">الكل</button>
+          <button class="tab-btn" data-tab="pending" onclick="setFilter('pending')">⏳ طلبات جديدة</button>
+          <button class="tab-btn" data-tab="today" onclick="setFilter('today')">🟢 النشطين اليوم</button>
+          <button class="tab-btn" data-tab="free" onclick="setFilter('free')">🆓 مجانيون</button>
+          <button class="tab-btn" data-tab="approved" onclick="setFilter('approved')">✅ مفعّلون</button>
+          <button class="tab-btn" data-tab="rejected" onclick="setFilter('rejected')">⛔ موقوفون</button>
         </div>
       </div>
 
-      <!-- تبويبات المشتركين -->
-      <div class="tabs">
-        <button id="tab-pending" class="tab-btn active" onclick="setTab('pending')">طلبات جديدة (<span id="cnt-pending">0</span>)</button>
-        <button id="tab-approved" class="tab-btn" onclick="setTab('approved')">مفعّلون (<span id="cnt-approved">0</span>)</button>
-        <button id="tab-rejected" class="tab-btn" onclick="setTab('rejected')">موقوفون (<span id="cnt-rejected">0</span>)</button>
-      </div>
-
-      <!-- قائمة الأجهزة والطلبات -->
-      <div id="devicesList" style="font-size:14px;color:#94a3b8;text-align:center;padding:20px 0;">جاري التحميل...</div>
+      <div id="devList" class="dev-list"></div>
     </div>
   </div>
 
@@ -83,7 +175,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBuYqkoNWF61R9imYac2oEIvLwUH7Evi90",
@@ -99,179 +191,252 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 let allDevices = [];
-let currentTab = 'pending';
+let currentFilter = 'all';
 
-function showToast(msg, isErr = false) {
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"'`]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[m]));
+}
+function safeId(s) { return String(s || '').replace(/[^a-zA-Z0-9_-]/g, ''); }
+function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.background = isErr ? '#ef4444' : '#10b981';
-  t.style.display = 'block';
+  t.textContent = msg; t.style.display = 'block';
   setTimeout(() => t.style.display = 'none', 2600);
+}
+function tsToMs(v) {
+  if (!v) return 0;
+  if (typeof v === 'number') return v;
+  if (typeof v.toMillis === 'function') return v.toMillis();
+  if (v.seconds) return v.seconds * 1000;
+  return 0;
+}
+function fmtDateTime(ms) {
+  if (!ms) return '-';
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function isToday(ms) {
+  if (!ms) return false;
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  return ms >= start.getTime();
 }
 
 onAuthStateChanged(auth, (user) => {
   if (user) {
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('adminView').classList.remove('hidden');
-    loadSettings();
-    loadDevices();
+    loadDashboard();
   } else {
-    document.getElementById('loginView').classList.remove('hidden');
     document.getElementById('adminView').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
   }
 });
 
-window.loginAdmin = async () => {
-  const email = document.getElementById('email').value.trim();
-  const pass = document.getElementById('password').value;
-  if (!email || !pass) return showToast('أدخل البريد وكلمة المرور', true);
+window.doLogin = async () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.textContent = '';
+  if (!email || !pass) { errEl.textContent = 'أدخل البريد الإلكتروني وكلمة المرور'; return; }
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.textContent = 'جاري الدخول...';
   try {
     await signInWithEmailAndPassword(auth, email, pass);
   } catch (e) {
-    showToast('بيانات الدخول غير صحيحة', true);
+    errEl.textContent = 'بيانات الدخول غير صحيحة';
+  } finally {
+    btn.disabled = false; btn.textContent = 'دخول';
   }
 };
 
-window.logoutAdmin = () => signOut(auth);
+window.doLogout = async () => { await signOut(auth); };
 
-async function loadSettings() {
+window.loadDashboard = async () => {
+  const listEl = document.getElementById('devList');
+  listEl.innerHTML = '<div class="empty">جاري تحميل البيانات...</div>';
   try {
-    const snap = await getDoc(doc(db, 'settings', 'app'));
-    if (snap.exists() && snap.data().supportPhone) {
-      document.getElementById('supportPhone').value = snap.data().supportPhone;
+    const setSnap = await getDoc(doc(db, 'settings', 'app'));
+    if (setSnap.exists() && setSnap.data().supportPhone) {
+      document.getElementById('supportPhoneInput').value = setSnap.data().supportPhone;
     }
-  } catch (e) {}
+
+    const snap = await getDocs(collection(db, 'devices'));
+    allDevices = snap.docs.map(d => {
+      const data = d.data() || {};
+      const lastMs = Math.max(tsToMs(data.lastSeenAt), tsToMs(data.updatedAt), tsToMs(data.requestedAt));
+      const firstMs = tsToMs(data.firstSeenAt) || tsToMs(data.requestedAt) || lastMs;
+      return {
+        id: d.id,
+        name: data.name || '',
+        phone: data.phone || '',
+        status: data.status || 'free',
+        expiresAt: typeof data.expiresAt === 'number' ? data.expiresAt : null,
+        txCount: typeof data.txCount === 'number' ? data.txCount : 0,
+        platform: data.platform || 'غير معروف',
+        appVersion: data.appVersion || '-',
+        firstMs,
+        lastMs
+      };
+    });
+
+    // ترتيب: الطلبات الجديدة أولاً، ثم الأحدث نشاطاً
+    allDevices.sort((a, b) => {
+      if (a.status === 'pending' && b.status !== 'pending') return -1;
+      if (b.status === 'pending' && a.status !== 'pending') return 1;
+      return (b.lastMs || 0) - (a.lastMs || 0);
+    });
+
+    updateStats();
+    renderList();
+  } catch (e) {
+    listEl.innerHTML = '<div class="empty">تعذر جلب البيانات، تأكد من الصلاحيات والاتصال</div>';
+  }
+};
+
+function updateStats() {
+  const now = Date.now();
+  const total = allDevices.length;
+  const activeToday = allDevices.filter(d => isToday(d.lastMs)).length;
+  const freeCount = allDevices.filter(d => d.status === 'free').length;
+  const pendingCount = allDevices.filter(d => d.status === 'pending').length;
+  const approvedCount = allDevices.filter(d => d.status === 'approved' && (!d.expiresAt || d.expiresAt > now)).length;
+
+  document.getElementById('stTotal').textContent = total;
+  document.getElementById('stToday').textContent = activeToday;
+  document.getElementById('stFree').textContent = freeCount;
+  document.getElementById('stPending').textContent = pendingCount;
+  document.getElementById('stApproved').textContent = approvedCount;
 }
 
-window.savePhone = async () => {
-  const phone = document.getElementById('supportPhone').value.trim().replace(/\D/g, '');
-  if (!phone) return showToast('أدخل رقماً صحيحاً', true);
-  try {
-    await setDoc(doc(db, 'settings', 'app'), { supportPhone: phone }, { merge: true });
-    showToast('تم حفظ رقم الواتساب بنجاح');
-  } catch (e) { showToast('تعذر الحفظ', true); }
+window.setFilter = (f) => {
+  currentFilter = f;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === f));
+  renderList();
 };
 
-window.setTab = (tab) => {
-  currentTab = tab;
-  ['pending', 'approved', 'rejected'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
-  });
-  renderDevices();
-};
+window.renderList = () => {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const now = Date.now();
 
-window.loadDevices = async () => {
-  const box = document.getElementById('devicesList');
-  box.textContent = 'جاري التحميل...';
-  try {
-    const snap = await getDocs(collection(db, 'devices'));
-    allDevices = [];
-    snap.forEach(d => allDevices.push({ id: d.id, ...d.data() }));
-    allDevices.sort((a, b) => (b.updatedAt?.seconds || b.requestedAt?.seconds || 0) - (a.updatedAt?.seconds || a.requestedAt?.seconds || 0));
+  let filtered = allDevices.filter(d => {
+    if (currentFilter === 'today' && !isToday(d.lastMs)) return false;
+    else if (currentFilter === 'pending' && d.status !== 'pending') return false;
+    else if (currentFilter === 'free' && d.status !== 'free') return false;
+    else if (currentFilter === 'approved' && d.status !== 'approved') return false;
+    else if (currentFilter === 'rejected' && d.status !== 'rejected') return false;
 
-    document.getElementById('cnt-pending').textContent = allDevices.filter(d => d.status === 'pending').length;
-    document.getElementById('cnt-approved').textContent = allDevices.filter(d => d.status === 'approved').length;
-    document.getElementById('cnt-rejected').textContent = allDevices.filter(d => d.status === 'rejected' || d.status === 'suspended').length;
-
-    renderDevices();
-  } catch (e) {
-    box.textContent = 'تعذر تحميل البيانات. تأكد من تحديث قواعد Firebase.';
-  }
-};
-
-function renderDevices() {
-  const box = document.getElementById('devicesList');
-  const filtered = allDevices.filter(d => {
-    if (currentTab === 'rejected') return d.status === 'rejected' || d.status === 'suspended';
-    return d.status === currentTab;
+    if (q) {
+      const hay = `${d.name} ${d.phone} ${d.id} ${d.platform}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
   });
 
+  const listEl = document.getElementById('devList');
   if (!filtered.length) {
-    box.innerHTML = `<div style="padding:30px;color:#94a3b8;">لا توجد طلبات في هذا القسم حالياً.</div>`;
+    listEl.innerHTML = '<div class="empty">لا توجد أجهزة مطابقة لهذا التصنيف</div>';
     return;
   }
 
-  box.innerHTML = filtered.map(d => {
+  listEl.innerHTML = filtered.map(d => {
+    const id = safeId(d.id);
+    const expired = d.status === 'approved' && d.expiresAt && d.expiresAt <= now;
+    let badgeClass = 'b-free', badgeTxt = 'مجاني';
+    if (d.status === 'pending') { badgeClass = 'b-pending'; badgeTxt = '⏳ طلب جديد'; }
+    else if (expired) { badgeClass = 'b-expired'; badgeTxt = '⚠️ منتهي'; }
+    else if (d.status === 'approved') {
+      badgeClass = 'b-approved';
+      badgeTxt = d.expiresAt ? `✅ مفعّل حتى ${new Date(d.expiresAt).toISOString().slice(0,10)}` : '✅ دائم (مدى الحياة)';
+    } else if (d.status === 'rejected') { badgeClass = 'b-rejected'; badgeTxt = '⛔ موقوف'; }
+
+    const pct = Math.min(100, Math.round((d.txCount / 200) * 100));
+    const fillClass = d.txCount >= 200 ? 'full' : (d.txCount >= 190 ? 'warn' : '');
     const cleanPhone = (d.phone || '').replace(/\D/g, '');
-    const waLink = cleanPhone ? `https://wa.me/${cleanPhone}` : '#';
-    const expTxt = d.status === 'approved'
-      ? (d.expiresAt ? `ينتهي في: ${new Date(d.expiresAt).toISOString().slice(0,10)}` : 'اشتراك دائم (مدى الحياة)')
-      : '';
-    const statusBadge = d.status === 'pending'
-      ? '<span class="badge b-pending">بانتظار الموافقة</span>'
-      : (d.status === 'approved' ? '<span class="badge b-approved">مفعّل</span>' : '<span class="badge b-rejected">مرفوض / موقوف</span>');
+    const activeBadge = isToday(d.lastMs) ? '<span style="color:var(--green);font-weight:800;">● نشط اليوم</span>' : '';
 
     return `
-      <div class="req-card" style="text-align:right;">
-        <div class="req-head">
+      <div class="dev-card">
+        <div class="dev-head">
           <div>
-            <div class="req-name">${escapeHtml(d.name || 'بدون اسم')}</div>
-            <div class="req-meta">📱 ${escapeHtml(d.phone || '-')} • 🆔 ${d.id}</div>
-            ${expTxt ? `<div class="req-meta" style="color:#6ee7b7;font-weight:700;">📅 ${expTxt}</div>` : ''}
+            <div class="dev-title">${escapeHtml(d.name || 'مستخدم مجاني (لم يسجل اسمه بعد)')}</div>
+            <div class="dev-id">${escapeHtml(d.id)}</div>
           </div>
-          <div>${statusBadge}</div>
+          <span class="badge ${badgeClass}">${badgeTxt}</span>
         </div>
 
-        <label style="margin-top:8px;">تحديد مدة التفعيل / التجديد:</label>
-        <select id="dur-${d.id}">
-          <option value="30">شهر واحد (30 يوم)</option>
-          <option value="90">3 أشهر (90 يوم)</option>
-          <option value="180">6 أشهر (180 يوم)</option>
-          <option value="365" selected>سنة واحدة (365 يوم)</option>
-          <option value="0">مدى الحياة (دائم)</option>
-        </select>
-
-        <div class="actions-row">
-          <button class="btn-green" onclick="approveDevice('${d.id}')">✅ موافقة وتفعيل</button>
-          <button class="btn-red" onclick="rejectDevice('${d.id}')">⛔ رفض / إيقاف</button>
+        <div class="dev-meta">
+          <span>📱 الجهاز: <b>${escapeHtml(d.platform)}</b></span>
+          ${d.phone ? `<span>📞 الجوال: <b dir="ltr">${escapeHtml(d.phone)}</b></span>` : ''}
+          <span>🕒 آخر ظهور: <b dir="ltr">${fmtDateTime(d.lastMs)}</b></span>
+          <span>📦 الإصدار: <b>${escapeHtml(d.appVersion)}</b></span>
+          ${activeBadge}
         </div>
-        <div class="actions-row">
-          ${cleanPhone ? `<a href="${waLink}" target="_blank" class="btn-wa">💬 مراسلة واتساب</a>` : `<button class="btn-sec" disabled>لا يوجد رقم</button>`}
-          <button class="btn-sec" onclick="deleteDevice('${d.id}')">🗑️ حذف السجل</button>
+
+        ${d.status !== 'approved' ? `
+          <div class="tx-bar-wrap">
+            <div class="tx-bar-top">
+              <span>العمليات المستهلكة (الحد المجاني)</span>
+              <span style="color:${d.txCount >= 200 ? 'var(--red)' : (d.txCount >= 190 ? 'var(--amber)' : 'var(--text)')};">${d.txCount} / 200</span>
+            </div>
+            <div class="tx-bar"><div class="tx-fill ${fillClass}" style="width:${pct}%"></div></div>
+          </div>
+        ` : `<div class="dev-meta" style="margin-bottom:8px;"><span>📊 عدد العمليات المسجلة: <b>${d.txCount}</b></span></div>`}
+
+        <div class="actions">
+          <button class="btn btn-green" onclick="approveDevice('${id}', 30)">تفعيل شهر</button>
+          <button class="btn btn-primary" onclick="approveDevice('${id}', 365)">تفعيل سنة</button>
+          <button class="btn btn-dark" onclick="approveDevice('${id}', 0)">تفعيل دائم</button>
+          <button class="btn btn-amber" onclick="rejectDevice('${id}')">إيقاف</button>
+          ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" rel="noopener noreferrer" class="btn btn-sec" style="color:#15803d;">💬 واتساب</a>` : ''}
+          <button class="btn btn-red" onclick="deleteDevice('${id}')">حذف</button>
         </div>
       </div>
     `;
   }).join('');
-}
+};
 
-window.approveDevice = async (id) => {
-  const days = Number(document.getElementById('dur-' + id).value);
-  const expiresAt = days > 0 ? (Date.now() + days * 24 * 60 * 60 * 1000) : null;
+window.approveDevice = async (id, days) => {
+  const expiresAt = days > 0 ? Date.now() + days * 24 * 60 * 60 * 1000 : null;
   try {
     await updateDoc(doc(db, 'devices', id), {
       status: 'approved',
-      durationDays: days,
       expiresAt,
       updatedAt: serverTimestamp()
     });
-    showToast('تمت الموافقة وتفعيل الاشتراك بنجاح ✅');
-    loadDevices();
-  } catch (e) { showToast('تعذر التفعيل', true); }
+    showToast(days > 0 ? `تم التفعيل لمدة ${days} يوم ✅` : 'تم التفعيل الدائم ✅');
+    loadDashboard();
+  } catch (e) { showToast('تعذر التحديث'); }
 };
 
 window.rejectDevice = async (id) => {
-  if (!confirm('هل تريد رفض أو إيقاف هذا الاشتراك؟')) return;
+  if (!confirm('هل تريد إيقاف هذا الجهاز؟')) return;
   try {
     await updateDoc(doc(db, 'devices', id), {
       status: 'rejected',
       expiresAt: null,
       updatedAt: serverTimestamp()
     });
-    showToast('تم إيقاف/رفض الاشتراك');
-    loadDevices();
-  } catch (e) { showToast('تعذر التحديث', true); }
+    showToast('تم إيقاف الجهاز');
+    loadDashboard();
+  } catch (e) { showToast('تعذر الإيقاف'); }
 };
 
 window.deleteDevice = async (id) => {
-  if (!confirm('حذف هذا السجل نهائياً؟')) return;
+  if (!confirm('حذف سجل هذا الجهاز نهائياً من لوحة الإدارة؟')) return;
   try {
     await deleteDoc(doc(db, 'devices', id));
     showToast('تم الحذف');
-    loadDevices();
-  } catch (e) { showToast('تعذر الحذف', true); }
+    loadDashboard();
+  } catch (e) { showToast('تعذر الحذف'); }
 };
 
-function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+window.saveSupportPhone = async () => {
+  const phone = document.getElementById('supportPhoneInput').value.replace(/\D/g, '');
+  if (!phone || phone.length < 7) return showToast('أدخل رقم جوال صحيح مع رمز الدولة');
+  try {
+    await setDoc(doc(db, 'settings', 'app'), { supportPhone: phone, updatedAt: serverTimestamp() }, { merge: true });
+    showToast('تم حفظ رقم مدير النظام بنجاح ✅');
+  } catch (e) { showToast('تعذر الحفظ'); }
+};
 </script>
 </body>
 </html>
