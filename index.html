@@ -38,6 +38,25 @@
     .icon-btn:active { background: var(--bg-sec); }
     .bell-dot { position: absolute; top: 3px; right: 3px; background: var(--red); color: #fff; font-size: 10px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 99px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 
+    /* شريط التثبيت الذكي على شاشة الجوال */
+    .install-bar { margin: 0 14px 8px; padding: 10px 12px; border-radius: 14px; background: #0A192F; color: #ffffff; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 14px rgba(10,25,47,0.18); }
+    .install-bar img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.2); }
+    .install-info { flex: 1; min-width: 0; }
+    .install-title { font-size: 13.5px; font-weight: 800; }
+    .install-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .install-btn { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+    .install-close { background: none; border: none; color: #94a3b8; font-size: 17px; padding: 4px; cursor: pointer; flex-shrink: 0; }
+    .install-step { display: flex; align-items: flex-start; gap: 10px; padding: 11px; border-radius: 12px; background: var(--bg-sec); margin-bottom: 8px; font-size: 14px; line-height: 1.55; }
+    .install-num { width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* شريط تنبيه انتهاء المهلة المجانية */
+    .trial-banner { margin: 0 14px 6px; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; line-height: 1.45; }
+    .trial-banner.warn { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
+    .trial-banner.locked { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .dark .trial-banner.warn { background: #451a03; color: #fde68a; border-color: #b45309; }
+    .dark .trial-banner.locked { background: #450a0a; color: #fecaca; border-color: #b91c1c; }
+    .trial-banner button { flex-shrink: 0; border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; color: #fff; background: #16a34a; }
+
     /* شريط البحث الدائري */
     .search-wrap { padding: 4px 14px 10px; background: var(--bg); }
     .search-box { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 26px; padding: 9px 14px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
@@ -98,7 +117,7 @@
     .pill-btn.active { border-color: var(--primary); color: var(--primary); background: rgba(0,122,255,0.08); }
     .img-preview { width: 100%; max-height: 200px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; background: var(--bg-sec); }
     .photo-badge { background: none; border: none; font-size: 16px; cursor: pointer; padding: 2px 4px; vertical-align: middle; }
-    .status-box { padding: 14px; border-radius: 12px; background: var(--bg-sec); border: 1px solid var(--border); margin-bottom: 14px; text-align: center; line-height: 1.6; }
+    .status-box { padding: 14px; border-radius: 12px; background: var(--bg-sec); border: 1px solid var(--border); margin-bottom: 14px; text-align: center; line-height: 1.65; }
     .sec-title { font-size: 12px; font-weight: 800; color: var(--muted); background: var(--bg-sec); padding: 6px 10px; border-radius: 8px; margin: 14px 0 8px; }
     .logo-preview { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--bg-sec); }
     .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 4px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 600; }
@@ -106,7 +125,7 @@
     .guide-item summary { padding: 12px; font-weight: 700; font-size: 14px; background: var(--bg-sec); cursor: pointer; list-style: none; }
     .guide-item div { padding: 12px; font-size: 13px; line-height: 1.75; color: var(--text); white-space: pre-line; }
 
-    /* شاشة معاينة الكشف المباشرة (وورد / إكسل / PDF) */
+    /* شاشة معاينة الكشف المباشرة */
     .doc-preview-screen { position: fixed; inset: 0; background: #e5e7eb; z-index: 120; display: flex; flex-direction: column; }
     .dark .doc-preview-screen { background: #111827; }
     .doc-preview-top { padding: calc(10px + var(--safe-top)) 14px 10px; background: var(--bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -177,6 +196,20 @@
         ⏰<span id="bellCount" class="bell-dot hidden">0</span>
       </button>
     </div>
+
+    <!-- شريط التثبيت الذكي على الشاشة الرئيسية -->
+    <div id="installBar" class="install-bar hidden no-print">
+      <img src="./logo.png" alt="لك وعليك" onerror="this.style.display='none'" />
+      <div class="install-info">
+        <div class="install-title">ثبّت تطبيق «لك وعليك» على جوالك</div>
+        <div class="install-sub">دخول سريع كأيقونة بدون البحث عن الرابط</div>
+      </div>
+      <button class="install-btn" onclick="triggerInstallApp()">تثبيت</button>
+      <button class="install-close" onclick="dismissInstallBar()" title="إغلاق">✕</button>
+    </div>
+
+    <!-- شريط تنبيه قرب انتهاء أو انتهاء الفترة المجانية -->
+    <div id="trialBanner" class="hidden no-print"></div>
 
     <div class="search-wrap no-print">
       <div class="search-box">
@@ -282,6 +315,7 @@
         <div style="font-size:18px;font-weight:800;color:var(--primary);">لك وعليك</div>
         <div id="subBadge" style="font-size:12px;color:var(--muted);margin-top:3px;">جاري التحميل...</div>
       </div>
+      <button id="drawerInstallBtn" class="drawer-item hidden" style="color:var(--primary);" onclick="triggerInstallApp()">📲 تثبيت التطبيق على الشاشة</button>
       <button class="drawer-item" onclick="openReport('totals')">📊 تقرير - إجمالي المبالغ</button>
       <button class="drawer-item" onclick="openReport('details')">📋 تقرير - تفاصيل كل المبالغ</button>
       <button class="drawer-item" onclick="openReport('monthly')">📅 تقرير - الإجمالي شهرياً</button>
@@ -334,6 +368,7 @@ try {
 
 const OLD_LS_KEY = 'lak_wa_alayk_db_v1';
 const FREE_LIMIT = 200;
+const WARN_THRESHOLD = 10;
 
 let state = {
   deviceId: '',
@@ -342,6 +377,8 @@ let state = {
   subStatus: 'free',
   expiresAt: null,
   lastActiveAt: 0,
+  lifetimeTxCount: 0,
+  lastUsagePingAt: 0,
   pinCode: '',
   pinHash: '',
   biometricEnabled: false,
@@ -386,6 +423,7 @@ let pinFailCount = 0;
 let pinLockUntil = 0;
 let stmtSortCol = 'date';
 let stmtSortAsc = false;
+let deferredInstallPrompt = null;
 
 // --- دوال الأمان والتشفير والتحقق ---
 function escapeHtml(s) {
@@ -407,11 +445,110 @@ function genDeviceId() {
   crypto.getRandomValues(arr);
   return 'LW-' + Array.from(arr, b => chars[b % chars.length]).join('');
 }
+function detectPlatform() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone/i.test(ua)) return 'iPhone';
+  if (/iPad/i.test(ua)) return 'iPad';
+  if (/Android/i.test(ua)) return 'Android';
+  return 'Desktop';
+}
 async function hashPin(pin, salt) {
   const data = new TextEncoder().encode(`lakwaalayk:${salt}:${pin}`);
   const hashBuf = await crypto.subtle.digest('SHA-256', data);
   return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
+
+// --- نظام التثبيت الذكي (PWA) بدون تعليق أو عشوائية ---
+function isStandaloneApp() {
+  try {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  } catch { return false; }
+}
+function isInAppBrowser() {
+  return /WhatsApp|FBAN|FBAV|Instagram|Snapchat|Line/i.test(navigator.userAgent || '');
+}
+function isIOSDevice() {
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+}
+function hideInstallUI() {
+  const bar = document.getElementById('installBar');
+  const btn = document.getElementById('drawerInstallBtn');
+  if (bar) bar.classList.add('hidden');
+  if (btn) btn.classList.add('hidden');
+}
+function initInstallUI() {
+  if (isStandaloneApp()) { hideInstallUI(); return; }
+  const btn = document.getElementById('drawerInstallBtn');
+  if (btn) btn.classList.remove('hidden');
+
+  let dismissedUntil = 0;
+  try { dismissedUntil = parseInt(localStorage.getItem('lw_install_dismissed_until') || '0', 10) || 0; } catch {}
+  if (Date.now() < dismissedUntil) return;
+
+  const bar = document.getElementById('installBar');
+  if (bar) bar.classList.remove('hidden');
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  initInstallUI();
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  hideInstallUI();
+  showToast('تم تثبيت تطبيق «لك وعليك» على شاشة جوالك بنجاح 🎉');
+});
+
+window.dismissInstallBar = () => {
+  const bar = document.getElementById('installBar');
+  if (bar) bar.classList.add('hidden');
+  try { localStorage.setItem('lw_install_dismissed_until', String(Date.now() + 3 * 24 * 60 * 60 * 1000)); } catch {}
+};
+
+window.triggerInstallApp = async () => {
+  closeDrawer();
+  if (isStandaloneApp()) return showToast('التطبيق مثبّت بالفعل على جوالك ✅');
+
+  if (deferredInstallPrompt) {
+    try {
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (res && res.outcome === 'accepted') hideInstallUI();
+    } catch {}
+    return;
+  }
+
+  if (isInAppBrowser()) {
+    showModal(`
+      <h2>📲 تثبيت تطبيق «لك وعليك» <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+      <div class="status-box" style="text-align:right;">أنت تتصفح التطبيق حالياً من داخل متصفح واتساب أو تطبيق آخر، ولتثبيته كأيقونة رسمية على شاشة جوالك:</div>
+      <div class="install-step"><div class="install-num">1</div><div>اضغط على أيقونة <b>المتصفح</b> (Safari في الآيفون أو النقاط الثلاث <b>⋮</b> في الأندرويد) واختر <b>«فتح في المتصفح»</b>.</div></div>
+      <div class="install-step"><div class="install-num">2</div><div>بعد فتحه في المتصفح، اضغط زر <b>«تثبيت»</b> الذي سيظهر لك بالأعلى مباشرة.</div></div>
+      <button class="btn-primary" onclick="closeModal()">حسناً، فهمت</button>
+    `);
+    return;
+  }
+
+  if (isIOSDevice()) {
+    showModal(`
+      <h2>📲 تثبيت «لك وعليك» على الآيفون <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+      <div class="install-step"><div class="install-num">1</div><div>اضغط على زر <b>المشاركة</b> في أسفل متصفح Safari (المربع الذي يخرج منه سهم للأعلى <b>⬆️</b>).</div></div>
+      <div class="install-step"><div class="install-num">2</div><div>انزل للأسفل واختر <b>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</b>.</div></div>
+      <div class="install-step"><div class="install-num">3</div><div>اضغط <b>«إضافة» (Add)</b> في الأعلى؛ وسيظهر شعار <b>«لك وعليك»</b> كتطبيق مستقل على شاشة جوالك.</div></div>
+      <button class="btn-primary" onclick="closeModal()">حسناً</button>
+    `);
+    return;
+  }
+
+  showModal(`
+    <h2>📲 تثبيت «لك وعليك» على الجوال <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+    <div class="install-step"><div class="install-num">1</div><div>اضغط على قائمة المتصفح (<b>⋮</b>) الموجودة في أعلى الشاشة.</div></div>
+    <div class="install-step"><div class="install-num">2</div><div>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> ثم اضغط <b>تثبيت</b>.</div></div>
+    <button class="btn-primary" onclick="closeModal()">حسناً</button>
+  `);
+};
 
 function openIDB() {
   return new Promise((resolve, reject) => {
@@ -462,6 +599,7 @@ function b64ToBuf(str) {
   return arr.buffer;
 }
 
+// --- نظام الاشتراك والحد المجاني الدائم (200 عملية لا تتجدد) ---
 function safeNow() { return Math.max(Date.now(), state.lastActiveAt || 0); }
 function isSubscriptionActive() {
   if (state.subStatus !== 'approved') return false;
@@ -471,6 +609,99 @@ function isSubscriptionActive() {
 function isSubscriptionExpired() {
   return state.subStatus === 'approved' && state.expiresAt && safeNow() >= state.expiresAt;
 }
+function getUsedTxCount() {
+  return Math.max(state.lifetimeTxCount || 0, state.transactions.length);
+}
+function getRemainingFreeTx() {
+  return Math.max(0, FREE_LIMIT - getUsedTxCount());
+}
+function getManagerWaUrl(customMsg) {
+  const phone = String(state.supportPhone || '').replace(/\D/g, '');
+  return `https://wa.me/${phone}?text=${encodeURIComponent(customMsg)}`;
+}
+
+function isWriteAllowed() {
+  if (isSubscriptionActive()) return true;
+  if (isSubscriptionExpired()) {
+    openLimitLockedModal('expired');
+    return false;
+  }
+  if (getUsedTxCount() >= FREE_LIMIT) {
+    openLimitLockedModal('limit');
+    return false;
+  }
+  return true;
+}
+
+function openNearLimitNotice(remaining) {
+  const waMsg = `السلام عليكم مدير نظام تطبيق (لك وعليك)، اقتربت مهلتى المجانية من الانتهاء (متبقي ${remaining} عمليات) وأرغب في تجديد الاشتراك.\nمعرف الجهاز: ${state.deviceId}\nالاسم: ${state.userName || '-'}`;
+  const waUrl = getManagerWaUrl(waMsg);
+  const phoneDisp = String(state.supportPhone || '').replace(/\D/g, '');
+  showModal(`
+    <h2>⚠️ تنبيه قرب انتهاء المهلة المجانية <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+    <div class="status-box" style="background:#fffbeb;border-color:#fcd34d;color:#92400e;">
+      <div style="font-size:17px;font-weight:800;margin-bottom:6px;">متبقي لك (${remaining}) عمليات مجانية فقط!</div>
+      <div style="font-size:14px;">اقتربت الفترة المجانية (200 عملية) من الانتهاء. يرجى التجديد بالتواصل مع الإدارة أو مدير النظام قبل توقف الإضافة والتعديل.</div>
+      ${phoneDisp ? `<div style="margin-top:8px;font-size:14px;font-weight:800;direction:ltr;">📞 +${escapeHtml(phoneDisp)}</div>` : ''}
+    </div>
+    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;margin-bottom:10px;">💬 تواصل مع مدير النظام عبر واتساب للتجديد</a>
+    <button class="btn-sec" style="width:100%;" onclick="openActivationModal()">📝 إرسال طلب التفعيل للإدارة</button>
+  `);
+}
+
+function openLimitLockedModal(reason = 'limit') {
+  const waMsg = `السلام عليكم مدير نظام تطبيق (لك وعليك)، تم استهلاك الفترة المجانية وأرغب في الاشتراك وتفعيل التطبيق.\nمعرف الجهاز: ${state.deviceId}\nالاسم: ${state.userName || '-'}\nالجوال: ${state.userPhone || '-'}`;
+  const waUrl = getManagerWaUrl(waMsg);
+  const phoneDisp = String(state.supportPhone || '').replace(/\D/g, '');
+  const title = reason === 'expired' ? '🔒 انتهت مدة اشتراكك' : '🔒 تم استهلاك الفترة المجانية';
+  const body = reason === 'expired'
+    ? 'انتهت مدة اشتراكك الحالية. يمكنك تصفح حسابات العملاء فقط، ولا يمكن إضافة أو تعديل أو حذف أي عملية حتى يتم التجديد وموافقة مدير النظام.'
+    : 'تم استهلاك الفترة المجانية (200 عملية) لهذا الجهاز ولا يمكن تجديدها مجاناً. يمكنك تصفح حسابات العملاء فقط، ولا يقبل التطبيق إضافة أو تعديل أو إلغاء أي عملية إلا بعد الاشتراك وموافقة مدير النظام.';
+
+  showModal(`
+    <h2>${title} <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+    <div class="status-box" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;">
+      <div style="font-size:15px;font-weight:800;margin-bottom:6px;">للتجديد يرجى التواصل مع مدير النظام</div>
+      <div style="font-size:13.5px;">${body}</div>
+      ${phoneDisp ? `<div style="margin-top:10px;font-size:15px;font-weight:800;direction:ltr;">📞 +${escapeHtml(phoneDisp)}</div>` : ''}
+      <div style="font-size:12px;margin-top:4px;opacity:0.85;">معرف الجهاز: <b>${escapeHtml(state.deviceId)}</b></div>
+    </div>
+    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;margin-bottom:10px;">💬 اضغط هنا للانتقال إلى واتساب مدير النظام</a>
+    <div class="row2">
+      <button class="btn-sec" onclick="openActivationModal()">📝 طلب التفعيل</button>
+      <button class="btn-sec" onclick="syncCloudStatus(true)">🔄 تحديث الحالة</button>
+    </div>
+  `);
+}
+
+function renderTrialBanner() {
+  const el = document.getElementById('trialBanner');
+  if (!el) return;
+  if (isSubscriptionActive()) {
+    el.className = 'hidden no-print';
+    el.innerHTML = '';
+    return;
+  }
+  const rem = getRemainingFreeTx();
+  if (isSubscriptionExpired() || rem <= 0) {
+    el.className = 'trial-banner locked no-print';
+    el.innerHTML = `
+      <span>🔒 تم استهلاك الفترة المجانية (للتصفح فقط). للتجديد تواصل مع مدير النظام.</span>
+      <button onclick="openLimitLockedModal('${isSubscriptionExpired() ? 'expired' : 'limit'}')">تجديد الآن</button>
+    `;
+  } else if (rem <= WARN_THRESHOLD) {
+    el.className = 'trial-banner warn no-print';
+    el.innerHTML = `
+      <span>⚠️ قربت المهلة المجانية على الانتهاء (متبقي ${rem} عمليات). يرجى التجديد.</span>
+      <button onclick="openNearLimitNotice(${rem})">تواصل للتجديد</button>
+    `;
+  } else {
+    el.className = 'hidden no-print';
+    el.innerHTML = '';
+  }
+}
+window.openNearLimitNotice = openNearLimitNotice;
+window.openLimitLockedModal = openLimitLockedModal;
 
 async function loadState() {
   try {
@@ -483,6 +714,7 @@ async function loadState() {
   } catch (e) {}
 
   if (!state.deviceId) state.deviceId = genDeviceId();
+  state.lifetimeTxCount = Math.max(state.lifetimeTxCount || 0, state.transactions.length);
 
   if (state.pinCode && !state.pinHash) {
     state.pinHash = await hashPin(state.pinCode, state.deviceId);
@@ -505,14 +737,39 @@ async function loadState() {
       document.getElementById('bioUnlockBtn').classList.remove('hidden');
     }
   }
+  initInstallUI();
   initSwipeNavigation();
   syncCloudStatus(false);
 }
 
 async function saveState() {
   if (Date.now() > (state.lastActiveAt || 0)) state.lastActiveAt = Date.now();
+  state.lifetimeTxCount = Math.max(state.lifetimeTxCount || 0, state.transactions.length);
   try { await idbSet('main_state', state); }
   catch (e) { showToast('تعذر الحفظ، تحقق من المساحة'); }
+}
+
+async function reportDeviceUsage(force = false) {
+  if (!fbDb || !navigator.onLine) return;
+  if (state.subStatus === 'approved' || state.subStatus === 'rejected') return;
+  const ONE_DAY = 24 * 60 * 60 * 1000;
+  if (!force && state.lastUsagePingAt && (Date.now() - state.lastUsagePingAt) < ONE_DAY) return;
+
+  try {
+    const payload = {
+      deviceId: state.deviceId,
+      status: state.subStatus === 'pending' ? 'pending' : 'free',
+      expiresAt: null,
+      txCount: getUsedTxCount(),
+      platform: detectPlatform(),
+      appVersion: '6.5.0',
+      lastSeenAt: serverTimestamp()
+    };
+    if (!state.lastUsagePingAt) payload.firstSeenAt = serverTimestamp();
+    await setDoc(doc(fbDb, 'devices', state.deviceId), payload, { merge: true });
+    state.lastUsagePingAt = Date.now();
+    await saveState();
+  } catch (e) {}
 }
 
 function initSwipeNavigation() {
@@ -621,10 +878,15 @@ window.syncCloudStatus = async (notify = false) => {
       const d = devSnap.data();
       state.subStatus = ['free', 'pending', 'approved', 'rejected'].includes(d.status) ? d.status : 'free';
       state.expiresAt = typeof d.expiresAt === 'number' ? d.expiresAt : null;
+      if (typeof d.txCount === 'number' && d.txCount > (state.lifetimeTxCount || 0)) {
+        state.lifetimeTxCount = d.txCount;
+      }
       if (d.name) state.userName = String(d.name).slice(0, 80);
       if (d.phone) state.userPhone = String(d.phone).slice(0, 25);
     }
-    await saveState(); renderHome();
+    await saveState();
+    await reportDeviceUsage(false);
+    renderHome();
     if (notify) {
       if (isSubscriptionActive()) showToast('اشتراكك مفعّل الآن بنجاح 🎉');
       else if (state.subStatus === 'pending') showToast('طلبك ما زال قيد المراجعة من الإدارة');
@@ -641,12 +903,6 @@ function showToast(msg) {
   setTimeout(() => t.style.display = 'none', 2600);
 }
 
-function activeTxCount() { return state.transactions.filter(t => !t.deleted).length; }
-function canAddTx() {
-  if (isSubscriptionActive()) return true;
-  if (activeTxCount() >= FREE_LIMIT || isSubscriptionExpired()) { openActivationModal(true); return false; }
-  return true;
-}
 function getCurrName(code) { return (state.currencies.find(c => c.code === code) || { name: code }).name; }
 function getCatName(id) { return (state.categories.find(c => c.id === id) || { name: 'عام' }).name; }
 function getAccStats(accId) {
@@ -706,6 +962,7 @@ function updateBellBadge() {
 window.renderHome = () => {
   document.getElementById('homeTitle').textContent = getCatName(state.currentCatId);
   updateBellBadge();
+  renderTrialBanner();
 
   let badgeTxt = '';
   if (isSubscriptionActive()) {
@@ -718,7 +975,7 @@ window.renderHome = () => {
   } else if (isSubscriptionExpired()) {
     badgeTxt = `انتهى الاشتراك ⚠️ يرجى التجديد`;
   } else {
-    badgeTxt = `النسخة المجانية: ${activeTxCount()}/${FREE_LIMIT} عملية (${state.deviceId})`;
+    badgeTxt = `النسخة المجانية: ${getUsedTxCount()}/${FREE_LIMIT} عملية (${state.deviceId})`;
   }
   document.getElementById('subBadge').textContent = badgeTxt;
 
@@ -939,7 +1196,6 @@ window.renderStatement = () => {
   document.getElementById('printSheet').innerHTML = buildOfficialStatementHTML(false);
 };
 
-// --- شاشة معاينة الكشف المباشرة (تفتح فور الضغط على W أو X أو PDF) ---
 window.openDocPreview = (mode = 'word') => {
   const data = getStatementData();
   if (!data) return;
@@ -950,32 +1206,18 @@ window.openDocPreview = (mode = 'word') => {
   document.getElementById('docPreviewScreen').classList.remove('hidden');
 };
 
-window.closeDocPreview = () => {
-  document.getElementById('docPreviewScreen').classList.add('hidden');
-};
+window.closeDocPreview = () => document.getElementById('docPreviewScreen').classList.add('hidden');
 
 window.switchDocMode = (mode) => {
   currentDocMode = mode;
-  const tabW = document.getElementById('tabWord');
-  const tabX = document.getElementById('tabExcel');
-  const tabP = document.getElementById('tabPdf');
+  document.getElementById('tabWord').className = 'doc-tab' + (mode === 'word' ? ' active-word' : '');
+  document.getElementById('tabExcel').className = 'doc-tab' + (mode === 'excel' ? ' active-excel' : '');
+  document.getElementById('tabPdf').className = 'doc-tab' + (mode === 'pdf' ? ' active-pdf' : '');
   const btn = document.getElementById('docSendBtn');
   const lbl = document.getElementById('docSendLabel');
-
-  tabW.className = 'doc-tab' + (mode === 'word' ? ' active-word' : '');
-  tabX.className = 'doc-tab' + (mode === 'excel' ? ' active-excel' : '');
-  tabP.className = 'doc-tab' + (mode === 'pdf' ? ' active-pdf' : '');
-
-  if (mode === 'word') {
-    btn.style.background = '#2b579a';
-    lbl.textContent = 'إرسال ومشاركة ملف وورد (Word)';
-  } else if (mode === 'excel') {
-    btn.style.background = '#1d6f42';
-    lbl.textContent = 'إرسال ومشاركة ملف إكسل (Excel)';
-  } else {
-    btn.style.background = '#d93025';
-    lbl.textContent = 'حفظ / إرسال كملف PDF';
-  }
+  if (mode === 'word') { btn.style.background = '#2b579a'; lbl.textContent = 'إرسال ومشاركة ملف وورد (Word)'; }
+  else if (mode === 'excel') { btn.style.background = '#1d6f42'; lbl.textContent = 'إرسال ومشاركة ملف إكسل (Excel)'; }
+  else { btn.style.background = '#d93025'; lbl.textContent = 'حفظ / إرسال كملف PDF'; }
 };
 
 window.sendCurrentDoc = async () => {
@@ -1057,6 +1299,7 @@ window.openAccountConfirmModal = () => {
 };
 
 window.openCreditLimitModal = async () => {
+  if (!isWriteAllowed()) return;
   const acc = state.accounts.find(a => a.id === currentAccId);
   if (!acc) return;
   const cur = acc.creditLimitMinor > 0 ? fromMinor(acc.creditLimitMinor) : '';
@@ -1122,6 +1365,7 @@ window.completeReminder = async (id) => {
 };
 
 window.openEditAccountModal = () => {
+  if (!isWriteAllowed()) return;
   const acc = state.accounts.find(a => a.id === currentAccId);
   if (!acc) return;
   const catOpts = state.categories.map(c => `<option value="${safeId(c.id)}" ${c.id === acc.catId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
@@ -1135,6 +1379,7 @@ window.openEditAccountModal = () => {
 };
 
 window.saveAccountEdit = async () => {
+  if (!isWriteAllowed()) return;
   const acc = state.accounts.find(a => a.id === currentAccId);
   if (!acc) return;
   const name = document.getElementById('edAccName').value.trim().slice(0, 100);
@@ -1144,7 +1389,7 @@ window.saveAccountEdit = async () => {
 };
 
 window.openAddTxModal = (preAccId = null) => {
-  if (!canAddTx()) return;
+  if (!isWriteAllowed()) return;
   tempImageData = null;
   const targetId = preAccId || currentAccId;
   const acc = targetId ? state.accounts.find(a => a.id === targetId) : null;
@@ -1181,6 +1426,7 @@ window.openAddTxModal = (preAccId = null) => {
 };
 
 window.saveTx = async (type) => {
+  if (!isWriteAllowed()) return;
   const name = document.getElementById('txAccName').value.trim().slice(0, 100);
   const phoneEl = document.getElementById('txAccPhone');
   const phone = phoneEl ? phoneEl.value.trim().slice(0, 25) : '';
@@ -1213,11 +1459,27 @@ window.saveTx = async (type) => {
     accId: acc.id, amountMinor, type: type === 'credit' ? 'credit' : 'debit', note, date,
     image: isSafeImg(tempImageData) ? tempImageData : null, deleted: false
   });
+  state.lifetimeTxCount = Math.max((state.lifetimeTxCount || 0) + 1, state.transactions.length);
 
   tempImageData = null;
   await saveState(); closeModal();
   if (currentAccId) renderStatement(); else renderHome();
   showToast('تم حفظ العملية بنجاح');
+
+  if (!isSubscriptionActive()) {
+    const rem = getRemainingFreeTx();
+    if (rem === 0) {
+      reportDeviceUsage(true);
+      openLimitLockedModal('limit');
+    } else if (rem <= WARN_THRESHOLD) {
+      if (rem === 10 || rem === 5 || rem === 3 || rem === 1) {
+        reportDeviceUsage(true);
+        openNearLimitNotice(rem);
+      } else {
+        showToast(`⚠️ تنبيه: متبقي لك ${rem} عمليات مجانية فقط، يرجى التجديد`);
+      }
+    }
+  }
 
   if (state.notifyAfterTx) {
     const s = getAccStats(acc.id);
@@ -1230,6 +1492,7 @@ window.saveTx = async (type) => {
 };
 
 window.openEditTxModal = (txId) => {
+  if (!isWriteAllowed()) return;
   const tx = state.transactions.find(t => t.id === txId);
   if (!tx) return;
   const tid = safeId(tx.id);
@@ -1259,6 +1522,7 @@ window.openEditTxModal = (txId) => {
 };
 
 window.updateTx = async (txId) => {
+  if (!isWriteAllowed()) return;
   const tx = state.transactions.find(t => t.id === txId);
   const amount = parseFloat(document.getElementById('edAmount').value);
   if (!tx || !amount || amount <= 0 || !isFinite(amount)) return showToast('أدخل مبلغاً صحيحاً');
@@ -1269,6 +1533,7 @@ window.updateTx = async (txId) => {
 };
 
 window.softDeleteTx = async (txId) => {
+  if (!isWriteAllowed()) return;
   const tx = state.transactions.find(t => t.id === txId);
   if (tx) { tx.deleted = true; await saveState(); closeModal(); renderStatement(); showToast('نُقلت العملية إلى سلة المحذوفات'); }
 };
@@ -1286,11 +1551,13 @@ window.openTrash = () => {
 };
 
 window.restoreTx = async (txId) => {
+  if (!isWriteAllowed()) return;
   const tx = state.transactions.find(t => t.id === txId);
   if (tx) { tx.deleted = false; await saveState(); openTrash(); renderHome(); showToast('تم استرجاع العملية'); }
 };
 
 window.closeAccountBalance = async () => {
+  if (!isWriteAllowed()) return;
   const acc = state.accounts.find(a => a.id === currentAccId);
   if (!acc) return;
   const s = getAccStats(acc.id);
@@ -1303,6 +1570,7 @@ window.closeAccountBalance = async () => {
       date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16),
       image: null, deleted: false
     });
+    state.lifetimeTxCount = Math.max((state.lifetimeTxCount || 0) + 1, state.transactions.length);
   }
   await saveState(); closeModal(); renderStatement(); showToast('تم إغلاق الحساب وتصفية الرصيد');
 };
@@ -1443,6 +1711,8 @@ window.importBackup = (e) => {
         deleted: Boolean(t.deleted)
       }));
 
+      state.lifetimeTxCount = Math.max(state.lifetimeTxCount || 0, state.transactions.length);
+
       if (Array.isArray(data.categories)) {
         state.categories = data.categories.filter(c => c && c.id && c.name).map(c => ({ id: safeId(c.id), name: String(c.name).slice(0, 40) }));
       }
@@ -1477,7 +1747,7 @@ window.openSettings = () => {
   closeDrawer();
   const renewTxt = isSubscriptionActive()
     ? (state.expiresAt ? `تاريخ التجديد: ${new Date(state.expiresAt).toISOString().slice(0,10)}` : 'الاشتراك: دائم (مدى الحياة)')
-    : 'الاشتراك: النسخة المجانية';
+    : `الاشتراك: النسخة المجانية (${getUsedTxCount()}/${FREE_LIMIT})`;
   showModal(`
     <h2>إعدادات <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <div class="sec-title">البيانات الشخصية</div>
@@ -1582,8 +1852,8 @@ window.openActivationModal = (locked = false) => {
   closeDrawer();
   const active = isSubscriptionActive();
   const expired = isSubscriptionExpired();
-  const waMsg = `السلام عليكم، أرسلت طلب تفعيل تطبيق (لك وعليك).\nالاسم: ${state.userName || '-'}\nالجوال: ${state.userPhone || '-'}\nمعرف الجهاز: ${state.deviceId}`;
-  const waUrl = `https://wa.me/${String(state.supportPhone).replace(/\D/g, '')}?text=${encodeURIComponent(waMsg)}`;
+  const waMsg = `السلام عليكم مدير نظام تطبيق (لك وعليك)، أرسلت طلب تفعيل الاشتراك.\nالاسم: ${state.userName || '-'}\nالجوال: ${state.userPhone || '-'}\nمعرف الجهاز: ${state.deviceId}`;
+  const waUrl = getManagerWaUrl(waMsg);
 
   if (active) {
     const expTxt = state.expiresAt ? `صالح حتى: <b>${new Date(state.expiresAt).toISOString().slice(0,10)}</b>` : '<b>اشتراك دائم (مدى الحياة)</b>';
@@ -1603,24 +1873,24 @@ window.openActivationModal = (locked = false) => {
     showModal(`
       <h2>طلب التفعيل قيد المراجعة <button class="icon-btn" onclick="closeModal()">✕</button></h2>
       <div class="status-box">
-        <div style="font-size:18px;font-weight:800;color:var(--primary);">⏳ تم إرسال طلبك للإدارة</div>
+        <div style="font-size:18px;font-weight:800;color:var(--primary);">⏳ تم إرسال طلبك لمدير النظام</div>
         <div style="font-size:14px;color:var(--muted);margin-top:6px;">الاسم: <b>${escapeHtml(state.userName)}</b><br>الجوال: <b>${escapeHtml(state.userPhone)}</b></div>
-        <div style="font-size:13px;color:var(--muted);margin-top:8px;">بمجرد سداد الاشتراك وموافقة الإدارة، اضغط على زر التحديث بالأسفل.</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:8px;">بمجرد سداد الاشتراك وموافقة مدير النظام، اضغط على زر التحديث بالأسفل.</div>
       </div>
       <button class="btn-primary" style="margin-bottom:10px;" onclick="syncCloudStatus(true)">🔄 تحديث حالة الاشتراك الآن</button>
-      <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;">💬 تواصل مع الإدارة عبر واتساب</a>
+      <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;">💬 تواصل مع مدير النظام عبر واتساب</a>
     `);
     return;
   }
 
-  const title = expired ? 'انتهى اشتراكك، يرجى التجديد' : (state.subStatus === 'rejected' ? 'تم إيقاف/رفض الاشتراك' : (locked ? 'انتهى الحد المجاني (200 عملية)' : 'طلب تفعيل الاشتراك'));
+  const title = expired ? 'انتهى اشتراكك، يرجى التجديد' : (state.subStatus === 'rejected' ? 'تم إيقاف/رفض الاشتراك' : (locked ? 'تم استهلاك الفترة المجانية (200 عملية)' : 'طلب تفعيل الاشتراك'));
   showModal(`
     <h2>${title} <button class="icon-btn" onclick="closeModal()">✕</button></h2>
-    <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-top:0;">أدخل اسمك ورقم جوالك لإرسال طلب التفعيل مباشرة إلى إدارة تطبيق لك وعليك، ثم تواصل معنا عبر واتساب لإتمام السداد والتفعيل الفوري:</p>
+    <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-top:0;">أدخل اسمك ورقم جوالك لإرسال طلب التفعيل مباشرة إلى مدير النظام، ثم تواصل معنا عبر واتساب لإتمام السداد والتفعيل الفوري:</p>
     <div class="field"><label>الاسم الكامل / اسم المحل</label><input id="reqName" value="${escapeHtml(state.userName)}" placeholder="مثال: محمد اليافعي" /></div>
     <div class="field"><label>رقم الجوال (واتساب)</label><input id="reqPhone" type="tel" value="${escapeHtml(state.userPhone)}" placeholder="مثال: 96777XXXXXXX" /></div>
     <button id="reqBtn" class="btn-primary" style="margin-bottom:10px;" onclick="submitSubRequest()">إرسال طلب التفعيل</button>
-    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-sec" style="display:block;text-align:center;text-decoration:none;">💬 تواصل مع الإدارة عبر واتساب</a>
+    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-sec" style="display:block;text-align:center;text-decoration:none;">💬 تواصل مع مدير النظام عبر واتساب</a>
   `);
 };
 
@@ -1637,7 +1907,8 @@ window.submitSubRequest = async () => {
   try {
     await setDoc(doc(fbDb, 'devices', state.deviceId), {
       deviceId: state.deviceId, name, phone, status: 'pending', expiresAt: null,
-      requestedAt: serverTimestamp(), updatedAt: serverTimestamp()
+      txCount: getUsedTxCount(), platform: detectPlatform(), appVersion: '6.5.0',
+      requestedAt: serverTimestamp(), updatedAt: serverTimestamp(), lastSeenAt: serverTimestamp()
     }, { merge: true });
     state.userName = name; state.userPhone = phone; state.subStatus = 'pending'; state.expiresAt = null;
     await saveState(); renderHome(); openActivationModal(false); showToast('تم إرسال طلبك للإدارة بنجاح ✅');
@@ -1653,7 +1924,7 @@ window.openAbout = () => {
     <h2>حول برنامج «لك وعليك» <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <div class="status-box" style="margin-bottom:12px;">
       <div style="font-size:18px;font-weight:800;color:var(--primary);">تطبيق لك وعليك</div>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px;">دقة • سهولة • أمان | الإصدار 6.3.0</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;">دقة • سهولة • أمان | الإصدار 6.5.0</div>
       <div style="font-size:12px;color:var(--muted);margin-top:4px;">تطوير وإدارة: سلمان اليافعي</div>
     </div>
 
@@ -1702,8 +1973,8 @@ window.openAbout = () => {
 
     <details class="guide-item">
       <summary>6. النسخة الكاملة والاشتراك</summary>
-      <div>• يمنحك تطبيق «لك وعليك» تجربة مجانية كاملة حتى 200 عملية.
-• للحصول على عدد غير محدود من العمليات، افتح (الاشتراك والتفعيل) من القائمة وأرسل طلبك بالاسم ورقم الجوال، ثم تواصل مع الإدارة للتفعيل الفوري.</div>
+      <div>• يمنحك تطبيق «لك وعليك» تجربة مجانية كاملة حتى 200 عملية لكل جهاز.
+• بعد استهلاك الفترة المجانية يبقى التصفح متاحاً دائماً، وللاستمرار في الإضافة والتعديل يرجى التواصل مع مدير النظام للتجديد والتفعيل الفوري.</div>
     </details>
   `);
 };
