@@ -366,10 +366,19 @@ try {
   fbDb = getFirestore(fbApp);
 } catch (e) {}
 
-const APP_VERSION = '6.6.0';
+const APP_VERSION = '6.6.1';
+const APP_URL = 'https://slmanalyafy531-arch.github.io/lak-wa-alayk/';
 const OLD_LS_KEY = 'lak_wa_alayk_db_v1';
 const FREE_LIMIT = 200;
 const WARN_THRESHOLD = 10;
+
+function getViralSignature(isHtml = false) {
+  if (isSubscriptionActive()) return '';
+  if (isHtml) {
+    return `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;text-align:center;font-size:11px;color:#475569;">تم إعداد هذا الكشف عبر تطبيق <b>لك وعليك</b> لإدارة الحسابات والديون — جرّبه مجاناً: <a href="${APP_URL}" style="color:#007aff;text-decoration:none;direction:ltr;display:inline-block;">${APP_URL}</a></div>`;
+  }
+  return `\n\n──────────\n📊 تم الإرسال عبر تطبيق «لك وعليك» لإدارة الحسابات\nجرّبه مجاناً: ${APP_URL}`;
+}
 
 let state = {
   deviceId: '',
@@ -1167,6 +1176,7 @@ function buildOfficialStatementHTML(isExcel = false) {
       </tr>
     </table>
     ${state.printFooterNote ? `<div style="margin-top:12px;text-align:center;font-size:12px;color:#444;">${cell(state.printFooterNote)}</div>` : ''}
+    ${getViralSignature(true)}
     <div style="margin-top:10px;text-align:left;font-size:11px;color:#666;direction:ltr;">${today}</div>
   `;
 }
@@ -1302,7 +1312,7 @@ window.openAccountConfirmModal = () => {
   const txt = (state.confirmTemplate || '')
     .replace(/\{name\}/g, acc.name).replace(/\{type\}/g, s.bal >= 0 ? 'له' : 'عليه')
     .replace(/\{balance\}/g, fmt(s.bal)).replace(/\{currency\}/g, getCurrName(acc.curr))
-    .replace(/\{date\}/g, new Date().toISOString().slice(0, 10)).replace(/\{biz\}/g, state.businessName);
+    .replace(/\{date\}/g, new Date().toISOString().slice(0, 10)).replace(/\{biz\}/g, state.businessName) + getViralSignature(false);
   const cleanPhone = (acc.phone || '').replace(/\D/g, '');
   showModal(`
     <h2>مصادقة على الحساب <button class="icon-btn" onclick="closeModal()">✕</button></h2>
@@ -1500,7 +1510,7 @@ window.saveTx = async (type) => {
 
   if (state.notifyAfterTx) {
     const s = getAccStats(acc.id);
-    const txt = `إشعار عملية من ${state.businessName}\nالعميل: ${acc.name}\nالمبلغ (${type==='credit'?'له':'عليه'}): ${fmt(amountMinor)} ${getCurrName(acc.curr)}\nالبيان: ${note || '-'}\nالرصيد الحالي (${s.bal>=0?'له':'عليه'}): ${fmt(s.bal)} ${getCurrName(acc.curr)}`;
+    const txt = `إشعار عملية من ${state.businessName}\nالعميل: ${acc.name}\nالمبلغ (${type==='credit'?'له':'عليه'}): ${fmt(amountMinor)} ${getCurrName(acc.curr)}\nالبيان: ${note || '-'}\nالرصيد الحالي (${s.bal>=0?'له':'عليه'}): ${fmt(s.bal)} ${getCurrName(acc.curr)}` + getViralSignature(false);
     const cleanPhone = (acc.phone || '').replace(/\D/g, '');
     if (confirm('هل تريد إرسال إشعار العملية للعميل عبر واتساب؟')) {
       window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
@@ -1613,7 +1623,7 @@ window.shareWhatsApp = () => {
   const acc = state.accounts.find(a => a.id === currentAccId);
   if (!acc) return;
   const s = getAccStats(acc.id);
-  const txt = `كشف حساب: ${acc.name}\nمن: ${state.businessName}\nالرصيد النهائي (${s.bal >= 0 ? 'له' : 'عليه'}): ${fmt(s.bal)} ${getCurrName(acc.curr)}\nعدد العمليات: ${s.count}\nالتاريخ: ${new Date().toISOString().slice(0,10)}`;
+  const txt = `كشف حساب: ${acc.name}\nمن: ${state.businessName}\nالرصيد النهائي (${s.bal >= 0 ? 'له' : 'عليه'}): ${fmt(s.bal)} ${getCurrName(acc.curr)}\nعدد العمليات: ${s.count}\nالتاريخ: ${new Date().toISOString().slice(0,10)}` + getViralSignature(false);
   const cleanPhone = (acc.phone || '').replace(/\D/g, '');
   showModal(`
     <h2>مشاركة عبر واتساب <button class="icon-btn" onclick="closeModal()">✕</button></h2>
