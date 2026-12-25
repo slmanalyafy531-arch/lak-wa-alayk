@@ -3,202 +3,235 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>إدارة نظام - لك وعليك</title>
+  <title>إدارة لك وعليك</title>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --green: #22c55e; --red: #ef4444; --border: #334155; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; min-height: 100dvh; }
-    .container { max-width: 520px; margin: 0 auto; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-    h1, h2 { margin: 0 0 12px; font-size: 19px; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 12px; outline: none; }
-    button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; color: #fff; background: var(--primary); }
-    button:active { opacity: 0.85; }
-    .btn-green { background: var(--green); }
-    .btn-red { background: var(--red); }
-    .btn-sm { width: auto; padding: 6px 12px; font-size: 13px; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100dvh; padding: 16px; }
+    .container { max-width: 560px; margin: 0 auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    h1, h2 { margin: 0 0 14px; font-size: 19px; }
+    label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; font-weight: 600; }
+    input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 12px; outline: none; }
+    button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: #3b82f6; color: #fff; }
+    .btn-green { background: #10b981; color: #fff; }
+    .btn-red { background: #ef4444; color: #fff; width: auto; padding: 6px 12px; font-size: 13px; }
+    .btn-sec { background: #334155; color: #fff; width: auto; padding: 6px 12px; font-size: 13px; }
+    .code-box { background: #064e3b; border: 1px solid #10b981; color: #ecfdf5; padding: 14px; border-radius: 12px; text-align: center; font-size: 22px; font-weight: 800; letter-spacing: 2px; margin: 12px 0; }
+    .code-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #334155; }
+    .badge { font-size: 12px; padding: 3px 8px; border-radius: 8px; font-weight: 700; display: inline-block; margin-top: 4px; }
+    .b-free { background: #065f46; color: #6ee7b7; }
+    .b-used { background: #7f1d1d; color: #fca5a5; }
+    .b-dur { background: #1e3a8a; color: #93c5fd; margin-right: 4px; }
     .hidden { display: none !important; }
-    .code-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; background: #0f172a; border: 1px solid var(--border); margin-bottom: 8px; }
-    .badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 700; }
-    .badge-ok { background: rgba(34,197,94,0.18); color: #4ade80; }
-    .badge-used { background: rgba(239,68,68,0.18); color: #f87171; }
-    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #22c55e; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; font-weight: 700; display: none; z-index: 99; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #10b981; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; font-weight: 700; display: none; z-index: 99; }
   </style>
 </head>
 <body>
   <div class="container">
     <!-- شاشة تسجيل الدخول -->
-    <div id="loginBox" class="card" style="margin-top: 40px;">
-      <h1>👑 دخول مدير النظام</h1>
-      <p style="color:var(--muted);font-size:13px;margin-top:0;">سجّل دخولك بالبريد وكلمة المرور التي أضفتها في Firebase.</p>
+    <div id="loginView" class="card" style="margin-top: 12vh;">
+      <h1 style="text-align:center;">🔐 دخول مدير النظام</h1>
       <label>البريد الإلكتروني</label>
-      <input id="email" type="email" placeholder="example@gmail.com" />
+      <input id="email" type="email" placeholder="admin@example.com" />
       <label>كلمة المرور</label>
       <input id="password" type="password" placeholder="••••••••" />
-      <button onclick="login()">تسجيل الدخول</button>
-      <div id="loginErr" style="color:var(--red);font-size:13px;margin-top:10px;text-align:center;"></div>
+      <button class="btn-primary" onclick="loginAdmin()">تسجيل الدخول</button>
     </div>
 
-    <!-- لوحة التحكم -->
-    <div id="adminBox" class="hidden">
+    <!-- لوحة الإدارة -->
+    <div id="adminView" class="hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <h1 style="margin:0;">👑 إدارة «لك وعليك»</h1>
-        <button class="btn-red btn-sm" onclick="logout()">خروج</button>
+        <button class="btn-red" onclick="logoutAdmin()">خروج</button>
       </div>
 
       <!-- إعداد رقم الواتساب -->
       <div class="card">
-        <h2>📱 رقم واتساب الإدارة (يتحدث عند كل المستخدمين)</h2>
-        <label>رقم الواتساب بدون + (مثال: 96777XXXXXXX)</label>
-        <input id="waPhone" placeholder="967770000000" />
-        <button onclick="savePhone()">حفظ رقم الواتساب</button>
+        <h2>📱 رقم واتساب الإدارة</h2>
+        <label>الرقم مع رمز الدولة بدون علامة + (مثال: 96777XXXXXXX)</label>
+        <input id="supportPhone" type="tel" placeholder="967770000000" />
+        <button class="btn-primary" onclick="savePhone()">حفظ رقم الواتساب</button>
       </div>
 
       <!-- توليد كود جديد -->
       <div class="card">
-        <h2>🔑 توليد كود تفعيل (يُستخدم مرة واحدة)</h2>
+        <h2>🔑 توليد كود تفعيل جديد</h2>
+        <label>مدة الاشتراك</label>
+        <select id="codeDuration">
+          <option value="30">شهر واحد (30 يوم)</option>
+          <option value="90">3 أشهر (90 يوم)</option>
+          <option value="180">6 أشهر (180 يوم)</option>
+          <option value="365" selected>سنة واحدة (365 يوم)</option>
+          <option value="0">مدى الحياة (دائم)</option>
+        </select>
         <label>اسم العميل أو ملاحظة (اختياري)</label>
-        <input id="codeNote" placeholder="مثال: محل الأمانة - دفع 5000" />
-        <button class="btn-green" onclick="createCode()">توليد كود جديد</button>
-        <div id="newCodeBox" class="hidden" style="margin-top:14px;padding:12px;background:#0f172a;border-radius:12px;text-align:center;border:1px dashed var(--green);">
-          <div style="font-size:12px;color:var(--muted);">الكود الجديد جاهز للإرسال:</div>
-          <div id="newCodeVal" style="font-size:24px;font-weight:800;color:var(--green);letter-spacing:2px;margin:6px 0;"></div>
-          <button class="btn-sm" onclick="copyText(document.getElementById('newCodeVal').textContent)">نسخ الكود</button>
+        <input id="codeNote" type="text" placeholder="مثال: محل الأمل - اشتراك سنوي" />
+        <button class="btn-green" onclick="generateCode()">توليد كود جديد</button>
+        <div id="newCodeWrap" class="hidden">
+          <div id="newCodeVal" class="code-box"></div>
+          <button class="btn-primary" onclick="copyNewCode()">نسخ الكود</button>
         </div>
       </div>
 
-      <!-- قائمة الأكواد -->
+      <!-- سجل الأكواد -->
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <h2 style="margin:0;">📋 سجل الأكواد</h2>
-          <button class="btn-sm" onclick="loadCodes()">تحديث</button>
+          <button class="btn-sec" onclick="loadCodes()">تحديث</button>
         </div>
-        <div id="codesList" style="font-size:14px;color:var(--muted);">جاري التحميل...</div>
+        <div id="codesList" style="font-size:14px;color:#94a3b8;">جاري التحميل...</div>
       </div>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBuYqkoNWF61R9imYac2oEIvLwUH7Evi90",
-      authDomain: "lak-wa-alayk.firebaseapp.com",
-      projectId: "lak-wa-alayk",
-      storageBucket: "lak-wa-alayk.firebasestorage.app",
-      messagingSenderId: "979214318565",
-      appId: "1:979214318565:web:fbe586cb84db3abc7d8d0c"
-    };
+const firebaseConfig = {
+  apiKey: "AIzaSyBuYqkoNWF61R9imYac2oEIvLwUH7Evi90",
+  authDomain: "lak-wa-alayk.firebaseapp.com",
+  projectId: "lak-wa-alayk",
+  storageBucket: "lak-wa-alayk.firebasestorage.app",
+  messagingSenderId: "979214318565",
+  appId: "1:979214318565:web:fbe586cb84db3abc7d8d0c"
+};
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let lastCode = '';
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      setTimeout(() => t.style.display = 'none', 2200);
+function showToast(msg, isErr = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isErr ? '#ef4444' : '#10b981';
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2600);
+}
+
+function durLabel(days) {
+  if (!days || days === 0) return 'مدى الحياة';
+  if (days === 30) return 'شهر (30 يوم)';
+  if (days === 90) return '3 أشهر';
+  if (days === 180) return '6 أشهر';
+  if (days === 365) return 'سنة (365 يوم)';
+  return days + ' يوم';
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('adminView').classList.remove('hidden');
+    loadSettings();
+    loadCodes();
+  } else {
+    document.getElementById('loginView').classList.remove('hidden');
+    document.getElementById('adminView').classList.add('hidden');
+  }
+});
+
+window.loginAdmin = async () => {
+  const email = document.getElementById('email').value.trim();
+  const pass = document.getElementById('password').value;
+  if (!email || !pass) return showToast('أدخل البريد وكلمة المرور', true);
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch (e) {
+    showToast('بيانات الدخول غير صحيحة', true);
+  }
+};
+
+window.logoutAdmin = () => signOut(auth);
+
+async function loadSettings() {
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'app'));
+    if (snap.exists() && snap.data().supportPhone) {
+      document.getElementById('supportPhone').value = snap.data().supportPhone;
     }
+  } catch (e) {}
+}
 
-    window.copyText = (txt) => {
-      navigator.clipboard.writeText(txt);
-      showToast('تم نسخ الكود: ' + txt);
-    };
+window.savePhone = async () => {
+  const phone = document.getElementById('supportPhone').value.trim().replace(/\D/g, '');
+  if (!phone) return showToast('أدخل رقماً صحيحاً', true);
+  try {
+    await setDoc(doc(db, 'settings', 'app'), { supportPhone: phone }, { merge: true });
+    showToast('تم حفظ رقم الواتساب بنجاح');
+  } catch (e) { showToast('تعذر الحفظ', true); }
+};
 
-    window.login = async () => {
-      const email = document.getElementById('email').value.trim();
-      const pass = document.getElementById('password').value;
-      document.getElementById('loginErr').textContent = '';
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (e) {
-        document.getElementById('loginErr').textContent = 'بيانات الدخول غير صحيحة';
-      }
-    };
+window.generateCode = async () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let rnd = '';
+  for (let i = 0; i < 6; i++) rnd += chars[Math.floor(Math.random() * chars.length)];
+  const code = 'LAK-' + rnd;
+  const note = document.getElementById('codeNote').value.trim();
+  const durationDays = Number(document.getElementById('codeDuration').value);
 
-    window.logout = () => signOut(auth);
-
-    window.savePhone = async () => {
-      const phone = document.getElementById('waPhone').value.trim();
-      if (!phone) return showToast('أدخل رقم الواتساب');
-      await setDoc(doc(db, 'settings', 'app'), { supportPhone: phone }, { merge: true });
-      showToast('تم حفظ رقم الواتساب بنجاح');
-    };
-
-    window.createCode = async () => {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let rnd = '';
-      for (let i = 0; i < 6; i++) rnd += chars[Math.floor(Math.random() * chars.length)];
-      const code = 'LAK-' + rnd;
-      const note = document.getElementById('codeNote').value.trim();
-      await setDoc(doc(db, 'codes', code), {
-        code,
-        note: note || 'بدون ملاحظة',
-        used: false,
-        deviceId: null,
-        createdAt: serverTimestamp(),
-        usedAt: null
-      });
-      document.getElementById('codeNote').value = '';
-      document.getElementById('newCodeVal').textContent = code;
-      document.getElementById('newCodeBox').classList.remove('hidden');
-      showToast('تم توليد الكود السحابي');
-      loadCodes();
-    };
-
-    window.delCode = async (code) => {
-      if (!confirm('حذف الكود ' + code + '؟')) return;
-      await deleteDoc(doc(db, 'codes', code));
-      showToast('تم الحذف');
-      loadCodes();
-    };
-
-    window.loadCodes = async () => {
-      const list = document.getElementById('codesList');
-      list.innerHTML = 'جاري التحميل...';
-      const snap = await getDocs(collection(db, 'codes'));
-      const items = [];
-      snap.forEach(d => items.push(d.data()));
-      if (!items.length) {
-        list.innerHTML = 'لا توجد أكواد بعد.';
-        return;
-      }
-      list.innerHTML = items.map(c => `
-        <div class="code-item">
-          <div>
-            <div style="font-weight:800;font-size:16px;letter-spacing:1px;">${c.code}
-              <span class="badge ${c.used ? 'badge-used' : 'badge-ok'}">${c.used ? 'مستخدم' : 'متاح'}</span>
-            </div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">${c.note}${c.deviceId ? ' • جهاز: ' + c.deviceId : ''}</div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            ${!c.used ? `<button class="btn-sm" onclick="copyText('${c.code}')">نسخ</button>` : ''}
-            <button class="btn-red btn-sm" onclick="delCode('${c.code}')">حذف</button>
-          </div>
-        </div>
-      `).join('');
-    };
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        document.getElementById('loginBox').classList.add('hidden');
-        document.getElementById('adminBox').classList.remove('hidden');
-        const s = await getDoc(doc(db, 'settings', 'app'));
-        if (s.exists() && s.data().supportPhone) {
-          document.getElementById('waPhone').value = s.data().supportPhone;
-        }
-        loadCodes();
-      } else {
-        document.getElementById('loginBox').classList.remove('hidden');
-        document.getElementById('adminBox').classList.add('hidden');
-      }
+  try {
+    await setDoc(doc(db, 'codes', code), {
+      used: false,
+      note,
+      durationDays,
+      deviceId: '',
+      createdAt: serverTimestamp()
     });
-  </script>
+    lastCode = code;
+    document.getElementById('newCodeVal').textContent = code;
+    document.getElementById('newCodeWrap').classList.remove('hidden');
+    document.getElementById('codeNote').value = '';
+    showToast('تم توليد الكود بنجاح');
+    loadCodes();
+  } catch (e) { showToast('حدث خطأ أثناء التوليد', true); }
+};
+
+window.copyNewCode = () => {
+  if (!lastCode) return;
+  navigator.clipboard.writeText(lastCode);
+  showToast('تم نسخ الكود: ' + lastCode);
+};
+
+window.loadCodes = async () => {
+  const box = document.getElementById('codesList');
+  box.textContent = 'جاري التحميل...';
+  try {
+    const snap = await getDocs(collection(db, 'codes'));
+    if (snap.empty) { box.textContent = 'لا توجد أكواد بعد.'; return; }
+    const items = [];
+    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+    items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+    box.innerHTML = items.map(c => `
+      <div class="code-row">
+        <div>
+          <div style="font-weight:800;font-size:16px;color:#fff;letter-spacing:1px;">${c.id}</div>
+          <div style="font-size:12px;color:#94a3b8;margin-top:2px;">${c.note || 'بدون ملاحظة'} ${c.deviceId ? ' • جهاز: ' + c.deviceId : ''}</div>
+          <span class="badge ${c.used ? 'b-used' : 'b-free'}">${c.used ? 'مستخدم' : 'متاح'}</span>
+          <span class="badge b-dur">${durLabel(c.durationDays)}</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          ${!c.used ? `<button class="btn-sec" onclick="navigator.clipboard.writeText('${c.id}');alert('تم نسخ ${c.id}')">نسخ</button>` : ''}
+          <button class="btn-red" onclick="deleteCode('${c.id}')">حذف</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (e) { box.textContent = 'تعذر تحميل الأكواد.'; }
+};
+
+window.deleteCode = async (id) => {
+  if (!confirm(`حذف الكود ${id}؟`)) return;
+  try {
+    await deleteDoc(doc(db, 'codes', id));
+    showToast('تم الحذف');
+    loadCodes();
+  } catch (e) { showToast('تعذر الحذف', true); }
+};
+</script>
 </body>
 </html>
