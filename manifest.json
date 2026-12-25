@@ -10,15 +10,15 @@
   "theme_color": "#0A192F",
   "icons": [
     {
-      "src": "./logo.png",
+      "src": "./D0E29A03-DAD3-4AD6-8247-F2032EAB8E8B.jpeg",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     },
     {
-      "src": "./logo.png",
+      "src": "./D0E29A03-DAD3-4AD6-8247-F2032EAB8E8B.jpeg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
