@@ -3,13 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.gstatic.com; object-src 'none'; base-uri 'self';" />
   <title>لك وعليك</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="لك وعليك" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#0A192F" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2382/2382461.png" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <meta property="og:title" content="لك وعليك - إدارة الحسابات والديون" />
+  <meta property="og:description" content="تطبيق محاسبي سريع وآمن لإدارة حسابات العملاء والموردين وكشوفات PDF وWord وExcel." />
+  <meta property="og:image" content="https://slmanalyafy531-arch.github.io/lak-wa-alayk/logo.png" />
+  <meta property="og:type" content="website" />
   <style>
     :root {
       --bg: #ffffff; --bg-sec: #f2f2f7; --card: #ffffff; --text: #111111;
@@ -100,6 +106,22 @@
     .guide-item summary { padding: 12px; font-weight: 700; font-size: 14px; background: var(--bg-sec); cursor: pointer; list-style: none; }
     .guide-item div { padding: 12px; font-size: 13px; line-height: 1.75; color: var(--text); white-space: pre-line; }
 
+    /* شاشة معاينة الكشف المباشرة (وورد / إكسل / PDF) */
+    .doc-preview-screen { position: fixed; inset: 0; background: #e5e7eb; z-index: 120; display: flex; flex-direction: column; }
+    .dark .doc-preview-screen { background: #111827; }
+    .doc-preview-top { padding: calc(10px + var(--safe-top)) 14px 10px; background: var(--bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .doc-close-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-sec); color: var(--text); font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .doc-mode-tabs { display: flex; gap: 6px; padding: 8px 14px; background: var(--bg); border-bottom: 1px solid var(--border); justify-content: center; }
+    .doc-tab { flex: 1; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-sec); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
+    .doc-tab.active-word { background: #2b579a; color: #fff; border-color: #2b579a; }
+    .doc-tab.active-excel { background: #1d6f42; color: #fff; border-color: #1d6f42; }
+    .doc-tab.active-pdf { background: #d93025; color: #fff; border-color: #d93025; }
+    .doc-preview-body { flex: 1; overflow: auto; padding: 14px 10px; -webkit-overflow-scrolling: touch; }
+    .doc-paper { background: #ffffff; color: #000000; max-width: 800px; margin: 0 auto; padding: 12px; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,0.14); overflow-x: auto; }
+    .doc-preview-bar { padding: 10px 14px calc(12px + var(--safe-bottom)); background: var(--bg); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .share-fab { flex: 1; background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 12px 16px; font-size: 15px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .share-fab:active { opacity: 0.9; }
+
     /* شاشة القفل */
     .pin-screen { position: fixed; inset: 0; background: var(--bg); z-index: 150; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
     .pin-dots { display: flex; gap: 14px; margin: 18px 0 24px; }
@@ -110,11 +132,11 @@
     .pin-key:active { background: var(--primary); color: #fff; }
     .bio-btn { margin-top: 22px; background: rgba(0,122,255,0.1); color: var(--primary); border: 1px solid var(--primary); border-radius: 14px; padding: 10px 22px; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
 
-    /* كشف الطباعة الرسمي PDF (مطابق تماماً لتصميم الـ 5 أعمدة) */
+    /* كشف الطباعة الرسمي PDF */
     #printSheet { display: none; }
     @media print {
       body { height: auto !important; overflow: visible !important; background: #fff !important; color: #000 !important; }
-      #homeView, #stmtView, #pinScreen, #drawerOverlay, #modalOverlay, .no-print { display: none !important; }
+      #homeView, #stmtView, #pinScreen, #docPreviewScreen, #drawerOverlay, #modalOverlay, .no-print { display: none !important; }
       #printSheet { display: block !important; width: 100%; padding: 8px; }
     }
   </style>
@@ -182,9 +204,9 @@
       <h1 id="stmtTitle" onclick="openEditAccountModal()" style="cursor:pointer;" title="تعديل بيانات العميل">اسم العميل</h1>
       <div style="display:flex;gap:4px;align-items:center;">
         <button class="icon-btn" style="width:30px;height:30px;font-size:16px;" onclick="toggleStmtSearch()" title="بحث">🔍</button>
-        <button class="badge-word" onclick="exportWord()" title="تصدير وورد">W</button>
-        <button class="badge-excel" onclick="exportExcel()" title="تصدير إكسل">X</button>
-        <button class="badge-pdf" onclick="printStatement()" title="طباعة PDF">PDF</button>
+        <button class="badge-word" onclick="openDocPreview('word')" title="معاينة وإرسال وورد">W</button>
+        <button class="badge-excel" onclick="openDocPreview('excel')" title="معاينة وإرسال إكسل">X</button>
+        <button class="badge-pdf" onclick="openDocPreview('pdf')" title="معاينة وطباعة PDF">PDF</button>
       </div>
     </div>
 
@@ -224,6 +246,29 @@
         <button class="icon-btn" onclick="sortStatementBy('date')" title="عكس الترتيب">⇄</button>
         <button class="icon-btn" style="font-size:30px;font-weight:500;" onclick="openAddTxModal()" title="إضافة عملية">＋</button>
       </div>
+    </div>
+  </div>
+
+  <!-- شاشة معاينة الكشف الرسمية المباشرة مع زر الإرسال -->
+  <div id="docPreviewScreen" class="doc-preview-screen hidden no-print">
+    <div class="doc-preview-top">
+      <div id="docPreviewTitle" style="font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">كشف الحساب</div>
+      <button class="doc-close-btn" onclick="closeDocPreview()" title="إغلاق">✕</button>
+    </div>
+    <div class="doc-mode-tabs">
+      <button id="tabWord" class="doc-tab" onclick="switchDocMode('word')">📘 وورد (Word)</button>
+      <button id="tabExcel" class="doc-tab" onclick="switchDocMode('excel')">📗 إكسل (Excel)</button>
+      <button id="tabPdf" class="doc-tab" onclick="switchDocMode('pdf')">📄 PDF</button>
+    </div>
+    <div class="doc-preview-body">
+      <div id="docPaperContent" class="doc-paper"></div>
+    </div>
+    <div class="doc-preview-bar">
+      <button id="docSendBtn" class="share-fab" onclick="sendCurrentDoc()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <span id="docSendLabel">إرسال ومشاركة الكشف</span>
+      </button>
+      <button class="btn-sec" style="padding:12px 14px;" onclick="printStatement()" title="طباعة">🖨️</button>
     </div>
   </div>
 
@@ -298,6 +343,7 @@ let state = {
   expiresAt: null,
   lastActiveAt: 0,
   pinCode: '',
+  pinHash: '',
   biometricEnabled: false,
   biometricCredId: '',
   dark: false,
@@ -333,10 +379,39 @@ let state = {
 };
 
 let currentAccId = null;
+let currentDocMode = 'word';
 let tempImageData = null;
 let pinBuffer = '';
+let pinFailCount = 0;
+let pinLockUntil = 0;
 let stmtSortCol = 'date';
 let stmtSortAsc = false;
+
+// --- دوال الأمان والتشفير والتحقق ---
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"'`]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[m]));
+}
+function safeId(s) {
+  return String(s || '').replace(/[^a-zA-Z0-9_-]/g, '');
+}
+function isSafeImg(s) {
+  return typeof s === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+}
+function safeExcelCell(s) {
+  const str = String(s ?? '');
+  return /^[=+\-@\t\r]/.test(str) ? '\u200B' + str : str;
+}
+function genDeviceId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const arr = new Uint8Array(10);
+  crypto.getRandomValues(arr);
+  return 'LW-' + Array.from(arr, b => chars[b % chars.length]).join('');
+}
+async function hashPin(pin, salt) {
+  const data = new TextEncoder().encode(`lakwaalayk:${salt}:${pin}`);
+  const hashBuf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
 function openIDB() {
   return new Promise((resolve, reject) => {
@@ -374,7 +449,6 @@ const toMinor = (v) => Math.round((parseFloat(v) || 0) * 100);
 const fromMinor = (m) => (m / 100);
 const fmtRaw = (m) => Math.abs(fromMinor(m)).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const fmt = (m) => state.privacy ? '••••' : fmtRaw(m);
-function genDeviceId() { return 'LW-' + Math.floor(10000 + Math.random() * 90000); }
 
 function bufToB64(buf) {
   return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -408,17 +482,23 @@ async function loadState() {
     if (saved) state = { ...state, ...saved };
   } catch (e) {}
 
+  if (!state.deviceId) state.deviceId = genDeviceId();
+
+  if (state.pinCode && !state.pinHash) {
+    state.pinHash = await hashPin(state.pinCode, state.deviceId);
+    state.pinCode = '';
+  }
+
   const usedCurrs = new Set(state.accounts.filter(a => !a.deleted).map(a => a.curr));
   state.currencies = state.currencies.filter(c => ['YER', 'SAR', 'USD'].includes(c.code) || usedCurrs.has(c.code));
   if (!state.currencies.find(c => c.code === state.currentCurr)) state.currentCurr = 'YER';
 
   if (!Array.isArray(state.reminders)) state.reminders = [];
-  if (!state.deviceId) state.deviceId = genDeviceId();
   if (Date.now() > (state.lastActiveAt || 0)) state.lastActiveAt = Date.now();
   if (state.dark) document.body.classList.add('dark');
   await saveState();
 
-  if (state.pinCode) {
+  if (state.pinHash) {
     document.getElementById('pinScreen').classList.remove('hidden');
     if (state.biometricEnabled && state.biometricCredId) {
       document.getElementById('pinBioKey').style.visibility = 'visible';
@@ -454,14 +534,32 @@ function initSwipeNavigation() {
   }, { passive: true });
 }
 
-window.pinPress = (d) => {
+window.pinPress = async (d) => {
+  if (Date.now() < pinLockUntil) {
+    const sec = Math.ceil((pinLockUntil - Date.now()) / 1000);
+    document.getElementById('pinHint').textContent = `تم إيقاف المحاولات مؤقتاً (${sec} ثانية)`;
+    document.getElementById('pinHint').style.color = 'var(--red)';
+    return;
+  }
   if (pinBuffer.length >= 4) return;
   pinBuffer += d; updatePinDots();
   if (pinBuffer.length === 4) {
-    if (pinBuffer === state.pinCode) {
-      document.getElementById('pinScreen').classList.add('hidden'); pinBuffer = ''; updatePinDots();
+    const enteredHash = await hashPin(pinBuffer, state.deviceId);
+    if (enteredHash === state.pinHash) {
+      pinFailCount = 0;
+      document.getElementById('pinScreen').classList.add('hidden');
+      document.getElementById('pinHint').textContent = 'أدخل الرمز السري أو استخدم البصمة';
+      document.getElementById('pinHint').style.color = 'var(--muted)';
+      pinBuffer = ''; updatePinDots();
     } else {
-      document.getElementById('pinHint').textContent = 'الرمز غير صحيح، حاول مجدداً';
+      pinFailCount++;
+      if (pinFailCount >= 5) {
+        pinLockUntil = Date.now() + 30000;
+        pinFailCount = 0;
+        document.getElementById('pinHint').textContent = 'محاولات خاطئة متكررة، انتظر 30 ثانية';
+      } else {
+        document.getElementById('pinHint').textContent = `الرمز غير صحيح (${pinFailCount}/5)`;
+      }
       document.getElementById('pinHint').style.color = 'var(--red)';
       setTimeout(() => { pinBuffer = ''; updatePinDots(); }, 350);
     }
@@ -475,7 +573,7 @@ window.toggleBiometric = async () => {
     state.biometricEnabled = false; state.biometricCredId = '';
     await saveState(); showToast('تم إيقاف الدخول بالبصمة'); openOtherSettings(); return;
   }
-  if (!state.pinCode) return showToast('فعّل الرمز السري (4 أرقام) أولاً كخيار احتياطي');
+  if (!state.pinHash) return showToast('فعّل الرمز السري (4 أرقام) أولاً كخيار احتياطي');
   if (!window.PublicKeyCredential || !navigator.credentials) return showToast('هذا الجهاز أو المتصفح لا يدعم البصمة');
   try {
     const cred = await navigator.credentials.create({
@@ -507,7 +605,7 @@ window.unlockWithBiometric = async () => {
         timeout: 60000
       }
     });
-    if (assertion) { document.getElementById('pinScreen').classList.add('hidden'); pinBuffer = ''; updatePinDots(); }
+    if (assertion) { pinFailCount = 0; document.getElementById('pinScreen').classList.add('hidden'); pinBuffer = ''; updatePinDots(); }
   } catch (e) { showToast('لم يتم التحقق، استخدم الرمز السري'); }
 };
 
@@ -515,12 +613,16 @@ window.syncCloudStatus = async (notify = false) => {
   if (!fbDb || !navigator.onLine) { if (notify) showToast('يجب توفر اتصال بالإنترنت للتحديث'); return; }
   try {
     const setSnap = await getDoc(doc(fbDb, 'settings', 'app'));
-    if (setSnap.exists() && setSnap.data().supportPhone) state.supportPhone = setSnap.data().supportPhone;
+    if (setSnap.exists() && setSnap.data().supportPhone) {
+      state.supportPhone = String(setSnap.data().supportPhone).replace(/\D/g, '');
+    }
     const devSnap = await getDoc(doc(fbDb, 'devices', state.deviceId));
     if (devSnap.exists()) {
       const d = devSnap.data();
-      state.subStatus = d.status || 'free'; state.expiresAt = d.expiresAt || null;
-      if (d.name) state.userName = d.name; if (d.phone) state.userPhone = d.phone;
+      state.subStatus = ['free', 'pending', 'approved', 'rejected'].includes(d.status) ? d.status : 'free';
+      state.expiresAt = typeof d.expiresAt === 'number' ? d.expiresAt : null;
+      if (d.name) state.userName = String(d.name).slice(0, 80);
+      if (d.phone) state.userPhone = String(d.phone).slice(0, 25);
     }
     await saveState(); renderHome();
     if (notify) {
@@ -556,10 +658,12 @@ function getAccStats(accId) {
 
 window.handleImageFile = (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  if (!file.type.startsWith('image/')) return showToast('يرجى اختيار ملف صورة صالح');
   compressImg(file, 1000, 0.72, (dataUrl) => { tempImageData = dataUrl; updatePreviewUI(); showToast('تم إرفاق وضغط صورة الفاتورة'); });
 };
 window.handleLogoFile = (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  if (!file.type.startsWith('image/')) return showToast('يرجى اختيار ملف صورة صالح');
   compressImg(file, 260, 0.8, async (dataUrl) => { state.businessLogo = dataUrl; await saveState(); showToast('تم حفظ شعار المحل'); openPersonalSettings(); });
 };
 function compressImg(file, maxW, quality, cb) {
@@ -581,13 +685,13 @@ function compressImg(file, maxW, quality, cb) {
 function updatePreviewUI() {
   const box = document.getElementById('imgPreviewBox');
   if (!box) return;
-  box.innerHTML = tempImageData
+  box.innerHTML = isSafeImg(tempImageData)
     ? `<img src="${tempImageData}" class="img-preview" /><button class="btn-sec" style="width:100%;margin-top:6px;color:var(--red);" onclick="removeTempImg()">حذف الصورة</button>` : '';
 }
 window.removeTempImg = () => { tempImageData = null; updatePreviewUI(); };
 window.viewPhoto = (txId) => {
   const tx = state.transactions.find(t => t.id === txId);
-  if (!tx || !tx.image) return;
+  if (!tx || !isSafeImg(tx.image)) return;
   showModal(`<h2>صورة الفاتورة <button class="icon-btn" onclick="closeModal()">✕</button></h2><img src="${tx.image}" style="width:100%;border-radius:12px;border:1px solid var(--border);" />`);
 };
 
@@ -637,16 +741,17 @@ window.renderHome = () => {
 
   const list = document.getElementById('accountsList');
   if (!rows.length) {
-    list.innerHTML = `<div class="empty-state">لا توجد حسابات في <b>${getCatName(state.currentCatId)} (${getCurrName(state.currentCurr)})</b>.<br><br>اضغط زر <b>＋</b> بالأسفل لإضافة أول عملية.</div>`;
+    list.innerHTML = `<div class="empty-state">لا توجد حسابات في <b>${escapeHtml(getCatName(state.currentCatId))} (${escapeHtml(getCurrName(state.currentCurr))})</b>.<br><br>اضغط زر <b>＋</b> بالأسفل لإضافة أول عملية.</div>`;
   } else {
     list.innerHTML = rows.map(r => {
+      const id = safeId(r.acc.id);
       const overLimit = r.acc.creditLimitMinor > 0 && r.bal < 0 && Math.abs(r.bal) > r.acc.creditLimitMinor;
       return `
-        <div class="acc-row" onclick="openStatement('${r.acc.id}')">
-          <button class="quick-plus" onclick="event.stopPropagation();openAddTxModal('${r.acc.id}')">＋</button>
+        <div class="acc-row" onclick="openStatement('${id}')">
+          <button class="quick-plus" onclick="event.stopPropagation();openAddTxModal('${id}')">＋</button>
           <div>
             <div class="acc-name">${escapeHtml(r.acc.name)} ${overLimit ? '<span title="تجاوز السقف">⚠️</span>' : ''}</div>
-            ${state.globalSearch && q ? `<div class="acc-sub">${getCatName(r.acc.catId)} (${getCurrName(r.acc.curr)})</div>` : ''}
+            ${state.globalSearch && q ? `<div class="acc-sub">${escapeHtml(getCatName(r.acc.catId))} (${escapeHtml(getCurrName(r.acc.curr))})</div>` : ''}
           </div>
           <div class="tx-count">${r.count}</div>
           <div class="acc-bal">${fmt(r.bal)}</div>
@@ -658,7 +763,7 @@ window.renderHome = () => {
 
   document.getElementById('homeTotals').innerHTML = `
     <div>له = ${fmt(totalLa)}</div>
-    <div>عليه = ${fmt(totalAl)} ${getCurrName(state.currentCurr)}</div>
+    <div>عليه = ${fmt(totalAl)} ${escapeHtml(getCurrName(state.currentCurr))}</div>
   `;
 };
 
@@ -690,7 +795,6 @@ window.sortStatementBy = (col) => {
   renderStatement();
 };
 
-// --- تجهيز بيانات كشف الحساب المفلترة ---
 function getStatementData() {
   const acc = state.accounts.find(a => a.id === currentAccId);
   if (!acc) return null;
@@ -720,7 +824,6 @@ function getStatementData() {
   return { acc, filtered, sumCredit, sumDebit, running: finalBal, dFrom, dTo };
 }
 
-// --- بناء جدول الكشف الرسمي بـ 5 أعمدة (للوورد والإكسل والـ PDF) ---
 function buildOfficialStatementHTML(isExcel = false) {
   const data = getStatementData();
   if (!data) return '';
@@ -728,7 +831,8 @@ function buildOfficialStatementHTML(isExcel = false) {
   const currName = getCurrName(acc.curr);
   const today = new Date().toISOString().slice(0, 10);
   const periodTxt = (dFrom || dTo) ? ` (${dFrom || '...'} إلى ${dTo || '...'})` : '';
-  const fmtDate = (iso) => { const p = iso.slice(0,10).split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : iso.slice(0,10); };
+  const fmtDate = (iso) => { const p = String(iso || '').slice(0,10).split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : String(iso || '').slice(0,10); };
+  const cell = (v) => escapeHtml(isExcel ? safeExcelCell(v) : v);
 
   const headerRows = state.printShowInfo ? `
     <tr>
@@ -736,12 +840,12 @@ function buildOfficialStatementHTML(isExcel = false) {
         <table width="100%" style="border-collapse:collapse;border:none;">
           <tr>
             <td style="border:none;text-align:right;vertical-align:middle;width:38%;font-size:13px;line-height:1.6;">
-              <div style="font-weight:bold;font-size:15px;">${escapeHtml(state.businessName)}</div>
-              ${state.businessAddress ? `<div>${escapeHtml(state.businessAddress)}</div>` : ''}
-              ${state.businessPhone ? `<div style="direction:ltr;text-align:right;font-weight:bold;">${escapeHtml(state.businessPhone)}</div>` : ''}
+              <div style="font-weight:bold;font-size:15px;">${cell(state.businessName)}</div>
+              ${state.businessAddress ? `<div>${cell(state.businessAddress)}</div>` : ''}
+              ${state.businessPhone ? `<div style="direction:ltr;text-align:right;font-weight:bold;">${cell(state.businessPhone)}</div>` : ''}
             </td>
             <td style="border:none;text-align:center;vertical-align:middle;width:24%;">
-              ${(!isExcel && state.businessLogo) ? `<img src="${state.businessLogo}" width="64" height="64" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #0284c7;" />` : ''}
+              ${(!isExcel && isSafeImg(state.businessLogo)) ? `<img src="${state.businessLogo}" width="64" height="64" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #0284c7;" />` : ''}
             </td>
             <td style="border:none;text-align:left;vertical-align:middle;width:38%;font-size:12px;color:#555;">
               <div>تاريخ الطباعة: ${today}</div>
@@ -754,10 +858,10 @@ function buildOfficialStatementHTML(isExcel = false) {
 
   const rowsHtml = filtered.map(t => `
     <tr>
-      <td style="border:1px solid #444;padding:6px 8px;text-align:center;white-space:nowrap;direction:ltr;">${fmtDate(t.date)}</td>
-      <td style="border:1px solid #444;padding:6px 8px;text-align:right;">${escapeHtml(t.note || '-')}</td>
-      <td style="border:1px solid #444;padding:6px 8px;text-align:center;direction:ltr;">${t.type === 'debit' ? fmtRaw(t.amountMinor) : ''}</td>
-      <td style="border:1px solid #444;padding:6px 8px;text-align:center;direction:ltr;">${t.type === 'credit' ? fmtRaw(t.amountMinor) : ''}</td>
+      <td style="border:1px solid #444;padding:6px 8px;text-align:center;white-space:nowrap;direction:ltr;">${escapeHtml(fmtDate(t.date))}</td>
+      <td style="border:1px solid #444;padding:6px 8px;text-align:right;">${cell(t.note || '-')}</td>
+      <td style="border:1px solid #444;padding:6px 8px;text-align:center;direction:ltr;color:#d93025;">${t.type === 'debit' ? fmtRaw(t.amountMinor) : ''}</td>
+      <td style="border:1px solid #444;padding:6px 8px;text-align:center;direction:ltr;color:#007aff;">${t.type === 'credit' ? fmtRaw(t.amountMinor) : ''}</td>
       <td style="border:1px solid #444;padding:6px 8px;text-align:center;font-weight:bold;direction:ltr;">${fmtRaw(t.running)}</td>
     </tr>
   `).join('');
@@ -767,7 +871,7 @@ function buildOfficialStatementHTML(isExcel = false) {
       ${headerRows}
       <tr>
         <td colspan="5" style="border:1px solid #333;padding:8px;text-align:center;font-weight:bold;font-size:14px;background:#f8fafc;">
-          كشف الحساب #${escapeHtml(acc.name)} ${escapeHtml(currName)}${periodTxt}
+          كشف الحساب #${cell(acc.name)} ${cell(currName)}${escapeHtml(periodTxt)}
         </td>
       </tr>
       <tr style="background:#e5e7eb;font-weight:bold;">
@@ -780,16 +884,16 @@ function buildOfficialStatementHTML(isExcel = false) {
       ${rowsHtml || '<tr><td colspan="5" style="border:1px solid #444;padding:16px;text-align:center;">لا توجد عمليات</td></tr>'}
       <tr style="font-weight:bold;background:#f8fafc;">
         <td colspan="2" style="border:1px solid #333;padding:8px;text-align:right;">إجمالي العمليات</td>
-        <td style="border:1px solid #333;padding:8px;text-align:center;direction:ltr;">${fmtRaw(sumDebit)}</td>
-        <td style="border:1px solid #333;padding:8px;text-align:center;direction:ltr;">${fmtRaw(sumCredit)}</td>
+        <td style="border:1px solid #333;padding:8px;text-align:center;direction:ltr;color:#d93025;">${fmtRaw(sumDebit)}</td>
+        <td style="border:1px solid #333;padding:8px;text-align:center;direction:ltr;color:#007aff;">${fmtRaw(sumCredit)}</td>
         <td style="border:1px solid #333;padding:8px;"></td>
       </tr>
       <tr style="font-weight:bold;font-size:14px;background:#f1f5f9;">
         <td colspan="2" style="border:1px solid #333;padding:9px;text-align:right;">الإجمالي - ${running >= 0 ? 'له' : 'عليه'}</td>
-        <td colspan="3" style="border:1px solid #333;padding:9px;text-align:center;">${fmtRaw(running)} ${escapeHtml(currName)}</td>
+        <td colspan="3" style="border:1px solid #333;padding:9px;text-align:center;">${fmtRaw(running)} ${cell(currName)}</td>
       </tr>
     </table>
-    ${state.printFooterNote ? `<div style="margin-top:12px;text-align:center;font-size:12px;color:#444;">${escapeHtml(state.printFooterNote)}</div>` : ''}
+    ${state.printFooterNote ? `<div style="margin-top:12px;text-align:center;font-size:12px;color:#444;">${cell(state.printFooterNote)}</div>` : ''}
     <div style="margin-top:10px;text-align:left;font-size:11px;color:#666;direction:ltr;">${today}</div>
   `;
 }
@@ -813,11 +917,12 @@ window.renderStatement = () => {
     tbody.innerHTML = `<tr><td colspan="4" style="padding:30px;color:var(--muted);">لا توجد عمليات</td></tr>`;
   } else {
     tbody.innerHTML = sorted.map(t => {
-      const [d, tm] = t.date.split('T');
-      const photoBtn = t.image ? `<button class="photo-badge no-print" onclick="event.stopPropagation();viewPhoto('${t.id}')" title="عرض الفاتورة">🖼️</button>` : '';
+      const tid = safeId(t.id);
+      const [d, tm] = String(t.date || '').split('T');
+      const photoBtn = isSafeImg(t.image) ? `<button class="photo-badge no-print" onclick="event.stopPropagation();viewPhoto('${tid}')" title="عرض الفاتورة">🖼️</button>` : '';
       return `
-        <tr onclick="openEditTxModal('${t.id}')" style="cursor:pointer;">
-          <td>${d}<span class="date-sub">${(tm || '').slice(0,5)}</span></td>
+        <tr onclick="openEditTxModal('${tid}')" style="cursor:pointer;">
+          <td>${escapeHtml(d)}<span class="date-sub">${escapeHtml((tm || '').slice(0,5))}</span></td>
           <td style="font-weight:700;color:${t.type === 'credit' ? 'var(--green)' : 'var(--red)'};">${fmt(t.amountMinor)}</td>
           <td class="note-col">${escapeHtml(t.note || '-')} ${photoBtn}</td>
           <td style="font-weight:700;direction:ltr;">${fmt(t.running)} <span class="${t.running >= 0 ? 'tri-up' : 'tri-down'}">${t.running >= 0 ? '▲' : '▼'}</span></td>
@@ -828,13 +933,57 @@ window.renderStatement = () => {
 
   document.getElementById('stmtTotals').innerHTML = `
     <div>${running >= 0 ? 'له' : 'عليه'} = ${fmt(running)}</div>
-    <div style="font-size:12px;color:var(--muted);">${getCurrName(acc.curr)}</div>
+    <div style="font-size:12px;color:var(--muted);">${escapeHtml(getCurrName(acc.curr))}</div>
   `;
 
   document.getElementById('printSheet').innerHTML = buildOfficialStatementHTML(false);
 };
 
-// --- تصدير وورد (.doc) رسمي ومرتب ---
+// --- شاشة معاينة الكشف المباشرة (تفتح فور الضغط على W أو X أو PDF) ---
+window.openDocPreview = (mode = 'word') => {
+  const data = getStatementData();
+  if (!data) return;
+  document.getElementById('docPreviewTitle').textContent = `${data.acc.name} (${getCurrName(data.acc.curr)})`;
+  document.getElementById('docPaperContent').innerHTML = buildOfficialStatementHTML(false);
+  document.getElementById('printSheet').innerHTML = buildOfficialStatementHTML(false);
+  switchDocMode(mode);
+  document.getElementById('docPreviewScreen').classList.remove('hidden');
+};
+
+window.closeDocPreview = () => {
+  document.getElementById('docPreviewScreen').classList.add('hidden');
+};
+
+window.switchDocMode = (mode) => {
+  currentDocMode = mode;
+  const tabW = document.getElementById('tabWord');
+  const tabX = document.getElementById('tabExcel');
+  const tabP = document.getElementById('tabPdf');
+  const btn = document.getElementById('docSendBtn');
+  const lbl = document.getElementById('docSendLabel');
+
+  tabW.className = 'doc-tab' + (mode === 'word' ? ' active-word' : '');
+  tabX.className = 'doc-tab' + (mode === 'excel' ? ' active-excel' : '');
+  tabP.className = 'doc-tab' + (mode === 'pdf' ? ' active-pdf' : '');
+
+  if (mode === 'word') {
+    btn.style.background = '#2b579a';
+    lbl.textContent = 'إرسال ومشاركة ملف وورد (Word)';
+  } else if (mode === 'excel') {
+    btn.style.background = '#1d6f42';
+    lbl.textContent = 'إرسال ومشاركة ملف إكسل (Excel)';
+  } else {
+    btn.style.background = '#d93025';
+    lbl.textContent = 'حفظ / إرسال كملف PDF';
+  }
+};
+
+window.sendCurrentDoc = async () => {
+  if (currentDocMode === 'word') await exportWord();
+  else if (currentDocMode === 'excel') await exportExcel();
+  else printStatement();
+};
+
 window.exportWord = async () => {
   const data = getStatementData();
   if (!data) return;
@@ -844,11 +993,10 @@ window.exportWord = async () => {
     <style>@page { size: A4; margin: 1.5cm; } body { font-family: Tahoma, Arial, sans-serif; direction: rtl; }</style>
     </head><body>${buildOfficialStatementHTML(false)}</body></html>
   `;
-  await shareOrDownloadFile('\uFEFF' + html, `كشف_حساب_${data.acc.name}.doc`, 'application/msword');
-  showToast('تم تجهيز كشف الحساب بصيغة وورد ✅');
+  await shareOrDownloadFile('\uFEFF' + html, `كشف_حساب_${data.acc.name.replace(/[\\/:*?"<>|]/g, '_')}.doc`, 'application/msword');
+  showToast('تم تجهيز ملف وورد للإرسال ✅');
 };
 
-// --- تصدير إكسل (.xls) رسمي بحدود واتجاه عربي ---
 window.exportExcel = async () => {
   const data = getStatementData();
   if (!data) return;
@@ -858,8 +1006,8 @@ window.exportExcel = async () => {
     <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>كشف الحساب</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
     </head><body>${buildOfficialStatementHTML(true)}</body></html>
   `;
-  await shareOrDownloadFile('\uFEFF' + html, `كشف_حساب_${data.acc.name}.xls`, 'application/vnd.ms-excel');
-  showToast('تم تجهيز كشف الحساب بصيغة إكسل ✅');
+  await shareOrDownloadFile('\uFEFF' + html, `كشف_حساب_${data.acc.name.replace(/[\\/:*?"<>|]/g, '_')}.xls`, 'application/vnd.ms-excel');
+  showToast('تم تجهيز ملف إكسل للإرسال ✅');
 };
 
 window.printStatement = () => {
@@ -874,14 +1022,14 @@ window.openAccountActionsModal = () => {
   showModal(`
     <h2>خيارات الحساب <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <div class="pill-list">
-      <button class="pill-btn" onclick="closeModal();printStatement()">📄 PDF (كشف حساب رسمي)</button>
-      <button class="pill-btn" onclick="closeModal();exportWord()">📘 وورد (Word)</button>
-      <button class="pill-btn" onclick="closeModal();exportExcel()">📗 إكسل (Excel)</button>
+      <button class="pill-btn" onclick="closeModal();openDocPreview('pdf')">📄 معاينة وطباعة PDF</button>
+      <button class="pill-btn" onclick="closeModal();openDocPreview('word')">📘 معاينة وإرسال وورد (Word)</button>
+      <button class="pill-btn" onclick="closeModal();openDocPreview('excel')">📗 معاينة وإرسال إكسل (Excel)</button>
       <button class="pill-btn" onclick="closeModal();toggleStmtSearch()">🔍 بحث متقدم بالتاريخ</button>
       <button class="pill-btn" onclick="shareWhatsApp()">💬 واتساب</button>
       <button class="pill-btn" onclick="sendSMS()">📩 رسالة نصية (SMS)</button>
       <button class="pill-btn" onclick="closeAccountBalance()">🔒 إغلاق الرصيد</button>
-      <button class="pill-btn" onclick="openAddReminderModal('${acc.id}')">⏰ التنبيهات</button>
+      <button class="pill-btn" onclick="openAddReminderModal('${safeId(acc.id)}')">⏰ التنبيهات</button>
       <button class="pill-btn" onclick="openCreditLimitModal()">🛡️ سقف الحساب ${limitTxt}</button>
       <button class="pill-btn" onclick="openAccountConfirmModal()">✅ مصادقة على الحساب</button>
       <button class="pill-btn" onclick="openEditAccountModal()">✏️ تعديل اسم / رقم العميل</button>
@@ -900,9 +1048,9 @@ window.openAccountConfirmModal = () => {
   const cleanPhone = (acc.phone || '').replace(/\D/g, '');
   showModal(`
     <h2>مصادقة على الحساب <button class="icon-btn" onclick="closeModal()">✕</button></h2>
-    <textarea rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-sec);color:var(--text);">${txt}</textarea>
+    <textarea rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-sec);color:var(--text);">${escapeHtml(txt)}</textarea>
     <div class="row2" style="margin-top:12px;">
-      <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}" target="_blank" class="btn-primary" style="text-align:center;text-decoration:none;background:#25d366;">إرسال واتساب</a>
+      <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-align:center;text-decoration:none;background:#25d366;">إرسال واتساب</a>
       <a href="sms:${cleanPhone}?body=${encodeURIComponent(txt)}" class="btn-sec" style="text-align:center;text-decoration:none;">رسالة SMS</a>
     </div>
   `);
@@ -914,7 +1062,7 @@ window.openCreditLimitModal = async () => {
   const cur = acc.creditLimitMinor > 0 ? fromMinor(acc.creditLimitMinor) : '';
   const val = prompt(`حدد سقف الدين المسموح للعميل (${acc.name}) بعملة (${getCurrName(acc.curr)})، أو 0 للإلغاء:`, cur);
   if (val === null) return;
-  acc.creditLimitMinor = toMinor(val);
+  acc.creditLimitMinor = Math.max(0, toMinor(val));
   await saveState(); closeModal();
   showToast(acc.creditLimitMinor > 0 ? `تم تعيين سقف الحساب: ${fmt(acc.creditLimitMinor)}` : 'تم إلغاء سقف الحساب');
 };
@@ -938,10 +1086,10 @@ window.openRemindersModal = () => {
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--border);background:${isDue ? 'rgba(255,59,48,0.08)' : 'transparent'};border-radius:8px;">
         <div>
           <b>${acc ? escapeHtml(acc.name) : 'تنبيه عام'}</b>
-          <div style="font-size:12px;color:${isDue ? 'var(--red)' : 'var(--muted)'};">📅 ${r.date} ${isDue ? '(مستحق)' : ''}</div>
+          <div style="font-size:12px;color:${isDue ? 'var(--red)' : 'var(--muted)'};">📅 ${escapeHtml(r.date)} ${isDue ? '(مستحق)' : ''}</div>
           <div style="font-size:13px;">${escapeHtml(r.note || 'موعد سداد')}</div>
         </div>
-        <button class="btn-sec" onclick="completeReminder('${r.id}')">تم ✅</button>
+        <button class="btn-sec" onclick="completeReminder('${safeId(r.id)}')">تم ✅</button>
       </div>
     `;
   }).join('') : '<div class="empty-state">لا توجد تنبيهات مجدولة حالياً</div>';
@@ -950,7 +1098,7 @@ window.openRemindersModal = () => {
 
 window.openAddReminderModal = (preAccId = '') => {
   const accOpts = `<option value="">-- تنبيه عام --</option>` + state.accounts.filter(a => !a.deleted)
-    .map(a => `<option value="${a.id}" ${a.id === preAccId ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('');
+    .map(a => `<option value="${safeId(a.id)}" ${a.id === preAccId ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('');
   showModal(`
     <h2>إضافة تنبيه سداد <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <div class="field"><label>العميل</label><select id="remAcc">${accOpts}</select></div>
@@ -961,9 +1109,9 @@ window.openAddReminderModal = (preAccId = '') => {
 };
 
 window.saveReminder = async () => {
-  const accId = document.getElementById('remAcc').value;
+  const accId = safeId(document.getElementById('remAcc').value);
   const date = document.getElementById('remDate').value;
-  const note = document.getElementById('remNote').value.trim();
+  const note = document.getElementById('remNote').value.trim().slice(0, 200);
   if (!date) return showToast('اختر تاريخ التنبيه');
   state.reminders.push({ id: 'rem_' + Date.now(), accId, date, note, done: false });
   await saveState(); updateBellBadge(); closeModal(); showToast('تم حفظ التنبيه ⏰');
@@ -976,7 +1124,7 @@ window.completeReminder = async (id) => {
 window.openEditAccountModal = () => {
   const acc = state.accounts.find(a => a.id === currentAccId);
   if (!acc) return;
-  const catOpts = state.categories.map(c => `<option value="${c.id}" ${c.id === acc.catId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+  const catOpts = state.categories.map(c => `<option value="${safeId(c.id)}" ${c.id === acc.catId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
   showModal(`
     <h2>بيانات العميل <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <div class="field"><label>اسم العميل / الحساب</label><input id="edAccName" value="${escapeHtml(acc.name)}" /></div>
@@ -989,9 +1137,9 @@ window.openEditAccountModal = () => {
 window.saveAccountEdit = async () => {
   const acc = state.accounts.find(a => a.id === currentAccId);
   if (!acc) return;
-  const name = document.getElementById('edAccName').value.trim();
+  const name = document.getElementById('edAccName').value.trim().slice(0, 100);
   if (!name) return showToast('أدخل اسم العميل');
-  acc.name = name; acc.phone = document.getElementById('edAccPhone').value.trim(); acc.catId = document.getElementById('edAccCat').value;
+  acc.name = name; acc.phone = document.getElementById('edAccPhone').value.trim().slice(0, 25); acc.catId = safeId(document.getElementById('edAccCat').value);
   await saveState(); closeModal(); renderStatement(); showToast('تم تحديث بيانات العميل');
 };
 
@@ -1033,15 +1181,15 @@ window.openAddTxModal = (preAccId = null) => {
 };
 
 window.saveTx = async (type) => {
-  const name = document.getElementById('txAccName').value.trim();
+  const name = document.getElementById('txAccName').value.trim().slice(0, 100);
   const phoneEl = document.getElementById('txAccPhone');
-  const phone = phoneEl ? phoneEl.value.trim() : '';
+  const phone = phoneEl ? phoneEl.value.trim().slice(0, 25) : '';
   const amount = parseFloat(document.getElementById('txAmount').value);
   const date = document.getElementById('txDate').value || new Date().toISOString().slice(0, 16);
-  const note = document.getElementById('txNote').value.trim();
+  const note = document.getElementById('txNote').value.trim().slice(0, 300);
 
   if (!name) return showToast('أدخل اسم الحساب');
-  if (!amount || amount <= 0) return showToast('أدخل مبلغاً صحيحاً');
+  if (!amount || amount <= 0 || !isFinite(amount)) return showToast('أدخل مبلغاً صحيحاً');
 
   let acc = currentAccId
     ? state.accounts.find(a => a.id === currentAccId)
@@ -1062,7 +1210,8 @@ window.saveTx = async (type) => {
 
   state.transactions.push({
     id: 'tx_' + Date.now() + '_' + Math.floor(Math.random()*999),
-    accId: acc.id, amountMinor, type, note, date, image: tempImageData || null, deleted: false
+    accId: acc.id, amountMinor, type: type === 'credit' ? 'credit' : 'debit', note, date,
+    image: isSafeImg(tempImageData) ? tempImageData : null, deleted: false
   });
 
   tempImageData = null;
@@ -1075,7 +1224,7 @@ window.saveTx = async (type) => {
     const txt = `إشعار عملية من ${state.businessName}\nالعميل: ${acc.name}\nالمبلغ (${type==='credit'?'له':'عليه'}): ${fmt(amountMinor)} ${getCurrName(acc.curr)}\nالبيان: ${note || '-'}\nالرصيد الحالي (${s.bal>=0?'له':'عليه'}): ${fmt(s.bal)} ${getCurrName(acc.curr)}`;
     const cleanPhone = (acc.phone || '').replace(/\D/g, '');
     if (confirm('هل تريد إرسال إشعار العملية للعميل عبر واتساب؟')) {
-      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}`, '_blank');
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
     }
   }
 };
@@ -1083,14 +1232,15 @@ window.saveTx = async (type) => {
 window.openEditTxModal = (txId) => {
   const tx = state.transactions.find(t => t.id === txId);
   if (!tx) return;
-  tempImageData = tx.image || null;
+  const tid = safeId(tx.id);
+  tempImageData = isSafeImg(tx.image) ? tx.image : null;
   showModal(`
     <h2>تعديل / حذف العملية <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <div class="row2">
       <div class="field"><label>المبلغ</label><input id="edAmount" type="number" step="0.01" value="${fromMinor(tx.amountMinor)}" /></div>
       <div class="field"><label>النوع</label><select id="edType"><option value="credit" ${tx.type === 'credit' ? 'selected' : ''}>له (▲)</option><option value="debit" ${tx.type === 'debit' ? 'selected' : ''}>عليه (▼)</option></select></div>
     </div>
-    <div class="field"><label>التاريخ والوقت</label><input id="edDate" type="datetime-local" value="${tx.date}" /></div>
+    <div class="field"><label>التاريخ والوقت</label><input id="edDate" type="datetime-local" value="${escapeHtml(tx.date)}" /></div>
     <div class="field"><label>التفاصيل</label><input id="edNote" value="${escapeHtml(tx.note || '')}" /></div>
     <div class="field">
       <label>صورة الفاتورة</label>
@@ -1101,8 +1251,8 @@ window.openEditTxModal = (txId) => {
       <div id="imgPreviewBox"></div>
     </div>
     <div class="row2" style="margin-top:14px;">
-      <button class="btn-primary" onclick="updateTx('${tx.id}')">حفظ التعديل</button>
-      <button class="btn-danger" onclick="softDeleteTx('${tx.id}')">نقل للمحذوفات</button>
+      <button class="btn-primary" onclick="updateTx('${tid}')">حفظ التعديل</button>
+      <button class="btn-danger" onclick="softDeleteTx('${tid}')">نقل للمحذوفات</button>
     </div>
   `);
   updatePreviewUI();
@@ -1111,10 +1261,10 @@ window.openEditTxModal = (txId) => {
 window.updateTx = async (txId) => {
   const tx = state.transactions.find(t => t.id === txId);
   const amount = parseFloat(document.getElementById('edAmount').value);
-  if (!tx || !amount || amount <= 0) return showToast('أدخل مبلغاً صحيحاً');
-  tx.amountMinor = toMinor(amount); tx.type = document.getElementById('edType').value;
-  tx.date = document.getElementById('edDate').value; tx.note = document.getElementById('edNote').value.trim();
-  tx.image = tempImageData || null; tempImageData = null;
+  if (!tx || !amount || amount <= 0 || !isFinite(amount)) return showToast('أدخل مبلغاً صحيحاً');
+  tx.amountMinor = toMinor(amount); tx.type = document.getElementById('edType').value === 'credit' ? 'credit' : 'debit';
+  tx.date = document.getElementById('edDate').value; tx.note = document.getElementById('edNote').value.trim().slice(0, 300);
+  tx.image = isSafeImg(tempImageData) ? tempImageData : null; tempImageData = null;
   await saveState(); closeModal(); renderStatement(); showToast('تم التحديث');
 };
 
@@ -1129,7 +1279,7 @@ window.openTrash = () => {
   const html = deleted.length
     ? deleted.map(t => {
         const acc = state.accounts.find(a => a.id === t.accId);
-        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--border);"><div><b>${acc ? escapeHtml(acc.name) : 'حساب'}</b> - ${fmt(t.amountMinor)}<div style="font-size:12px;color:var(--muted);">${escapeHtml(t.note || '')} (${t.date.slice(0,10)})</div></div><button class="btn-sec" onclick="restoreTx('${t.id}')">استرجاع</button></div>`;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--border);"><div><b>${acc ? escapeHtml(acc.name) : 'حساب'}</b> - ${fmt(t.amountMinor)}<div style="font-size:12px;color:var(--muted);">${escapeHtml(t.note || '')} (${escapeHtml(String(t.date || '').slice(0,10))})</div></div><button class="btn-sec" onclick="restoreTx('${safeId(t.id)}')">استرجاع</button></div>`;
       }).join('')
     : '<div class="empty-state">سلة المحذوفات فارغة</div>';
   showModal(`<h2>🗑️ سلة المحذوفات <button class="icon-btn" onclick="closeModal()">✕</button></h2>${html}`);
@@ -1162,7 +1312,7 @@ window.openCatPicker = () => {
   state.categories.forEach(cat => {
     state.currencies.forEach(cur => {
       const active = cat.id === state.currentCatId && cur.code === state.currentCurr ? 'active' : '';
-      items += `<button class="pill-btn ${active}" onclick="selectCatCurr('${cat.id}','${cur.code}')">${cat.name} (${cur.name})</button>`;
+      items += `<button class="pill-btn ${active}" onclick="selectCatCurr('${safeId(cat.id)}','${safeId(cur.code)}')">${escapeHtml(cat.name)} (${escapeHtml(cur.name)})</button>`;
     });
   });
   showModal(`<h2>التصنيفات والعملات <button class="icon-btn" onclick="closeModal()">✕</button></h2><div class="pill-list">${items}</div>`);
@@ -1181,12 +1331,19 @@ window.shareWhatsApp = () => {
   const cleanPhone = (acc.phone || '').replace(/\D/g, '');
   showModal(`
     <h2>مشاركة عبر واتساب <button class="icon-btn" onclick="closeModal()">✕</button></h2>
-    <textarea rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-sec);color:var(--text);">${txt}</textarea>
+    <textarea id="waShareTxt" rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-sec);color:var(--text);">${escapeHtml(txt)}</textarea>
     <div class="row2" style="margin-top:12px;">
-      <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}" target="_blank" class="btn-primary" style="text-align:center;text-decoration:none;background:#25d366;">${cleanPhone ? 'إرسال لرقم العميل' : 'إرسال لواتساب'}</a>
-      <button class="btn-sec" onclick="navigator.clipboard.writeText(\`${txt.replace(/`/g,'')}\`);showToast('تم النسخ')">نسخ النص</button>
+      <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-align:center;text-decoration:none;background:#25d366;">${cleanPhone ? 'إرسال لرقم العميل' : 'إرسال لواتساب'}</a>
+      <button class="btn-sec" onclick="copyShareTxt()">نسخ النص</button>
     </div>
   `);
+};
+
+window.copyShareTxt = () => {
+  const el = document.getElementById('waShareTxt');
+  if (el && navigator.clipboard) {
+    navigator.clipboard.writeText(el.value).then(() => showToast('تم النسخ')).catch(() => showToast('تعذر النسخ'));
+  }
 };
 
 window.openReport = (type) => {
@@ -1200,30 +1357,30 @@ window.openReport = (type) => {
       if (!byCurr[a.curr]) byCurr[a.curr] = { la: 0, al: 0 };
       if (s.bal > 0) byCurr[a.curr].la += s.bal; else byCurr[a.curr].al += Math.abs(s.bal);
     });
-    html = Object.keys(byCurr).map(c => `<div style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;"><b>${getCurrName(c)}</b><br><span style="color:var(--green);">إجمالي له: ${fmt(byCurr[c].la)}</span> | <span style="color:var(--red);">إجمالي عليه: ${fmt(byCurr[c].al)}</span></div>`).join('') || '<div class="empty-state">لا توجد بيانات</div>';
+    html = Object.keys(byCurr).map(c => `<div style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;"><b>${escapeHtml(getCurrName(c))}</b><br><span style="color:var(--green);">إجمالي له: ${fmt(byCurr[c].la)}</span> | <span style="color:var(--red);">إجمالي عليه: ${fmt(byCurr[c].al)}</span></div>`).join('') || '<div class="empty-state">لا توجد بيانات</div>';
   } else if (type === 'details') {
     title = 'تقرير - تفاصيل كل المبالغ';
     const list = state.accounts.filter(a => !a.deleted).map(a => ({ acc: a, ...getAccStats(a.id) })).filter(x => x.bal !== 0).sort((a, b) => Math.abs(b.bal) - Math.abs(a.bal));
-    html = list.map(x => `<div style="padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><div><b>${escapeHtml(x.acc.name)}</b><div style="font-size:11px;color:var(--muted);">${getCatName(x.acc.catId)} • ${getCurrName(x.acc.curr)}</div></div><div style="font-weight:800;color:${x.bal >= 0 ? 'var(--green)' : 'var(--red)'};">${x.bal >= 0 ? 'له' : 'عليه'} ${fmt(x.bal)}</div></div>`).join('') || '<div class="empty-state">لا توجد أرصدة قائمة</div>';
+    html = list.map(x => `<div style="padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><div><b>${escapeHtml(x.acc.name)}</b><div style="font-size:11px;color:var(--muted);">${escapeHtml(getCatName(x.acc.catId))} • ${escapeHtml(getCurrName(x.acc.curr))}</div></div><div style="font-weight:800;color:${x.bal >= 0 ? 'var(--green)' : 'var(--red)'};">${x.bal >= 0 ? 'له' : 'عليه'} ${fmt(x.bal)}</div></div>`).join('') || '<div class="empty-state">لا توجد أرصدة قائمة</div>';
   } else if (type === 'monthly') {
     title = 'تقرير - الإجمالي شهرياً';
     const byM = {};
     state.transactions.filter(t=>!t.deleted).forEach(t => {
-      const m = t.date.slice(0,7);
+      const m = String(t.date || '').slice(0,7);
       if (!byM[m]) byM[m] = { la: 0, al: 0 };
       if (t.type === 'credit') byM[m].la += t.amountMinor; else byM[m].al += t.amountMinor;
     });
-    html = Object.keys(byM).sort().reverse().map(m => `<div style="padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><b>${m}</b><span>له: ${fmt(byM[m].la)} | عليه: ${fmt(byM[m].al)}</span></div>`).join('') || '<div class="empty-state">لا توجد بيانات</div>';
+    html = Object.keys(byM).sort().reverse().map(m => `<div style="padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><b>${escapeHtml(m)}</b><span>له: ${fmt(byM[m].la)} | عليه: ${fmt(byM[m].al)}</span></div>`).join('') || '<div class="empty-state">لا توجد بيانات</div>';
   } else if (type === 'activity') {
     title = 'تقرير - حركة الحسابات';
     const recent = state.transactions.filter(t => !t.deleted).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40);
     html = recent.map(t => {
       const acc = state.accounts.find(a => a.id === t.accId);
-      return `<div style="padding:9px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><div><b>${acc ? escapeHtml(acc.name) : '-'}</b><div style="font-size:11px;color:var(--muted);">${t.date.replace('T',' ')} • ${escapeHtml(t.note || '')}</div></div><div style="font-weight:700;color:${t.type === 'credit' ? 'var(--green)' : 'var(--red)'};">${fmt(t.amountMinor)}</div></div>`;
+      return `<div style="padding:9px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><div><b>${acc ? escapeHtml(acc.name) : '-'}</b><div style="font-size:11px;color:var(--muted);">${escapeHtml(String(t.date || '').replace('T',' '))} • ${escapeHtml(t.note || '')}</div></div><div style="font-weight:700;color:${t.type === 'credit' ? 'var(--green)' : 'var(--red)'};">${fmt(t.amountMinor)}</div></div>`;
     }).join('') || '<div class="empty-state">لا توجد عمليات</div>';
   } else {
     title = 'تقرير - إجمالي التصنيفات';
-    html = state.categories.map(cat => `<div style="padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><b>${cat.name}</b><span>${state.accounts.filter(a=>!a.deleted && a.catId === cat.id).length} حساب</span></div>`).join('');
+    html = state.categories.map(cat => `<div style="padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><b>${escapeHtml(cat.name)}</b><span>${state.accounts.filter(a=>!a.deleted && a.catId === cat.id).length} حساب</span></div>`).join('');
   }
   showModal(`<h2>${title} <button class="icon-btn" onclick="closeModal()">✕</button></h2>${html}`);
 };
@@ -1258,22 +1415,57 @@ window.exportBackup = async () => {
 
 window.importBackup = (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  if (file.size > 20 * 1024 * 1024) return showToast('حجم الملف كبير جداً');
   const reader = new FileReader();
   reader.onload = async () => {
     try {
       const data = JSON.parse(reader.result);
-      if (!Array.isArray(data.accounts) || !Array.isArray(data.transactions)) throw new Error();
-      state.accounts = data.accounts; state.transactions = data.transactions;
-      if (Array.isArray(data.categories)) state.categories = data.categories;
-      if (Array.isArray(data.currencies)) state.currencies = data.currencies;
-      if (Array.isArray(data.reminders)) state.reminders = data.reminders;
-      if (data.businessName) state.businessName = data.businessName;
-      if (data.businessAddress) state.businessAddress = data.businessAddress;
-      if (data.businessPhone) state.businessPhone = data.businessPhone;
-      if (data.businessLogo) state.businessLogo = data.businessLogo;
+      if (!data || typeof data !== 'object' || !Array.isArray(data.accounts) || !Array.isArray(data.transactions)) throw new Error();
+
+      state.accounts = data.accounts.filter(a => a && typeof a.name === 'string').map(a => ({
+        id: safeId(a.id) || ('acc_' + Date.now() + '_' + Math.floor(Math.random()*999)),
+        name: String(a.name).slice(0, 100),
+        phone: String(a.phone || '').slice(0, 25),
+        catId: safeId(a.catId) || 'cat_clients',
+        curr: safeId(a.curr) || 'YER',
+        creditLimitMinor: Math.max(0, parseInt(a.creditLimitMinor, 10) || 0),
+        deleted: Boolean(a.deleted)
+      }));
+
+      state.transactions = data.transactions.filter(t => t && typeof t.amountMinor === 'number' && isFinite(t.amountMinor)).map(t => ({
+        id: safeId(t.id) || ('tx_' + Date.now() + '_' + Math.floor(Math.random()*999)),
+        accId: safeId(t.accId),
+        amountMinor: Math.max(0, Math.round(t.amountMinor)),
+        type: t.type === 'credit' ? 'credit' : 'debit',
+        note: String(t.note || '').slice(0, 300),
+        date: String(t.date || '').slice(0, 20),
+        image: isSafeImg(t.image) ? t.image : null,
+        deleted: Boolean(t.deleted)
+      }));
+
+      if (Array.isArray(data.categories)) {
+        state.categories = data.categories.filter(c => c && c.id && c.name).map(c => ({ id: safeId(c.id), name: String(c.name).slice(0, 40) }));
+      }
+      if (Array.isArray(data.currencies)) {
+        state.currencies = data.currencies.filter(c => c && c.code && c.name).map(c => ({ code: safeId(c.code), name: String(c.name).slice(0, 30) }));
+      }
+      if (Array.isArray(data.reminders)) {
+        state.reminders = data.reminders.filter(r => r && r.date).map(r => ({
+          id: safeId(r.id) || ('rem_' + Date.now()),
+          accId: safeId(r.accId || ''),
+          date: String(r.date).slice(0, 10),
+          note: String(r.note || '').slice(0, 200),
+          done: Boolean(r.done)
+        }));
+      }
+      if (typeof data.businessName === 'string') state.businessName = data.businessName.slice(0, 100);
+      if (typeof data.businessAddress === 'string') state.businessAddress = data.businessAddress.slice(0, 100);
+      if (typeof data.businessPhone === 'string') state.businessPhone = data.businessPhone.slice(0, 25);
+      if (isSafeImg(data.businessLogo)) state.businessLogo = data.businessLogo;
       if (typeof data.printShowInfo === 'boolean') state.printShowInfo = data.printShowInfo;
-      if (data.printFooterNote) state.printFooterNote = data.printFooterNote;
-      if (data.confirmTemplate) state.confirmTemplate = data.confirmTemplate;
+      if (typeof data.printFooterNote === 'string') state.printFooterNote = data.printFooterNote.slice(0, 200);
+      if (typeof data.confirmTemplate === 'string') state.confirmTemplate = data.confirmTemplate.slice(0, 500);
+
       await saveState(); renderHome(); showToast('تم استرجاع البيانات بأمان ✅');
     } catch { showToast('ملف النسخة غير صالح'); }
   };
@@ -1307,10 +1499,10 @@ window.openPersonalSettings = () => {
   showModal(`
     <h2>البيانات الشخصية <button class="icon-btn" onclick="openSettings()">❮</button></h2>
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-      ${state.businessLogo ? `<img src="${state.businessLogo}" class="logo-preview" />` : `<div class="logo-preview" style="display:flex;align-items:center;justify-content:center;font-size:24px;">🏪</div>`}
+      ${isSafeImg(state.businessLogo) ? `<img src="${state.businessLogo}" class="logo-preview" />` : `<div class="logo-preview" style="display:flex;align-items:center;justify-content:center;font-size:24px;">🏪</div>`}
       <div style="flex:1;">
         <label for="logoInput" class="btn-sec" style="display:block;text-align:center;margin-bottom:6px;">🖼️ تغيير شعار المحل</label>
-        ${state.businessLogo ? `<button class="btn-sec" style="width:100%;color:var(--red);padding:6px;" onclick="removeLogo()">حذف الشعار</button>` : ''}
+        ${isSafeImg(state.businessLogo) ? `<button class="btn-sec" style="width:100%;color:var(--red);padding:6px;" onclick="removeLogo()">حذف الشعار</button>` : ''}
       </div>
     </div>
     <div class="field"><label>الاسم / اسم المحل</label><input id="setBiz" value="${escapeHtml(state.businessName)}" /></div>
@@ -1322,9 +1514,9 @@ window.openPersonalSettings = () => {
 
 window.removeLogo = async () => { state.businessLogo = ''; await saveState(); openPersonalSettings(); };
 window.savePersonalSettings = async () => {
-  state.businessName = document.getElementById('setBiz').value.trim() || 'لك وعليك';
-  state.businessAddress = document.getElementById('setBizAddr').value.trim();
-  state.businessPhone = document.getElementById('setBizPhone').value.trim();
+  state.businessName = (document.getElementById('setBiz').value.trim() || 'لك وعليك').slice(0, 100);
+  state.businessAddress = document.getElementById('setBizAddr').value.trim().slice(0, 100);
+  state.businessPhone = document.getElementById('setBizPhone').value.trim().slice(0, 25);
   await saveState(); openSettings(); showToast('تم حفظ البيانات الشخصية');
 };
 
@@ -1336,7 +1528,7 @@ window.openConfirmTemplateSettings = () => {
   `);
 };
 window.saveConfirmTemplate = async () => {
-  state.confirmTemplate = document.getElementById('setConfirmTpl').value.trim() || state.confirmTemplate;
+  state.confirmTemplate = (document.getElementById('setConfirmTpl').value.trim() || state.confirmTemplate).slice(0, 500);
   await saveState(); openSettings(); showToast('تم حفظ قالب المصادقة');
 };
 
@@ -1345,7 +1537,7 @@ window.openOtherSettings = () => {
     <h2>إعدادات أخرى <button class="icon-btn" onclick="openSettings()">❮</button></h2>
     <div class="switch-row"><span>إظهار البيانات الشخصية بالطباعة</span><input type="checkbox" ${state.printShowInfo ? 'checked' : ''} onchange="toggleBool('printShowInfo', this.checked)" style="width:20px;height:20px;" /></div>
     <div class="switch-row"><span>الدخول بالبصمة / بصمة الوجه</span><button class="btn-sec" style="padding:6px 12px;font-size:12px;" onclick="toggleBiometric()">${state.biometricEnabled ? 'مفعّل ✅' : 'تفعيل'}</button></div>
-    <div class="switch-row"><span>قفل برمز سري (PIN)</span><button class="btn-sec" style="padding:6px 12px;font-size:12px;" onclick="configurePin()">${state.pinCode ? 'تعديل / إلغاء' : 'تفعيل'}</button></div>
+    <div class="switch-row"><span>قفل برمز سري (PIN)</span><button class="btn-sec" style="padding:6px 12px;font-size:12px;" onclick="configurePin()">${state.pinHash ? 'تعديل / إلغاء' : 'تفعيل'}</button></div>
     <div class="switch-row"><span>ترتيب التاريخ تصاعدياً</span><input type="checkbox" ${state.dateAscDefault ? 'checked' : ''} onchange="toggleBool('dateAscDefault', this.checked)" style="width:20px;height:20px;" /></div>
     <div class="switch-row"><span>البحث بجميع العملات والتصنيفات</span><input type="checkbox" ${state.globalSearch ? 'checked' : ''} onchange="toggleBool('globalSearch', this.checked)" style="width:20px;height:20px;" /></div>
     <div class="switch-row"><span>إخفاء الحسابات الصفرية</span><input type="checkbox" ${state.hideZeroAccounts ? 'checked' : ''} onchange="toggleBool('hideZeroAccounts', this.checked)" style="width:20px;height:20px;" /></div>
@@ -1355,32 +1547,34 @@ window.openOtherSettings = () => {
   `);
 };
 
-window.toggleBool = async (key, val) => { state[key] = val; await saveState(); renderHome(); };
-window.saveFooterNote = async (val) => { state.printFooterNote = val.trim(); await saveState(); showToast('تم حفظ الملاحظة'); };
+window.toggleBool = async (key, val) => { state[key] = Boolean(val); await saveState(); renderHome(); };
+window.saveFooterNote = async (val) => { state.printFooterNote = val.trim().slice(0, 200); await saveState(); showToast('تم حفظ الملاحظة'); };
 
 window.configurePin = async () => {
-  const val = prompt('أدخل رمزاً سرياً من 4 أرقام لقفل التطبيق (أو اتركه فارغاً لإلغاء القفل):', state.pinCode || '');
+  const val = prompt('أدخل رمزاً سرياً جديداً من 4 أرقام لقفل التطبيق (أو اتركه فارغاً لإلغاء القفل):', '');
   if (val === null) return;
   const clean = val.trim();
   if (clean === '') {
-    state.pinCode = ''; state.biometricEnabled = false; state.biometricCredId = '';
+    state.pinCode = ''; state.pinHash = ''; state.biometricEnabled = false; state.biometricCredId = '';
     await saveState(); showToast('تم إلغاء القفل السري'); openOtherSettings();
   } else if (/^\d{4}$/.test(clean)) {
-    state.pinCode = clean; await saveState(); showToast('تم تفعيل الرمز السري 🔒'); openOtherSettings();
+    state.pinCode = '';
+    state.pinHash = await hashPin(clean, state.deviceId);
+    await saveState(); showToast('تم تفعيل وتشفير الرمز السري 🔒'); openOtherSettings();
   } else { showToast('يجب إدخال 4 أرقام إنجليزية فقط'); }
 };
 
 window.addCustomCurrency = async () => {
   const name = prompt('اكتب اسم العملة الجديدة:');
-  if (!name) return;
-  state.currencies.push({ code: 'C' + Date.now().toString().slice(-4), name: name.trim() });
+  if (!name || !name.trim()) return;
+  state.currencies.push({ code: 'C' + Date.now().toString().slice(-4), name: name.trim().slice(0, 30) });
   await saveState(); renderHome(); showToast('تمت إضافة العملة');
 };
 
 window.addCustomCategory = async () => {
   const name = prompt('اكتب اسم التصنيف الجديد (مثال: موظفين، شركاء):');
-  if (!name) return;
-  state.categories.push({ id: 'cat_' + Date.now(), name: name.trim() });
+  if (!name || !name.trim()) return;
+  state.categories.push({ id: 'cat_' + Date.now(), name: name.trim().slice(0, 40) });
   await saveState(); showToast('تمت إضافة التصنيف');
 };
 
@@ -1389,7 +1583,7 @@ window.openActivationModal = (locked = false) => {
   const active = isSubscriptionActive();
   const expired = isSubscriptionExpired();
   const waMsg = `السلام عليكم، أرسلت طلب تفعيل تطبيق (لك وعليك).\nالاسم: ${state.userName || '-'}\nالجوال: ${state.userPhone || '-'}\nمعرف الجهاز: ${state.deviceId}`;
-  const waUrl = `https://wa.me/${state.supportPhone}?text=${encodeURIComponent(waMsg)}`;
+  const waUrl = `https://wa.me/${String(state.supportPhone).replace(/\D/g, '')}?text=${encodeURIComponent(waMsg)}`;
 
   if (active) {
     const expTxt = state.expiresAt ? `صالح حتى: <b>${new Date(state.expiresAt).toISOString().slice(0,10)}</b>` : '<b>اشتراك دائم (مدى الحياة)</b>';
@@ -1414,7 +1608,7 @@ window.openActivationModal = (locked = false) => {
         <div style="font-size:13px;color:var(--muted);margin-top:8px;">بمجرد سداد الاشتراك وموافقة الإدارة، اضغط على زر التحديث بالأسفل.</div>
       </div>
       <button class="btn-primary" style="margin-bottom:10px;" onclick="syncCloudStatus(true)">🔄 تحديث حالة الاشتراك الآن</button>
-      <a href="${waUrl}" target="_blank" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;">💬 تواصل مع الإدارة عبر واتساب</a>
+      <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;">💬 تواصل مع الإدارة عبر واتساب</a>
     `);
     return;
   }
@@ -1426,13 +1620,13 @@ window.openActivationModal = (locked = false) => {
     <div class="field"><label>الاسم الكامل / اسم المحل</label><input id="reqName" value="${escapeHtml(state.userName)}" placeholder="مثال: محمد اليافعي" /></div>
     <div class="field"><label>رقم الجوال (واتساب)</label><input id="reqPhone" type="tel" value="${escapeHtml(state.userPhone)}" placeholder="مثال: 96777XXXXXXX" /></div>
     <button id="reqBtn" class="btn-primary" style="margin-bottom:10px;" onclick="submitSubRequest()">إرسال طلب التفعيل</button>
-    <a href="${waUrl}" target="_blank" class="btn-sec" style="display:block;text-align:center;text-decoration:none;">💬 تواصل مع الإدارة عبر واتساب</a>
+    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-sec" style="display:block;text-align:center;text-decoration:none;">💬 تواصل مع الإدارة عبر واتساب</a>
   `);
 };
 
 window.submitSubRequest = async () => {
-  const name = document.getElementById('reqName').value.trim();
-  const phone = document.getElementById('reqPhone').value.trim();
+  const name = document.getElementById('reqName').value.trim().slice(0, 80);
+  const phone = document.getElementById('reqPhone').value.trim().slice(0, 25);
   if (!name) return showToast('أدخل الاسم الكامل');
   if (!phone || phone.length < 7) return showToast('أدخل رقم جوال صحيح');
   if (!navigator.onLine || !fbDb) return showToast('يجب توفر اتصال بالإنترنت لإرسال الطلب');
@@ -1459,7 +1653,7 @@ window.openAbout = () => {
     <h2>حول برنامج «لك وعليك» <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <div class="status-box" style="margin-bottom:12px;">
       <div style="font-size:18px;font-weight:800;color:var(--primary);">تطبيق لك وعليك</div>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px;">دقة • سهولة • أمان | الإصدار 6.1.0</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;">دقة • سهولة • أمان | الإصدار 6.3.0</div>
       <div style="font-size:12px;color:var(--muted);margin-top:4px;">تطوير وإدارة: سلمان اليافعي</div>
     </div>
 
@@ -1472,7 +1666,7 @@ window.openAbout = () => {
 • متابعة المبالغ الدائنة (له) والمدينة (عليه) بدقة عالية.
 • إنجاز الحسابات التجميعية والتقارير آلياً.
 • إرفاق وحفظ صور الفواتير والسندات مع كل عملية.
-• تصدير كشوفات رسمية منظمة بصيغ PDF وWord وExcel.
+• معاينة وتصدير كشوفات رسمية منظمة بصيغ PDF وWord وExcel.
 • خاصية النسخ الاحتياطي واسترجاع قاعدة البيانات بأمان تام.</div>
     </details>
 
@@ -1487,7 +1681,7 @@ window.openAbout = () => {
     <details class="guide-item">
       <summary>3. الطباعة والمشاركة والمصادقة</summary>
       <div>من داخل كشف حساب أي عميل يمكنك:
-• تصدير كشف حساب رسمي (PDF أو Word أو Excel) بترويسة محلك وشعارك وبجدول منظم (التاريخ، التفاصيل، عليه، له، الرصيد).
+• معاينة كشف الحساب الرسمي مباشرة وإرساله بصيغة (PDF أو Word أو Excel) بترويسة محلك وشعارك وبجدول منظم (التاريخ، التفاصيل، عليه، له، الرصيد).
 • إرسال الرصيد عبر واتساب أو رسالة نصية (SMS).
 • إرسال رسالة «مصادقة على الحساب» لتأكيد الرصيد مع العميل، وتحديد «سقف الحساب» للتنبيه عند تجاوز الدين.</div>
     </details>
@@ -1503,7 +1697,7 @@ window.openAbout = () => {
       <summary>5. إغلاق الحساب وحماية البيانات</summary>
       <div>• إغلاق الرصيد: من خيارات الحساب، يقوم بأرشفة كل العمليات السابقة وتجميعها في رصيد مرحّل واحد.
 • النسخ الاحتياطي: جميع بياناتك وصور فواتيرك محفوظة محلياً على جهازك بخصوصية تامة. يُنصح بحفظ نسخة احتياطية دورياً.
-• الأمان: يمكنك حماية التطبيق برمز سري (PIN) والدخول بالبصمة أو بصمة الوجه من الإعدادات.</div>
+• الأمان: يمكنك حماية التطبيق برمز سري مشفّر (PIN) والدخول بالبصمة أو بصمة الوجه من الإعدادات.</div>
     </details>
 
     <details class="guide-item">
@@ -1514,7 +1708,7 @@ window.openAbout = () => {
   `);
 };
 
-window.contactSupport = () => { closeDrawer(); window.open(`https://wa.me/${state.supportPhone}`, '_blank'); };
+window.contactSupport = () => { closeDrawer(); window.open(`https://wa.me/${String(state.supportPhone).replace(/\D/g, '')}`, '_blank', 'noopener,noreferrer'); };
 window.toggleDark = async () => { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); await saveState(); };
 window.togglePrivacy = async () => { state.privacy = !state.privacy; await saveState(); renderHome(); };
 window.toggleSort = async () => { state.sortAsc = !state.sortAsc; await saveState(); renderHome(); };
@@ -1522,7 +1716,6 @@ window.openDrawer = () => document.getElementById('drawerOverlay').classList.add
 window.closeDrawer = () => document.getElementById('drawerOverlay').classList.remove('show');
 window.showModal = (html) => { document.getElementById('modalContent').innerHTML = html; document.getElementById('modalOverlay').classList.add('show'); };
 window.closeModal = () => document.getElementById('modalOverlay').classList.remove('show');
-function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
 if ('serviceWorker' in navigator) {
   let refreshing = false;
