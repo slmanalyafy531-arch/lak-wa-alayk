@@ -6,23 +6,31 @@
   <title>إدارة لك وعليك</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100dvh; padding: 16px; }
-    .container { max-width: 560px; margin: 0 auto; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-    h1, h2 { margin: 0 0 14px; font-size: 19px; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100dvh; padding: 14px; }
+    .container { max-width: 600px; margin: 0 auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    h1, h2 { margin: 0 0 12px; font-size: 18px; }
     label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; font-weight: 600; }
-    input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 12px; outline: none; }
-    button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; }
+    input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 10px; outline: none; }
+    button { padding: 10px 14px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-full { width: 100%; }
     .btn-primary { background: #3b82f6; color: #fff; }
     .btn-green { background: #10b981; color: #fff; }
-    .btn-red { background: #ef4444; color: #fff; width: auto; padding: 6px 12px; font-size: 13px; }
-    .btn-sec { background: #334155; color: #fff; width: auto; padding: 6px 12px; font-size: 13px; }
-    .code-box { background: #064e3b; border: 1px solid #10b981; color: #ecfdf5; padding: 14px; border-radius: 12px; text-align: center; font-size: 22px; font-weight: 800; letter-spacing: 2px; margin: 12px 0; }
-    .code-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #334155; }
-    .badge { font-size: 12px; padding: 3px 8px; border-radius: 8px; font-weight: 700; display: inline-block; margin-top: 4px; }
-    .b-free { background: #065f46; color: #6ee7b7; }
-    .b-used { background: #7f1d1d; color: #fca5a5; }
-    .b-dur { background: #1e3a8a; color: #93c5fd; margin-right: 4px; }
+    .btn-red { background: #ef4444; color: #fff; }
+    .btn-sec { background: #334155; color: #fff; }
+    .btn-wa { background: #25d366; color: #fff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 10px 6px; border-radius: 12px; font-size: 13px; font-weight: 700; }
+    .tab-btn.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+    .req-card { background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .req-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .req-name { font-size: 16px; font-weight: 800; color: #fff; }
+    .req-meta { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 8px; font-weight: 700; display: inline-block; }
+    .b-pending { background: #78350f; color: #fde68a; }
+    .b-approved { background: #065f46; color: #6ee7b7; }
+    .b-rejected { background: #7f1d1d; color: #fca5a5; }
+    .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .hidden { display: none !important; }
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #10b981; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; font-weight: 700; display: none; z-index: 99; }
   </style>
@@ -36,52 +44,37 @@
       <input id="email" type="email" placeholder="admin@example.com" />
       <label>كلمة المرور</label>
       <input id="password" type="password" placeholder="••••••••" />
-      <button class="btn-primary" onclick="loginAdmin()">تسجيل الدخول</button>
+      <button class="btn-primary btn-full" onclick="loginAdmin()">تسجيل الدخول</button>
     </div>
 
     <!-- لوحة الإدارة -->
     <div id="adminView" class="hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <h1 style="margin:0;">👑 إدارة «لك وعليك»</h1>
-        <button class="btn-red" onclick="logoutAdmin()">خروج</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sec" onclick="loadDevices()">تحديث</button>
+          <button class="btn-red" onclick="logoutAdmin()">خروج</button>
+        </div>
       </div>
 
       <!-- إعداد رقم الواتساب -->
       <div class="card">
-        <h2>📱 رقم واتساب الإدارة</h2>
-        <label>الرقم مع رمز الدولة بدون علامة + (مثال: 96777XXXXXXX)</label>
-        <input id="supportPhone" type="tel" placeholder="967770000000" />
-        <button class="btn-primary" onclick="savePhone()">حفظ رقم الواتساب</button>
-      </div>
-
-      <!-- توليد كود جديد -->
-      <div class="card">
-        <h2>🔑 توليد كود تفعيل جديد</h2>
-        <label>مدة الاشتراك</label>
-        <select id="codeDuration">
-          <option value="30">شهر واحد (30 يوم)</option>
-          <option value="90">3 أشهر (90 يوم)</option>
-          <option value="180">6 أشهر (180 يوم)</option>
-          <option value="365" selected>سنة واحدة (365 يوم)</option>
-          <option value="0">مدى الحياة (دائم)</option>
-        </select>
-        <label>اسم العميل أو ملاحظة (اختياري)</label>
-        <input id="codeNote" type="text" placeholder="مثال: محل الأمل - اشتراك سنوي" />
-        <button class="btn-green" onclick="generateCode()">توليد كود جديد</button>
-        <div id="newCodeWrap" class="hidden">
-          <div id="newCodeVal" class="code-box"></div>
-          <button class="btn-primary" onclick="copyNewCode()">نسخ الكود</button>
+        <h2>📱 رقم واتساب الإدارة (للتواصل والدفع)</h2>
+        <div style="display:flex;gap:8px;">
+          <input id="supportPhone" type="tel" placeholder="967770000000" style="margin:0;flex:1;" />
+          <button class="btn-primary" onclick="savePhone()">حفظ</button>
         </div>
       </div>
 
-      <!-- سجل الأكواد -->
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h2 style="margin:0;">📋 سجل الأكواد</h2>
-          <button class="btn-sec" onclick="loadCodes()">تحديث</button>
-        </div>
-        <div id="codesList" style="font-size:14px;color:#94a3b8;">جاري التحميل...</div>
+      <!-- تبويبات المشتركين -->
+      <div class="tabs">
+        <button id="tab-pending" class="tab-btn active" onclick="setTab('pending')">طلبات جديدة (<span id="cnt-pending">0</span>)</button>
+        <button id="tab-approved" class="tab-btn" onclick="setTab('approved')">مفعّلون (<span id="cnt-approved">0</span>)</button>
+        <button id="tab-rejected" class="tab-btn" onclick="setTab('rejected')">موقوفون (<span id="cnt-rejected">0</span>)</button>
       </div>
+
+      <!-- قائمة الأجهزة والطلبات -->
+      <div id="devicesList" style="font-size:14px;color:#94a3b8;text-align:center;padding:20px 0;">جاري التحميل...</div>
     </div>
   </div>
 
@@ -90,7 +83,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBuYqkoNWF61R9imYac2oEIvLwUH7Evi90",
@@ -104,7 +97,9 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-let lastCode = '';
+
+let allDevices = [];
+let currentTab = 'pending';
 
 function showToast(msg, isErr = false) {
   const t = document.getElementById('toast');
@@ -114,21 +109,12 @@ function showToast(msg, isErr = false) {
   setTimeout(() => t.style.display = 'none', 2600);
 }
 
-function durLabel(days) {
-  if (!days || days === 0) return 'مدى الحياة';
-  if (days === 30) return 'شهر (30 يوم)';
-  if (days === 90) return '3 أشهر';
-  if (days === 180) return '6 أشهر';
-  if (days === 365) return 'سنة (365 يوم)';
-  return days + ' يوم';
-}
-
 onAuthStateChanged(auth, (user) => {
   if (user) {
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('adminView').classList.remove('hidden');
     loadSettings();
-    loadCodes();
+    loadDevices();
   } else {
     document.getElementById('loginView').classList.remove('hidden');
     document.getElementById('adminView').classList.add('hidden');
@@ -166,72 +152,126 @@ window.savePhone = async () => {
   } catch (e) { showToast('تعذر الحفظ', true); }
 };
 
-window.generateCode = async () => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let rnd = '';
-  for (let i = 0; i < 6; i++) rnd += chars[Math.floor(Math.random() * chars.length)];
-  const code = 'LAK-' + rnd;
-  const note = document.getElementById('codeNote').value.trim();
-  const durationDays = Number(document.getElementById('codeDuration').value);
-
-  try {
-    await setDoc(doc(db, 'codes', code), {
-      used: false,
-      note,
-      durationDays,
-      deviceId: '',
-      createdAt: serverTimestamp()
-    });
-    lastCode = code;
-    document.getElementById('newCodeVal').textContent = code;
-    document.getElementById('newCodeWrap').classList.remove('hidden');
-    document.getElementById('codeNote').value = '';
-    showToast('تم توليد الكود بنجاح');
-    loadCodes();
-  } catch (e) { showToast('حدث خطأ أثناء التوليد', true); }
+window.setTab = (tab) => {
+  currentTab = tab;
+  ['pending', 'approved', 'rejected'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+  });
+  renderDevices();
 };
 
-window.copyNewCode = () => {
-  if (!lastCode) return;
-  navigator.clipboard.writeText(lastCode);
-  showToast('تم نسخ الكود: ' + lastCode);
-};
-
-window.loadCodes = async () => {
-  const box = document.getElementById('codesList');
+window.loadDevices = async () => {
+  const box = document.getElementById('devicesList');
   box.textContent = 'جاري التحميل...';
   try {
-    const snap = await getDocs(collection(db, 'codes'));
-    if (snap.empty) { box.textContent = 'لا توجد أكواد بعد.'; return; }
-    const items = [];
-    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
-    items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    const snap = await getDocs(collection(db, 'devices'));
+    allDevices = [];
+    snap.forEach(d => allDevices.push({ id: d.id, ...d.data() }));
+    allDevices.sort((a, b) => (b.updatedAt?.seconds || b.requestedAt?.seconds || 0) - (a.updatedAt?.seconds || a.requestedAt?.seconds || 0));
 
-    box.innerHTML = items.map(c => `
-      <div class="code-row">
-        <div>
-          <div style="font-weight:800;font-size:16px;color:#fff;letter-spacing:1px;">${c.id}</div>
-          <div style="font-size:12px;color:#94a3b8;margin-top:2px;">${c.note || 'بدون ملاحظة'} ${c.deviceId ? ' • جهاز: ' + c.deviceId : ''}</div>
-          <span class="badge ${c.used ? 'b-used' : 'b-free'}">${c.used ? 'مستخدم' : 'متاح'}</span>
-          <span class="badge b-dur">${durLabel(c.durationDays)}</span>
+    document.getElementById('cnt-pending').textContent = allDevices.filter(d => d.status === 'pending').length;
+    document.getElementById('cnt-approved').textContent = allDevices.filter(d => d.status === 'approved').length;
+    document.getElementById('cnt-rejected').textContent = allDevices.filter(d => d.status === 'rejected' || d.status === 'suspended').length;
+
+    renderDevices();
+  } catch (e) {
+    box.textContent = 'تعذر تحميل البيانات. تأكد من تحديث قواعد Firebase.';
+  }
+};
+
+function renderDevices() {
+  const box = document.getElementById('devicesList');
+  const filtered = allDevices.filter(d => {
+    if (currentTab === 'rejected') return d.status === 'rejected' || d.status === 'suspended';
+    return d.status === currentTab;
+  });
+
+  if (!filtered.length) {
+    box.innerHTML = `<div style="padding:30px;color:#94a3b8;">لا توجد طلبات في هذا القسم حالياً.</div>`;
+    return;
+  }
+
+  box.innerHTML = filtered.map(d => {
+    const cleanPhone = (d.phone || '').replace(/\D/g, '');
+    const waLink = cleanPhone ? `https://wa.me/${cleanPhone}` : '#';
+    const expTxt = d.status === 'approved'
+      ? (d.expiresAt ? `ينتهي في: ${new Date(d.expiresAt).toISOString().slice(0,10)}` : 'اشتراك دائم (مدى الحياة)')
+      : '';
+    const statusBadge = d.status === 'pending'
+      ? '<span class="badge b-pending">بانتظار الموافقة</span>'
+      : (d.status === 'approved' ? '<span class="badge b-approved">مفعّل</span>' : '<span class="badge b-rejected">مرفوض / موقوف</span>');
+
+    return `
+      <div class="req-card" style="text-align:right;">
+        <div class="req-head">
+          <div>
+            <div class="req-name">${escapeHtml(d.name || 'بدون اسم')}</div>
+            <div class="req-meta">📱 ${escapeHtml(d.phone || '-')} • 🆔 ${d.id}</div>
+            ${expTxt ? `<div class="req-meta" style="color:#6ee7b7;font-weight:700;">📅 ${expTxt}</div>` : ''}
+          </div>
+          <div>${statusBadge}</div>
         </div>
-        <div style="display:flex;gap:6px;">
-          ${!c.used ? `<button class="btn-sec" onclick="navigator.clipboard.writeText('${c.id}');alert('تم نسخ ${c.id}')">نسخ</button>` : ''}
-          <button class="btn-red" onclick="deleteCode('${c.id}')">حذف</button>
+
+        <label style="margin-top:8px;">تحديد مدة التفعيل / التجديد:</label>
+        <select id="dur-${d.id}">
+          <option value="30">شهر واحد (30 يوم)</option>
+          <option value="90">3 أشهر (90 يوم)</option>
+          <option value="180">6 أشهر (180 يوم)</option>
+          <option value="365" selected>سنة واحدة (365 يوم)</option>
+          <option value="0">مدى الحياة (دائم)</option>
+        </select>
+
+        <div class="actions-row">
+          <button class="btn-green" onclick="approveDevice('${d.id}')">✅ موافقة وتفعيل</button>
+          <button class="btn-red" onclick="rejectDevice('${d.id}')">⛔ رفض / إيقاف</button>
+        </div>
+        <div class="actions-row">
+          ${cleanPhone ? `<a href="${waLink}" target="_blank" class="btn-wa">💬 مراسلة واتساب</a>` : `<button class="btn-sec" disabled>لا يوجد رقم</button>`}
+          <button class="btn-sec" onclick="deleteDevice('${d.id}')">🗑️ حذف السجل</button>
         </div>
       </div>
-    `).join('');
-  } catch (e) { box.textContent = 'تعذر تحميل الأكواد.'; }
+    `;
+  }).join('');
+}
+
+window.approveDevice = async (id) => {
+  const days = Number(document.getElementById('dur-' + id).value);
+  const expiresAt = days > 0 ? (Date.now() + days * 24 * 60 * 60 * 1000) : null;
+  try {
+    await updateDoc(doc(db, 'devices', id), {
+      status: 'approved',
+      durationDays: days,
+      expiresAt,
+      updatedAt: serverTimestamp()
+    });
+    showToast('تمت الموافقة وتفعيل الاشتراك بنجاح ✅');
+    loadDevices();
+  } catch (e) { showToast('تعذر التفعيل', true); }
 };
 
-window.deleteCode = async (id) => {
-  if (!confirm(`حذف الكود ${id}؟`)) return;
+window.rejectDevice = async (id) => {
+  if (!confirm('هل تريد رفض أو إيقاف هذا الاشتراك؟')) return;
   try {
-    await deleteDoc(doc(db, 'codes', id));
+    await updateDoc(doc(db, 'devices', id), {
+      status: 'rejected',
+      expiresAt: null,
+      updatedAt: serverTimestamp()
+    });
+    showToast('تم إيقاف/رفض الاشتراك');
+    loadDevices();
+  } catch (e) { showToast('تعذر التحديث', true); }
+};
+
+window.deleteDevice = async (id) => {
+  if (!confirm('حذف هذا السجل نهائياً؟')) return;
+  try {
+    await deleteDoc(doc(db, 'devices', id));
     showToast('تم الحذف');
-    loadCodes();
+    loadDevices();
   } catch (e) { showToast('تعذر الحذف', true); }
 };
+
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 </script>
 </body>
 </html>
