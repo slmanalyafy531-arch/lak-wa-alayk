@@ -14,7 +14,7 @@
     :root {
       --bg: #ffffff; --bg-sec: #f2f2f7; --card: #ffffff; --text: #111111;
       --muted: #6e6e73; --border: #e5e5ea; --primary: #007aff;
-      --green: #34c759; --red: #ff3b30;
+      --green: #007aff; --red: #ff3b30;
       --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
     .dark {
@@ -818,7 +818,7 @@ window.renderStatement = () => {
       return `
         <tr onclick="openEditTxModal('${t.id}')" style="cursor:pointer;">
           <td>${d}<span class="date-sub">${(tm || '').slice(0,5)}</span></td>
-          <td style="font-weight:700;">${fmt(t.amountMinor)}</td>
+          <td style="font-weight:700;color:${t.type === 'credit' ? 'var(--green)' : 'var(--red)'};">${fmt(t.amountMinor)}</td>
           <td class="note-col">${escapeHtml(t.note || '-')} ${photoBtn}</td>
           <td style="font-weight:700;direction:ltr;">${fmt(t.running)} <span class="${t.running >= 0 ? 'tri-up' : 'tri-down'}">${t.running >= 0 ? '▲' : '▼'}</span></td>
         </tr>
