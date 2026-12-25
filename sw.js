@@ -1,50 +1,57 @@
-const CACHE_NAME = 'lak-wa-alayk-v12';
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.json'
-];
+const CACHE_NAME = 'lak-wa-alayk-v14';
+const CORE_ASSETS = ['./', './index.html', './manifest.json', './logo.png'];
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    ).then(() => self.clients.claim())
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  const url = new URL(req.url);
+  if (req.method !== 'GET') return;
 
-  if (
-    req.method !== 'GET' ||
-    url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('gstatic.com') ||
-    url.pathname.includes('admin.html')
-  ) {
+  const url = new URL(req.url);
+  // عدم تخزين طلبات Firebase لضمان التحديث الفوري للاشتراكات
+  if (url.hostname.includes('googleapis.com') || url.hostname.includes('firebaseio.com')) {
     return;
   }
 
-  // جلب أحدث نسخة مباشرة من السيرفر بدون استخدام كاش المتصفح القديم
-  event.respondWith(
-    fetch(req, { cache: 'no-store' })
-      .then((networkRes) => {
-        if (networkRes && networkRes.status === 200 && url.origin === self.location.origin) {
-          const resClone = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
-        }
-        return networkRes;
+  // استراتيجية الشبكة أولاً لصفحة التطبيق، والرجوع للكاش عند انقطاع الإنترنت
+  if (req.mode === 'navigate' || url.pathname.endsWith('index.html')) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // الملفات الثابتة (الشعار وملف manifest)
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const net = fetch(req).then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+          return res;
+        }).catch(() => cached);
+        return cached || net;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
-  );
+    );
+  }
 });
