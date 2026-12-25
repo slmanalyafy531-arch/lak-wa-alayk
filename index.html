@@ -165,7 +165,7 @@
       <button class="drawer-item" onclick="document.getElementById('importFile').click()">♻️ استرجاع قاعدة البيانات</button>
       <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
       <button class="drawer-item" onclick="openSettings()">⚙️ الإعدادات والعملات</button>
-      <button class="drawer-item" onclick="openActivationModal()">🔑 تفعيل الاشتراك</button>
+      <button class="drawer-item" onclick="openActivationModal()">🔑 تفعيل / تجديد الاشتراك</button>
       <button class="drawer-item" onclick="contactSupport()">💬 للتواصل والدعم</button>
       <button class="drawer-item" onclick="openAbout()">ℹ️ حول البرنامج</button>
     </div>
@@ -207,6 +207,7 @@ const FREE_LIMIT = 200;
 let state = {
   deviceId: '',
   activated: false,
+  expiresAt: null, // null = دائم، رقم = تاريخ انتهاء بالملي ثانية
   dark: false,
   privacy: false,
   sortAsc: false,
@@ -272,6 +273,16 @@ const fmt = (m) => state.privacy ? '••••' : Math.abs(fromMinor(m)).toLoc
 
 function genDeviceId() { return 'LW-' + Math.floor(10000 + Math.random() * 90000); }
 
+function isSubscriptionActive() {
+  if (!state.activated) return false;
+  if (state.expiresAt && Date.now() >= state.expiresAt) return false;
+  return true;
+}
+
+function isSubscriptionExpired() {
+  return state.activated && state.expiresAt && Date.now() >= state.expiresAt;
+}
+
 async function loadState() {
   try {
     let saved = await idbGet('main_state');
@@ -312,8 +323,11 @@ function showToast(msg) {
 
 function activeTxCount() { return state.transactions.filter(t => !t.deleted).length; }
 function canAddTx() {
-  if (state.activated) return true;
-  if (activeTxCount() >= FREE_LIMIT) { openActivationModal(true); return false; }
+  if (isSubscriptionActive()) return true;
+  if (activeTxCount() >= FREE_LIMIT || isSubscriptionExpired()) {
+    openActivationModal(true);
+    return false;
+  }
   return true;
 }
 function getCurrName(code) { return (state.currencies.find(c => c.code === code) || { name: code }).name; }
@@ -371,9 +385,22 @@ window.viewPhoto = (txId) => {
 
 window.renderHome = () => {
   document.getElementById('homeTitle').textContent = `${getCatName(state.currentCatId)} (${getCurrName(state.currentCurr)})`;
-  document.getElementById('subBadge').textContent = state.activated
-    ? `النسخة الكاملة مفعلة ✅ (${state.deviceId})`
-    : `النسخة المجانية: ${activeTxCount()}/${FREE_LIMIT} عملية (${state.deviceId})`;
+
+  let badgeTxt = '';
+  if (isSubscriptionActive()) {
+    if (state.expiresAt) {
+      const daysLeft = Math.ceil((state.expiresAt - Date.now()) / (1000 * 60 * 60 * 24));
+      const expDate = new Date(state.expiresAt).toISOString().slice(0, 10);
+      badgeTxt = `مفعل حتى ${expDate} (متبقي ${daysLeft} يوم) ✅`;
+    } else {
+      badgeTxt = `النسخة الدائمة مفعلة ✅ (${state.deviceId})`;
+    }
+  } else if (isSubscriptionExpired()) {
+    badgeTxt = `انتهى الاشتراك ⚠️ يرجى التجديد (${state.deviceId})`;
+  } else {
+    badgeTxt = `النسخة المجانية: ${activeTxCount()}/${FREE_LIMIT} عملية (${state.deviceId})`;
+  }
+  document.getElementById('subBadge').textContent = badgeTxt;
 
   const q = document.getElementById('homeSearch').value.trim().toLowerCase();
   let accs = state.accounts.filter(a => !a.deleted && a.catId === state.currentCatId && a.curr === state.currentCurr);
@@ -737,12 +764,16 @@ window.addCustomCurrency = async () => {
 
 window.openActivationModal = (locked = false) => {
   closeDrawer();
-  const waMsg = `السلام عليكم، أرغب بتفعيل تطبيق (لك وعليك).\nرقم معرف جهازي: ${state.deviceId}`;
+  const expired = isSubscriptionExpired();
+  const title = expired
+    ? 'انتهى اشتراكك، يرجى التجديد'
+    : (locked ? 'انتهى الحد المجاني (200 عملية)' : 'تفعيل / تجديد الاشتراك');
+  const waMsg = `السلام عليكم، أرغب بتفعيل أو تجديد اشتراك تطبيق (لك وعليك).\nرقم معرف جهازي: ${state.deviceId}`;
   const waUrl = `https://wa.me/${state.supportPhone}?text=${encodeURIComponent(waMsg)}`;
   showModal(`
-    <h2>${locked ? 'انتهى الحد المجاني (200 عملية)' : 'تفعيل النسخة الكاملة'} <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+    <h2>${title} <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <p style="font-size:14px;color:var(--muted);line-height:1.6;">
-      بياناتك محفوظة بأمان. للتفعيل وفتح عدد لا محدود من العمليات، تواصل مع الإدارة عبر واتساب للحصول على كود التفعيل السحابي:
+      بياناتك محفوظة بأمان. للتفعيل أو التجديد (شهري / سنوي / دائم)، تواصل مع الإدارة عبر واتساب للحصول على كود التفعيل السحابي:
     </p>
     <div style="background:var(--bg-sec);padding:12px;border-radius:12px;text-align:center;font-size:20px;font-weight:800;letter-spacing:1px;margin-bottom:12px;">${state.deviceId}</div>
     <a href="${waUrl}" target="_blank" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;margin-bottom:14px;">تواصل مع الإدارة عبر واتساب</a>
@@ -767,12 +798,21 @@ window.verifyActivation = async () => {
     } else if (snap.data().used === true) {
       showToast('هذا الكود مستخدم مسبقاً على جهاز آخر');
     } else {
+      const days = Number(snap.data().durationDays || 0);
+      let newExpiresAt = null;
+      if (days > 0) {
+        const base = (state.activated && state.expiresAt && state.expiresAt > Date.now())
+          ? state.expiresAt
+          : Date.now();
+        newExpiresAt = base + (days * 24 * 60 * 60 * 1000);
+      }
       await updateDoc(ref, { used: true, deviceId: state.deviceId, usedAt: serverTimestamp() });
       state.activated = true;
+      state.expiresAt = newExpiresAt;
       await saveState();
       closeModal();
       renderHome();
-      showToast('تم تفعيل النسخة الكاملة بنجاح 🎉');
+      showToast(days > 0 ? `تم تفعيل الاشتراك لمدة ${days} يوم بنجاح 🎉` : 'تم تفعيل النسخة الدائمة بنجاح 🎉');
     }
   } catch (e) {
     showToast('حدث خطأ أثناء التحقق، حاول مجدداً');
@@ -785,7 +825,7 @@ window.openAbout = () => {
   closeDrawer();
   showModal(`
     <h2>حول البرنامج <button class="icon-btn" onclick="closeModal()">✕</button></h2>
-    <p><b>تطبيق لك وعليك</b> - الإصدار <b>2.0.0</b></p>
+    <p><b>تطبيق لك وعليك</b> - الإصدار <b>2.1.0</b></p>
     <p style="font-size:14px;color:var(--muted);">جميع بياناتك وصور فواتيرك محفوظة محلياً على جهازك بخصوصية تامة.</p>
   `);
 };
