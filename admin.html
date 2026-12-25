@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>إدارة نظام - لك وعليك</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --green: #22c55e; --red: #ef4444; --border: #334155; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; min-height: 100dvh; }
+    .container { max-width: 520px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    h1, h2 { margin: 0 0 12px; font-size: 19px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 12px; outline: none; }
+    button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; color: #fff; background: var(--primary); }
+    button:active { opacity: 0.85; }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-sm { width: auto; padding: 6px 12px; font-size: 13px; }
+    .hidden { display: none !important; }
+    .code-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; background: #0f172a; border: 1px solid var(--border); margin-bottom: 8px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 700; }
+    .badge-ok { background: rgba(34,197,94,0.18); color: #4ade80; }
+    .badge-used { background: rgba(239,68,68,0.18); color: #f87171; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #22c55e; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; font-weight: 700; display: none; z-index: 99; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginBox" class="card" style="margin-top: 40px;">
+      <h1>👑 دخول مدير النظام</h1>
+      <p style="color:var(--muted);font-size:13px;margin-top:0;">سجّل دخولك بالبريد وكلمة المرور التي أضفتها في Firebase.</p>
+      <label>البريد الإلكتروني</label>
+      <input id="email" type="email" placeholder="example@gmail.com" />
+      <label>كلمة المرور</label>
+      <input id="password" type="password" placeholder="••••••••" />
+      <button onclick="login()">تسجيل الدخول</button>
+      <div id="loginErr" style="color:var(--red);font-size:13px;margin-top:10px;text-align:center;"></div>
+    </div>
+
+    <!-- لوحة التحكم -->
+    <div id="adminBox" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h1 style="margin:0;">👑 إدارة «لك وعليك»</h1>
+        <button class="btn-red btn-sm" onclick="logout()">خروج</button>
+      </div>
+
+      <!-- إعداد رقم الواتساب -->
+      <div class="card">
+        <h2>📱 رقم واتساب الإدارة (يتحدث عند كل المستخدمين)</h2>
+        <label>رقم الواتساب بدون + (مثال: 96777XXXXXXX)</label>
+        <input id="waPhone" placeholder="967770000000" />
+        <button onclick="savePhone()">حفظ رقم الواتساب</button>
+      </div>
+
+      <!-- توليد كود جديد -->
+      <div class="card">
+        <h2>🔑 توليد كود تفعيل (يُستخدم مرة واحدة)</h2>
+        <label>اسم العميل أو ملاحظة (اختياري)</label>
+        <input id="codeNote" placeholder="مثال: محل الأمانة - دفع 5000" />
+        <button class="btn-green" onclick="createCode()">توليد كود جديد</button>
+        <div id="newCodeBox" class="hidden" style="margin-top:14px;padding:12px;background:#0f172a;border-radius:12px;text-align:center;border:1px dashed var(--green);">
+          <div style="font-size:12px;color:var(--muted);">الكود الجديد جاهز للإرسال:</div>
+          <div id="newCodeVal" style="font-size:24px;font-weight:800;color:var(--green);letter-spacing:2px;margin:6px 0;"></div>
+          <button class="btn-sm" onclick="copyText(document.getElementById('newCodeVal').textContent)">نسخ الكود</button>
+        </div>
+      </div>
+
+      <!-- قائمة الأكواد -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h2 style="margin:0;">📋 سجل الأكواد</h2>
+          <button class="btn-sm" onclick="loadCodes()">تحديث</button>
+        </div>
+        <div id="codesList" style="font-size:14px;color:var(--muted);">جاري التحميل...</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBuYqkoNWF61R9imYac2oEIvLwUH7Evi90",
+      authDomain: "lak-wa-alayk.firebaseapp.com",
+      projectId: "lak-wa-alayk",
+      storageBucket: "lak-wa-alayk.firebasestorage.app",
+      messagingSenderId: "979214318565",
+      appId: "1:979214318565:web:fbe586cb84db3abc7d8d0c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2200);
+    }
+
+    window.copyText = (txt) => {
+      navigator.clipboard.writeText(txt);
+      showToast('تم نسخ الكود: ' + txt);
+    };
+
+    window.login = async () => {
+      const email = document.getElementById('email').value.trim();
+      const pass = document.getElementById('password').value;
+      document.getElementById('loginErr').textContent = '';
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        document.getElementById('loginErr').textContent = 'بيانات الدخول غير صحيحة';
+      }
+    };
+
+    window.logout = () => signOut(auth);
+
+    window.savePhone = async () => {
+      const phone = document.getElementById('waPhone').value.trim();
+      if (!phone) return showToast('أدخل رقم الواتساب');
+      await setDoc(doc(db, 'settings', 'app'), { supportPhone: phone }, { merge: true });
+      showToast('تم حفظ رقم الواتساب بنجاح');
+    };
+
+    window.createCode = async () => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let rnd = '';
+      for (let i = 0; i < 6; i++) rnd += chars[Math.floor(Math.random() * chars.length)];
+      const code = 'LAK-' + rnd;
+      const note = document.getElementById('codeNote').value.trim();
+      await setDoc(doc(db, 'codes', code), {
+        code,
+        note: note || 'بدون ملاحظة',
+        used: false,
+        deviceId: null,
+        createdAt: serverTimestamp(),
+        usedAt: null
+      });
+      document.getElementById('codeNote').value = '';
+      document.getElementById('newCodeVal').textContent = code;
+      document.getElementById('newCodeBox').classList.remove('hidden');
+      showToast('تم توليد الكود السحابي');
+      loadCodes();
+    };
+
+    window.delCode = async (code) => {
+      if (!confirm('حذف الكود ' + code + '؟')) return;
+      await deleteDoc(doc(db, 'codes', code));
+      showToast('تم الحذف');
+      loadCodes();
+    };
+
+    window.loadCodes = async () => {
+      const list = document.getElementById('codesList');
+      list.innerHTML = 'جاري التحميل...';
+      const snap = await getDocs(collection(db, 'codes'));
+      const items = [];
+      snap.forEach(d => items.push(d.data()));
+      if (!items.length) {
+        list.innerHTML = 'لا توجد أكواد بعد.';
+        return;
+      }
+      list.innerHTML = items.map(c => `
+        <div class="code-item">
+          <div>
+            <div style="font-weight:800;font-size:16px;letter-spacing:1px;">${c.code}
+              <span class="badge ${c.used ? 'badge-used' : 'badge-ok'}">${c.used ? 'مستخدم' : 'متاح'}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">${c.note}${c.deviceId ? ' • جهاز: ' + c.deviceId : ''}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${!c.used ? `<button class="btn-sm" onclick="copyText('${c.code}')">نسخ</button>` : ''}
+            <button class="btn-red btn-sm" onclick="delCode('${c.code}')">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        document.getElementById('loginBox').classList.add('hidden');
+        document.getElementById('adminBox').classList.remove('hidden');
+        const s = await getDoc(doc(db, 'settings', 'app'));
+        if (s.exists() && s.data().supportPhone) {
+          document.getElementById('waPhone').value = s.data().supportPhone;
+        }
+        loadCodes();
+      } else {
+        document.getElementById('loginBox').classList.remove('hidden');
+        document.getElementById('adminBox').classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
