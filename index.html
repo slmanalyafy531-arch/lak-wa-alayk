@@ -25,9 +25,10 @@
     body { margin: 0; background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
     button, input, select, textarea { font-family: inherit; }
     .topbar { padding: calc(10px + var(--safe-top)) 14px 10px; display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-bottom: 1px solid var(--border); }
-    .topbar h1 { margin: 0; font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55vw; }
-    .icon-btn { background: none; border: none; color: var(--primary); font-size: 21px; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .topbar h1 { margin: 0; font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
+    .icon-btn { position: relative; background: none; border: none; color: var(--primary); font-size: 20px; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
     .icon-btn:active { background: var(--bg-sec); }
+    .bell-dot { position: absolute; top: 3px; right: 3px; background: var(--red); color: #fff; font-size: 10px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 99px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
     .search-wrap { padding: 8px 14px; background: var(--bg); }
     .search-box { display: flex; align-items: center; gap: 8px; background: var(--bg-sec); border-radius: 24px; padding: 8px 14px; border: 1px solid var(--border); }
     .search-box input { border: none; background: transparent; color: var(--text); width: 100%; font-size: 15px; outline: none; }
@@ -38,7 +39,7 @@
     .acc-row:active { background: var(--bg-sec); }
     .quick-plus { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--bg-sec); color: var(--text); font-size: 22px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .acc-name { font-size: 16px; font-weight: 700; color: var(--text); }
-    .acc-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .acc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .tx-count { font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 12px; padding: 2px 8px; min-width: 28px; text-align: center; }
     .acc-bal { font-size: 16px; font-weight: 800; text-align: left; direction: ltr; }
     .tri-up { color: var(--green); font-size: 14px; }
@@ -51,14 +52,14 @@
     .btn-sec { background: var(--bg-sec); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
     .btn-danger { background: var(--red); color: #fff; border: none; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .stmt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .stmt-table th { position: sticky; top: 0; background: var(--bg-sec); color: var(--text); padding: 10px 6px; border-bottom: 1px solid var(--border); font-weight: 700; }
+    .stmt-table th { position: sticky; top: 0; background: var(--bg-sec); color: var(--text); padding: 10px 6px; border-bottom: 1px solid var(--border); font-weight: 700; cursor: pointer; user-select: none; }
     .stmt-table td { padding: 10px 6px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
     .stmt-table td.note-col { text-align: right; max-width: 140px; word-break: break-word; }
     .date-sub { display: block; font-size: 11px; color: var(--muted); direction: ltr; }
     .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; display: none; }
     .overlay.show { display: flex; }
-    .drawer { width: 78%; max-width: 310px; background: var(--bg); height: 100%; padding: calc(16px + var(--safe-top)) 12px calc(16px + var(--safe-bottom)); overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-    .drawer-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; border: none; background: transparent; color: var(--text); font-size: 15px; font-weight: 600; text-align: right; cursor: pointer; width: 100%; }
+    .drawer { width: 80%; max-width: 315px; background: var(--bg); height: 100%; padding: calc(16px + var(--safe-top)) 12px calc(16px + var(--safe-bottom)); overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+    .drawer-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; border: none; background: transparent; color: var(--text); font-size: 14px; font-weight: 600; text-align: right; cursor: pointer; width: 100%; }
     .drawer-item:active { background: var(--bg-sec); }
     .modal-wrap { align-items: flex-end; justify-content: center; }
     .modal { background: var(--bg); width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 16px calc(20px + var(--safe-bottom)); }
@@ -71,7 +72,7 @@
     .badge-pdf { background: #d93025; color: #fff; font-size: 12px; font-weight: 800; padding: 5px 8px; border-radius: 6px; border: none; cursor: pointer; }
     .badge-wa { background: #25d366; color: #fff; font-size: 12px; font-weight: 800; padding: 5px 8px; border-radius: 6px; border: none; cursor: pointer; }
     .hidden { display: none !important; }
-    .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; z-index: 200; display: none; }
+    .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; z-index: 200; display: none; text-align: center; max-width: 88vw; }
     .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
     .pill-list { display: flex; flex-direction: column; gap: 8px; }
     .pill-btn { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-sec); color: var(--text); font-size: 15px; font-weight: 600; text-align: right; cursor: pointer; }
@@ -79,6 +80,9 @@
     .img-preview { width: 100%; max-height: 200px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; background: var(--bg-sec); }
     .photo-badge { background: none; border: none; font-size: 16px; cursor: pointer; padding: 2px 4px; vertical-align: middle; }
     .status-box { padding: 14px; border-radius: 12px; background: var(--bg-sec); border: 1px solid var(--border); margin-bottom: 14px; text-align: center; line-height: 1.6; }
+    .sec-title { font-size: 12px; font-weight: 800; color: var(--primary); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+    .logo-preview { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; border: 1px solid var(--border); background: var(--bg-sec); }
+    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--bg-sec); border-radius: 10px; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
 
     /* شاشة القفل بالرمز السري والبصمة */
     .pin-screen { position: fixed; inset: 0; background: var(--bg); z-index: 150; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
@@ -137,8 +141,11 @@
   <div id="homeView" style="display:flex;flex-direction:column;height:100%;">
     <div class="topbar no-print">
       <button class="icon-btn" onclick="openDrawer()">☰</button>
-      <h1 id="homeTitle">عملاء (سعودي)</h1>
-      <div>
+      <h1 id="homeTitle" onclick="openCatPicker()" style="cursor:pointer;">عملاء (سعودي)</h1>
+      <div style="display:flex;align-items:center;">
+        <button class="icon-btn" onclick="openRemindersModal()" title="التنبيهات">
+          🔔<span id="bellCount" class="bell-dot hidden">0</span>
+        </button>
         <button class="icon-btn" onclick="togglePrivacy()" title="إخفاء الأرقام">👁️</button>
         <button class="icon-btn" onclick="openTrash()" title="سلة المحذوفات">🗑️</button>
       </div>
@@ -178,7 +185,7 @@
     <div class="search-wrap no-print">
       <div class="search-box">
         <span>🔍</span>
-        <input id="stmtSearch" type="search" placeholder="بحث بالتفاصيل أو المبلغ..." oninput="renderStatement()" />
+        <input id="stmtSearch" type="search" placeholder="بحث بالتفاصيل، التاريخ (2026-12)، أو المبلغ..." oninput="renderStatement()" />
       </div>
     </div>
 
@@ -196,10 +203,10 @@
       <table class="stmt-table">
         <thead>
           <tr>
-            <th>التاريخ</th>
-            <th>المبلغ</th>
+            <th onclick="sortStatementBy('date')">التاريخ ⇅</th>
+            <th onclick="sortStatementBy('amount')">المبلغ ⇅</th>
             <th>التفاصيل</th>
-            <th>الرصيد</th>
+            <th onclick="sortStatementBy('running')">الرصيد ⇅</th>
           </tr>
         </thead>
         <tbody id="stmtBody"></tbody>
@@ -208,7 +215,7 @@
     </div>
 
     <div class="bottom-bar no-print">
-      <button class="btn-sec" onclick="closeAccountBalance()">إغلاق الحساب</button>
+      <button class="btn-sec" onclick="openAccountActionsModal()">☰ خيارات الحساب</button>
       <div class="totals-box" id="stmtTotals"></div>
       <button class="icon-btn" style="font-size:28px;font-weight:700;" onclick="openAddTxModal(currentAccId)">＋</button>
     </div>
@@ -222,13 +229,15 @@
         <div id="subBadge" style="font-size:12px;color:var(--muted);margin-top:4px;">جاري التحميل...</div>
       </div>
       <button class="drawer-item" onclick="openReport('totals')">📊 تقرير - إجمالي المبالغ</button>
+      <button class="drawer-item" onclick="openReport('details')">📋 تقرير - تفاصيل كل المبالغ</button>
       <button class="drawer-item" onclick="openReport('monthly')">📅 تقرير - الإجمالي شهرياً</button>
       <button class="drawer-item" onclick="openReport('categories')">🗂️ تقرير - إجمالي التصنيفات</button>
+      <button class="drawer-item" onclick="openReport('activity')">⚡ تقرير - حركة الحسابات</button>
       <hr style="border:none;border-top:1px solid var(--border);width:100%;" />
       <button class="drawer-item" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button>
       <button class="drawer-item" onclick="document.getElementById('importFile').click()">♻️ استرجاع قاعدة البيانات</button>
       <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
-      <button class="drawer-item" onclick="openSettings()">⚙️ الإعدادات والقفل والبصمة</button>
+      <button class="drawer-item" onclick="openSettings()">⚙️ الإعدادات والشعار والأمان</button>
       <button class="drawer-item" onclick="openActivationModal()">⭐ الاشتراك والتفعيل</button>
       <button class="drawer-item" onclick="contactSupport()">💬 للتواصل والدعم</button>
       <button class="drawer-item" onclick="openAbout()">ℹ️ حول البرنامج</button>
@@ -240,9 +249,10 @@
     <div class="modal" id="modalContent"></div>
   </div>
 
-  <!-- مدخلات الكاميرا والاستوديو المتوافقة مع الآيفون -->
+  <!-- مدخلات الصور المتوافقة مع الآيفون -->
   <input type="file" id="camInput" accept="image/*" capture="environment" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="handleImageFile(event)" />
   <input type="file" id="galInput" accept="image/*" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="handleImageFile(event)" />
+  <input type="file" id="logoInput" accept="image/*" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="handleLogoFile(event)" />
 
   <div id="toast" class="toast"></div>
 
@@ -284,6 +294,9 @@ let state = {
   supportPhone: '967770000000',
   businessName: 'لك وعليك للحسابات',
   businessPhone: '',
+  businessLogo: '',
+  printShowInfo: true,
+  confirmTemplate: 'الأخ المحترم {name}، تحية طيبة...\nنرجو منكم المصادقة على صحة رصيدكم لدينا وهو ({type}: {balance} {currency}) حتى تاريخ {date}.\nمع تحيات: {biz}',
   currentCatId: 'cat_clients',
   currentCurr: 'SAR',
   categories: [
@@ -299,12 +312,15 @@ let state = {
     { code: 'EUR', name: 'يورو' }
   ],
   accounts: [],
-  transactions: []
+  transactions: [],
+  reminders: []
 };
 
 let currentAccId = null;
 let tempImageData = null;
 let pinBuffer = '';
+let stmtSortCol = 'date';
+let stmtSortAsc = false;
 
 function openIDB() {
   return new Promise((resolve, reject) => {
@@ -374,6 +390,7 @@ async function loadState() {
     }
     if (saved) state = { ...state, ...saved };
   } catch (e) {}
+  if (!Array.isArray(state.reminders)) state.reminders = [];
   if (!state.deviceId) state.deviceId = genDeviceId();
   if (Date.now() > (state.lastActiveAt || 0)) state.lastActiveAt = Date.now();
   if (state.dark) document.body.classList.add('dark');
@@ -386,6 +403,7 @@ async function loadState() {
       document.getElementById('bioUnlockBtn').classList.remove('hidden');
     }
   }
+  initSwipeNavigation();
   syncCloudStatus(false);
 }
 
@@ -395,7 +413,30 @@ async function saveState() {
   catch (e) { showToast('تعذر الحفظ، تحقق من المساحة'); }
 }
 
-// --- القفل بالرمز السري والبصمة (Face ID / Fingerprint) ---
+// --- السحب يميناً ويساراً للتبديل السريع بين التصنيفات والعملات ---
+function initSwipeNavigation() {
+  const el = document.getElementById('accountsList');
+  let startX = 0, startY = 0;
+  el.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      const pairs = [];
+      state.categories.forEach(cat => state.currencies.forEach(cur => pairs.push({ catId: cat.id, curr: cur.code })));
+      const idx = pairs.findIndex(p => p.catId === state.currentCatId && p.curr === state.currentCurr);
+      if (idx === -1) return;
+      const nextIdx = dx > 0 ? (idx + 1) % pairs.length : (idx - 1 + pairs.length) % pairs.length;
+      selectCatCurr(pairs[nextIdx].catId, pairs[nextIdx].curr);
+      showToast(`${getCatName(pairs[nextIdx].catId)} (${getCurrName(pairs[nextIdx].curr)})`);
+    }
+  }, { passive: true });
+}
+
+// --- القفل بالرمز السري والبصمة ---
 window.pinPress = (d) => {
   if (pinBuffer.length >= 4) return;
   pinBuffer += d;
@@ -415,8 +456,7 @@ window.pinPress = (d) => {
 
 window.pinDel = () => { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); };
 function updatePinDots() {
-  const dots = document.querySelectorAll('#pinDots .pin-dot');
-  dots.forEach((el, i) => el.classList.toggle('filled', i < pinBuffer.length));
+  document.querySelectorAll('#pinDots .pin-dot').forEach((el, i) => el.classList.toggle('filled', i < pinBuffer.length));
 }
 
 window.toggleBiometric = async () => {
@@ -428,14 +468,8 @@ window.toggleBiometric = async () => {
     openSettings();
     return;
   }
-  if (!state.pinCode) {
-    showToast('فعّل الرمز السري (4 أرقام) أولاً كخيار احتياطي');
-    return;
-  }
-  if (!window.PublicKeyCredential || !navigator.credentials) {
-    showToast('هذا المتصفح أو الجهاز لا يدعم البصمة');
-    return;
-  }
+  if (!state.pinCode) return showToast('فعّل الرمز السري (4 أرقام) أولاً كخيار احتياطي');
+  if (!window.PublicKeyCredential || !navigator.credentials) return showToast('هذا الجهاز أو المتصفح لا يدعم البصمة');
   try {
     const cred = await navigator.credentials.create({
       publicKey: {
@@ -446,14 +480,8 @@ window.toggleBiometric = async () => {
           name: state.userName || state.deviceId,
           displayName: state.userName || 'مستخدم لك وعليك'
         },
-        pubKeyCredParams: [
-          { alg: -7, type: 'public-key' },
-          { alg: -257, type: 'public-key' }
-        ],
-        authenticatorSelection: {
-          authenticatorAttachment: 'platform',
-          userVerification: 'required'
-        },
+        pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
         timeout: 60000
       }
     });
@@ -476,11 +504,7 @@ window.unlockWithBiometric = async () => {
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
         rpId: location.hostname,
-        allowCredentials: [{
-          id: b64ToBuf(state.biometricCredId),
-          type: 'public-key',
-          transports: ['internal']
-        }],
+        allowCredentials: [{ id: b64ToBuf(state.biometricCredId), type: 'public-key', transports: ['internal'] }],
         userVerification: 'required',
         timeout: 60000
       }
@@ -502,9 +526,7 @@ window.syncCloudStatus = async (notify = false) => {
   }
   try {
     const setSnap = await getDoc(doc(fbDb, 'settings', 'app'));
-    if (setSnap.exists() && setSnap.data().supportPhone) {
-      state.supportPhone = setSnap.data().supportPhone;
-    }
+    if (setSnap.exists() && setSnap.data().supportPhone) state.supportPhone = setSnap.data().supportPhone;
     const devSnap = await getDoc(doc(fbDb, 'devices', state.deviceId));
     if (devSnap.exists()) {
       const d = devSnap.data();
@@ -552,58 +574,79 @@ function getAccStats(accId) {
   return { count: txs.length, bal };
 }
 
+// --- ضغط صور الفواتير وشعار المحل ---
 window.handleImageFile = (e) => {
   const file = e.target.files[0];
   e.target.value = '';
   if (!file) return;
+  compressImg(file, 1000, 0.72, (dataUrl) => {
+    tempImageData = dataUrl;
+    updatePreviewUI();
+    showToast('تم إرفاق وضغط صورة الفاتورة');
+  });
+};
+
+window.handleLogoFile = (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  compressImg(file, 300, 0.8, async (dataUrl) => {
+    state.businessLogo = dataUrl;
+    await saveState();
+    showToast('تم حفظ شعار المحل بنجاح');
+    openSettings();
+  });
+};
+
+function compressImg(file, maxW, quality, cb) {
   const reader = new FileReader();
   reader.onload = (ev) => {
     const img = new Image();
     img.onload = () => {
       const canvas = document.createElement('canvas');
-      const maxW = 1000;
       let w = img.width, h = img.height;
       if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
       canvas.width = w; canvas.height = h;
       canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      tempImageData = canvas.toDataURL('image/jpeg', 0.72);
-      updatePreviewUI();
-      showToast('تم إرفاق وضغط صورة الفاتورة');
+      cb(canvas.toDataURL('image/jpeg', quality));
     };
     img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
-};
+}
 
 function updatePreviewUI() {
   const box = document.getElementById('imgPreviewBox');
   if (!box) return;
-  if (tempImageData) {
-    box.innerHTML = `<img src="${tempImageData}" class="img-preview" /><button class="btn-sec" style="width:100%;margin-top:6px;color:var(--red);" onclick="removeTempImg()">حذف الصورة</button>`;
-  } else {
-    box.innerHTML = '';
-  }
+  box.innerHTML = tempImageData
+    ? `<img src="${tempImageData}" class="img-preview" /><button class="btn-sec" style="width:100%;margin-top:6px;color:var(--red);" onclick="removeTempImg()">حذف الصورة</button>`
+    : '';
 }
 
 window.removeTempImg = () => { tempImageData = null; updatePreviewUI(); };
 window.viewPhoto = (txId) => {
   const tx = state.transactions.find(t => t.id === txId);
   if (!tx || !tx.image) return;
-  showModal(`
-    <h2>صورة الفاتورة <button class="icon-btn" onclick="closeModal()">✕</button></h2>
-    <img src="${tx.image}" style="width:100%;border-radius:12px;border:1px solid var(--border);" />
-  `);
+  showModal(`<h2>صورة الفاتورة <button class="icon-btn" onclick="closeModal()">✕</button></h2><img src="${tx.image}" style="width:100%;border-radius:12px;border:1px solid var(--border);" />`);
 };
+
+function updateBellBadge() {
+  const today = new Date().toISOString().slice(0, 10);
+  const dueCount = state.reminders.filter(r => !r.done && r.date <= today).length;
+  const el = document.getElementById('bellCount');
+  if (dueCount > 0) { el.textContent = dueCount; el.classList.remove('hidden'); }
+  else { el.classList.add('hidden'); }
+}
 
 window.renderHome = () => {
   document.getElementById('homeTitle').textContent = `${getCatName(state.currentCatId)} (${getCurrName(state.currentCurr)})`;
+  updateBellBadge();
 
   let badgeTxt = '';
   if (isSubscriptionActive()) {
     if (state.expiresAt) {
       const daysLeft = Math.ceil((state.expiresAt - safeNow()) / (1000 * 60 * 60 * 24));
-      const expDate = new Date(state.expiresAt).toISOString().slice(0, 10);
-      badgeTxt = `مفعل حتى ${expDate} (متبقي ${daysLeft} يوم) ✅`;
+      badgeTxt = `مفعل حتى ${new Date(state.expiresAt).toISOString().slice(0, 10)} (متبقي ${daysLeft} يوم) ✅`;
     } else {
       badgeTxt = `النسخة الدائمة مفعلة ✅ (${state.deviceId})`;
     }
@@ -632,20 +675,23 @@ window.renderHome = () => {
 
   const list = document.getElementById('accountsList');
   if (!rows.length) {
-    list.innerHTML = `<div class="empty-state">لا توجد حسابات في هذا التصنيف والعملة.<br><br>اضغط زر <b>＋</b> بالأسفل لإضافة أول عملية.</div>`;
+    list.innerHTML = `<div class="empty-state">لا توجد حسابات في هذا التصنيف والعملة.<br><br>اضغط زر <b>＋</b> بالأسفل لإضافة أول عملية، أو اسحب يميناً ويساراً للتبديل.</div>`;
   } else {
-    list.innerHTML = rows.map(r => `
-      <div class="acc-row" onclick="openStatement('${r.acc.id}')">
-        <button class="quick-plus" onclick="event.stopPropagation();openAddTxModal('${r.acc.id}')">＋</button>
-        <div>
-          <div class="acc-name">${escapeHtml(r.acc.name)}</div>
-          ${r.acc.phone ? `<div class="acc-sub">${escapeHtml(r.acc.phone)}</div>` : ''}
+    list.innerHTML = rows.map(r => {
+      const overLimit = r.acc.creditLimitMinor > 0 && r.bal < 0 && Math.abs(r.bal) > r.acc.creditLimitMinor;
+      return `
+        <div class="acc-row" onclick="openStatement('${r.acc.id}')">
+          <button class="quick-plus" onclick="event.stopPropagation();openAddTxModal('${r.acc.id}')">＋</button>
+          <div>
+            <div class="acc-name">${escapeHtml(r.acc.name)} ${overLimit ? '<span title="تجاوز سقف الحساب">⚠️</span>' : ''}</div>
+            ${r.acc.phone ? `<div class="acc-sub">${escapeHtml(r.acc.phone)}</div>` : ''}
+          </div>
+          <div class="tx-count">${r.count}</div>
+          <div class="acc-bal">${fmt(r.bal)}</div>
+          <div class="${r.bal >= 0 ? 'tri-up' : 'tri-down'}">${r.bal >= 0 ? '▲' : '▼'}</div>
         </div>
-        <div class="tx-count">${r.count}</div>
-        <div class="acc-bal">${fmt(r.bal)}</div>
-        <div class="${r.bal >= 0 ? 'tri-up' : 'tri-down'}">${r.bal >= 0 ? '▲' : '▼'}</div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   document.getElementById('homeTotals').innerHTML = `
@@ -656,6 +702,7 @@ window.renderHome = () => {
 
 window.openStatement = (accId) => {
   currentAccId = accId;
+  stmtSortCol = 'date'; stmtSortAsc = false;
   document.getElementById('homeView').classList.add('hidden');
   document.getElementById('stmtView').classList.remove('hidden');
   document.getElementById('stmtSearch').value = '';
@@ -674,6 +721,12 @@ window.closeStatement = () => {
 window.clearDateFilter = () => {
   document.getElementById('filterFrom').value = '';
   document.getElementById('filterTo').value = '';
+  renderStatement();
+};
+
+window.sortStatementBy = (col) => {
+  if (stmtSortCol === col) stmtSortAsc = !stmtSortAsc;
+  else { stmtSortCol = col; stmtSortAsc = false; }
   renderStatement();
 };
 
@@ -706,11 +759,19 @@ window.renderStatement = () => {
     else sumDebit += t.amountMinor;
   });
 
+  const sorted = [...filtered].sort((a, b) => {
+    let diff = 0;
+    if (stmtSortCol === 'date') diff = a.date.localeCompare(b.date);
+    else if (stmtSortCol === 'amount') diff = a.amountMinor - b.amountMinor;
+    else if (stmtSortCol === 'running') diff = a.running - b.running;
+    return stmtSortAsc ? diff : -diff;
+  });
+
   const tbody = document.getElementById('stmtBody');
-  if (!filtered.length) {
+  if (!sorted.length) {
     tbody.innerHTML = `<tr><td colspan="4" style="padding:30px;color:var(--muted);">لا توجد عمليات في هذه الفترة</td></tr>`;
   } else {
-    tbody.innerHTML = [...filtered].reverse().map(t => {
+    tbody.innerHTML = sorted.map(t => {
       const [d, tm] = t.date.split('T');
       const photoBtn = t.image ? `<button class="photo-badge no-print" onclick="event.stopPropagation();viewPhoto('${t.id}')" title="عرض الفاتورة">🖼️</button>` : '';
       return `
@@ -730,12 +791,19 @@ window.renderStatement = () => {
   `;
 
   const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'الآن'}` : 'كشف حساب شامل';
-  document.getElementById('printHeader').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;">
+  const bizHtml = state.printShowInfo ? `
+    <div style="display:flex;align-items:center;gap:12px;">
+      ${state.businessLogo ? `<img src="${state.businessLogo}" style="width:54px;height:54px;border-radius:10px;object-fit:cover;" />` : ''}
       <div>
         <div class="print-title">${escapeHtml(state.businessName)}</div>
         ${state.businessPhone ? `<div style="font-size:13px;">جوال: ${escapeHtml(state.businessPhone)}</div>` : ''}
       </div>
+    </div>
+  ` : `<div class="print-title">كشف حساب</div>`;
+
+  document.getElementById('printHeader').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      ${bizHtml}
       <div style="text-align:left;font-size:13px;">
         <div><b>كشف حساب رسمي</b></div>
         <div>التاريخ: ${new Date().toISOString().slice(0,10)}</div>
@@ -753,6 +821,123 @@ window.renderStatement = () => {
   `;
 };
 
+// --- قائمة خيارات الحساب (المصادقة، سقف الحساب، التنبيهات، SMS، إغلاق الرصيد) ---
+window.openAccountActionsModal = () => {
+  const acc = state.accounts.find(a => a.id === currentAccId);
+  if (!acc) return;
+  const limitTxt = acc.creditLimitMinor > 0 ? `(${fmt(acc.creditLimitMinor)})` : '(غير محدد)';
+  showModal(`
+    <h2>خيارات: ${escapeHtml(acc.name)} <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+    <div class="pill-list">
+      <button class="pill-btn" onclick="openAccountConfirmModal()">✅ مصادقة على الحساب (قالب رسمي)</button>
+      <button class="pill-btn" onclick="openCreditLimitModal()">🛡️ سقف الحساب ${limitTxt}</button>
+      <button class="pill-btn" onclick="openAddReminderModal('${acc.id}')">⏰ إضافة تنبيه / موعد سداد</button>
+      <button class="pill-btn" onclick="sendSMS()">📩 إرسال رسالة نصية (SMS)</button>
+      <button class="pill-btn" onclick="openEditAccountModal()">✏️ تعديل اسم / رقم العميل</button>
+      <button class="pill-btn" style="color:var(--red);" onclick="closeAccountBalance()">🔒 إغلاق الرصيد وترحيله</button>
+    </div>
+  `);
+};
+
+window.openAccountConfirmModal = () => {
+  const acc = state.accounts.find(a => a.id === currentAccId);
+  if (!acc) return;
+  const s = getAccStats(acc.id);
+  const txt = (state.confirmTemplate || '')
+    .replace(/\{name\}/g, acc.name)
+    .replace(/\{type\}/g, s.bal >= 0 ? 'له' : 'عليه')
+    .replace(/\{balance\}/g, fmt(s.bal))
+    .replace(/\{currency\}/g, getCurrName(acc.curr))
+    .replace(/\{date\}/g, new Date().toISOString().slice(0, 10))
+    .replace(/\{biz\}/g, state.businessName);
+  const cleanPhone = (acc.phone || '').replace(/\D/g, '');
+  showModal(`
+    <h2>مصادقة على الحساب <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+    <textarea id="confirmMsgTxt" rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-sec);color:var(--text);">${txt}</textarea>
+    <div class="row2" style="margin-top:12px;">
+      <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}" target="_blank" class="btn-primary" style="text-align:center;text-decoration:none;background:#25d366;">إرسال واتساب</a>
+      <a href="sms:${cleanPhone}?body=${encodeURIComponent(txt)}" class="btn-sec" style="text-align:center;text-decoration:none;">رسالة SMS</a>
+    </div>
+  `);
+};
+
+window.openCreditLimitModal = async () => {
+  const acc = state.accounts.find(a => a.id === currentAccId);
+  if (!acc) return;
+  const cur = acc.creditLimitMinor > 0 ? fromMinor(acc.creditLimitMinor) : '';
+  const val = prompt(`حدد سقف الدين المسموح للعميل (${acc.name}) بعملة (${getCurrName(acc.curr)})، أو اتركه 0 للإلغاء:`, cur);
+  if (val === null) return;
+  acc.creditLimitMinor = toMinor(val);
+  await saveState();
+  closeModal();
+  showToast(acc.creditLimitMinor > 0 ? `تم تعيين سقف الحساب: ${fmt(acc.creditLimitMinor)}` : 'تم إلغاء سقف الحساب');
+};
+
+window.sendSMS = () => {
+  const acc = state.accounts.find(a => a.id === currentAccId);
+  if (!acc) return;
+  const s = getAccStats(acc.id);
+  const txt = `كشف حساب: ${acc.name} | من: ${state.businessName} | الرصيد (${s.bal >= 0 ? 'له' : 'عليه'}): ${fmt(s.bal)} ${getCurrName(acc.curr)}`;
+  const cleanPhone = (acc.phone || '').replace(/\D/g, '');
+  window.location.href = `sms:${cleanPhone}?body=${encodeURIComponent(txt)}`;
+};
+
+// --- التنبيهات ومواعيد السداد ---
+window.openRemindersModal = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const active = state.reminders.filter(r => !r.done).sort((a, b) => a.date.localeCompare(b.date));
+  const listHtml = active.length ? active.map(r => {
+    const acc = state.accounts.find(a => a.id === r.accId);
+    const isDue = r.date <= today;
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--border);background:${isDue ? 'rgba(255,59,48,0.08)' : 'transparent'};border-radius:8px;">
+        <div>
+          <b>${acc ? escapeHtml(acc.name) : 'تنبيه عام'}</b>
+          <div style="font-size:12px;color:${isDue ? 'var(--red)' : 'var(--muted)'};">📅 ${r.date} ${isDue ? '(مستحق)' : ''}</div>
+          <div style="font-size:13px;">${escapeHtml(r.note || 'موعد سداد')}</div>
+        </div>
+        <button class="btn-sec" onclick="completeReminder('${r.id}')">تم ✅</button>
+      </div>
+    `;
+  }).join('') : '<div class="empty-state">لا توجد تنبيهات مجدولة حالياً</div>';
+
+  showModal(`
+    <h2>⏰ التنبيهات ومواعيد السداد <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+    ${listHtml}
+    <button class="btn-primary" style="margin-top:12px;" onclick="openAddReminderModal()">+ إضافة تنبيه جديد</button>
+  `);
+};
+
+window.openAddReminderModal = (preAccId = '') => {
+  const accOpts = `<option value="">-- تنبيه عام --</option>` + state.accounts.filter(a => !a.deleted)
+    .map(a => `<option value="${a.id}" ${a.id === preAccId ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('');
+  const today = new Date().toISOString().slice(0, 10);
+  showModal(`
+    <h2>إضافة تنبيه سداد <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+    <div class="field"><label>العميل</label><select id="remAcc">${accOpts}</select></div>
+    <div class="field"><label>تاريخ التنبيه</label><input id="remDate" type="date" value="${today}" /></div>
+    <div class="field"><label>ملاحظة</label><input id="remNote" placeholder="مثال: موعد سداد الدفعة الأولى" /></div>
+    <button class="btn-primary" onclick="saveReminder()">حفظ التنبيه</button>
+  `);
+};
+
+window.saveReminder = async () => {
+  const accId = document.getElementById('remAcc').value;
+  const date = document.getElementById('remDate').value;
+  const note = document.getElementById('remNote').value.trim();
+  if (!date) return showToast('اختر تاريخ التنبيه');
+  state.reminders.push({ id: 'rem_' + Date.now(), accId, date, note, done: false });
+  await saveState();
+  updateBellBadge();
+  closeModal();
+  showToast('تم حفظ التنبيه ⏰');
+};
+
+window.completeReminder = async (id) => {
+  const r = state.reminders.find(x => x.id === id);
+  if (r) { r.done = true; await saveState(); updateBellBadge(); openRemindersModal(); }
+};
+
 window.openEditAccountModal = () => {
   const acc = state.accounts.find(a => a.id === currentAccId);
   if (!acc) return;
@@ -760,7 +945,7 @@ window.openEditAccountModal = () => {
   showModal(`
     <h2>بيانات العميل <button class="icon-btn" onclick="closeModal()">✕</button></h2>
     <div class="field"><label>اسم العميل / الحساب</label><input id="edAccName" value="${escapeHtml(acc.name)}" /></div>
-    <div class="field"><label>رقم الجوال (مع رمز الدولة للواتساب المباشر)</label><input id="edAccPhone" type="tel" value="${escapeHtml(acc.phone || '')}" placeholder="مثال: 96777XXXXXXX" /></div>
+    <div class="field"><label>رقم الجوال (مع رمز الدولة)</label><input id="edAccPhone" type="tel" value="${escapeHtml(acc.phone || '')}" placeholder="مثال: 96777XXXXXXX" /></div>
     <div class="field"><label>التصنيف</label><select id="edAccCat">${catOpts}</select></div>
     <button class="btn-primary" onclick="saveAccountEdit()">حفظ التعديلات</button>
   `);
@@ -795,7 +980,7 @@ window.openAddTxModal = (preAccId = null) => {
       <input id="txAccName" list="accSuggestions" value="${acc ? escapeHtml(acc.name) : ''}" ${acc ? 'readonly' : ''} placeholder="اكتب الاسم أو اختره" />
       <datalist id="accSuggestions">${accNames}</datalist>
     </div>
-    ${!acc ? `<div class="field"><label>رقم جوال العميل (اختياري للواتساب المباشر)</label><input id="txAccPhone" type="tel" placeholder="مثال: 96777XXXXXXX" /></div>` : ''}
+    ${!acc ? `<div class="field"><label>رقم جوال العميل (اختياري)</label><input id="txAccPhone" type="tel" placeholder="مثال: 96777XXXXXXX" /></div>` : ''}
     <div class="row2">
       <div class="field"><label>المبلغ</label><input id="txAmount" type="number" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
       <div class="field"><label>التاريخ والوقت</label><input id="txDate" type="datetime-local" value="${now}" /></div>
@@ -829,16 +1014,28 @@ window.saveTx = async (type) => {
 
   let acc = state.accounts.find(a => !a.deleted && a.name === name && a.catId === state.currentCatId && a.curr === state.currentCurr);
   if (!acc) {
-    acc = { id: 'acc_' + Date.now(), name, phone, catId: state.currentCatId, curr: state.currentCurr, deleted: false };
+    acc = { id: 'acc_' + Date.now(), name, phone, catId: state.currentCatId, curr: state.currentCurr, creditLimitMinor: 0, deleted: false };
     state.accounts.push(acc);
   } else if (phone && !acc.phone) {
     acc.phone = phone;
   }
 
+  // التحقق من سقف الحساب
+  const amountMinor = toMinor(amount);
+  if (type === 'debit' && acc.creditLimitMinor > 0) {
+    const curBal = getAccStats(acc.id).bal;
+    const newBal = curBal - amountMinor;
+    if (newBal < 0 && Math.abs(newBal) > acc.creditLimitMinor) {
+      if (!confirm(`⚠️ تنبيه سقف الحساب:\nرصيد العميل سيصبح (${fmt(newBal)}) ويتجاوز السقف المحدد (${fmt(acc.creditLimitMinor)}).\nهل تريد المتابعة وحفظ العملية؟`)) {
+        return;
+      }
+    }
+  }
+
   state.transactions.push({
     id: 'tx_' + Date.now() + '_' + Math.floor(Math.random()*999),
     accId: acc.id,
-    amountMinor: toMinor(amount),
+    amountMinor,
     type, note, date,
     image: tempImageData || null,
     deleted: false
@@ -931,6 +1128,7 @@ window.closeAccountBalance = async () => {
     });
   }
   await saveState();
+  closeModal();
   renderStatement();
   showToast('تم إغلاق الحساب وتصفية الرصيد');
 };
@@ -982,10 +1180,12 @@ window.exportExcel = () => {
 
 window.printStatement = () => window.print();
 
+// --- التقارير الشاملة ---
 window.openReport = (type) => {
   closeDrawer();
-  let html = '';
+  let title = 'التقرير', html = '';
   if (type === 'totals') {
+    title = 'تقرير - إجمالي المبالغ';
     const byCurr = {};
     state.accounts.filter(a=>!a.deleted).forEach(a => {
       const s = getAccStats(a.id);
@@ -993,7 +1193,12 @@ window.openReport = (type) => {
       if (s.bal > 0) byCurr[a.curr].la += s.bal; else byCurr[a.curr].al += Math.abs(s.bal);
     });
     html = Object.keys(byCurr).map(c => `<div style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;"><b>${getCurrName(c)}</b><br><span style="color:var(--green);">إجمالي له: ${fmt(byCurr[c].la)}</span> | <span style="color:var(--red);">إجمالي عليه: ${fmt(byCurr[c].al)}</span></div>`).join('') || '<div class="empty-state">لا توجد بيانات</div>';
+  } else if (type === 'details') {
+    title = 'تقرير - تفاصيل كل المبالغ';
+    const list = state.accounts.filter(a => !a.deleted).map(a => ({ acc: a, ...getAccStats(a.id) })).filter(x => x.bal !== 0).sort((a, b) => Math.abs(b.bal) - Math.abs(a.bal));
+    html = list.map(x => `<div style="padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><div><b>${escapeHtml(x.acc.name)}</b><div style="font-size:11px;color:var(--muted);">${getCatName(x.acc.catId)} • ${getCurrName(x.acc.curr)}</div></div><div style="font-weight:800;color:${x.bal >= 0 ? 'var(--green)' : 'var(--red)'};">${x.bal >= 0 ? 'له' : 'عليه'} ${fmt(x.bal)}</div></div>`).join('') || '<div class="empty-state">لا توجد أرصدة قائمة</div>';
   } else if (type === 'monthly') {
+    title = 'تقرير - الإجمالي شهرياً';
     const byM = {};
     state.transactions.filter(t=>!t.deleted).forEach(t => {
       const m = t.date.slice(0,7);
@@ -1001,10 +1206,18 @@ window.openReport = (type) => {
       if (t.type === 'credit') byM[m].la += t.amountMinor; else byM[m].al += t.amountMinor;
     });
     html = Object.keys(byM).sort().reverse().map(m => `<div style="padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><b>${m}</b><span>له: ${fmt(byM[m].la)} | عليه: ${fmt(byM[m].al)}</span></div>`).join('') || '<div class="empty-state">لا توجد بيانات</div>';
+  } else if (type === 'activity') {
+    title = 'تقرير - حركة الحسابات (الأحدث)';
+    const recent = state.transactions.filter(t => !t.deleted).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40);
+    html = recent.map(t => {
+      const acc = state.accounts.find(a => a.id === t.accId);
+      return `<div style="padding:9px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><div><b>${acc ? escapeHtml(acc.name) : '-'}</b><div style="font-size:11px;color:var(--muted);">${t.date.replace('T',' ')} • ${escapeHtml(t.note || '')}</div></div><div style="font-weight:700;color:${t.type === 'credit' ? 'var(--green)' : 'var(--red)'};">${fmt(t.amountMinor)}</div></div>`;
+    }).join('') || '<div class="empty-state">لا توجد عمليات</div>';
   } else {
+    title = 'تقرير - إجمالي التصنيفات';
     html = state.categories.map(cat => `<div style="padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><b>${cat.name}</b><span>${state.accounts.filter(a=>!a.deleted && a.catId === cat.id).length} حساب</span></div>`).join('');
   }
-  showModal(`<h2>التقرير <button class="icon-btn" onclick="closeModal()">✕</button></h2>${html}`);
+  showModal(`<h2>${title} <button class="icon-btn" onclick="closeModal()">✕</button></h2>${html}`);
 };
 
 window.exportBackup = () => {
@@ -1012,10 +1225,14 @@ window.exportBackup = () => {
   const safeBackup = {
     businessName: state.businessName,
     businessPhone: state.businessPhone,
+    businessLogo: state.businessLogo,
+    printShowInfo: state.printShowInfo,
+    confirmTemplate: state.confirmTemplate,
     categories: state.categories,
     currencies: state.currencies,
     accounts: state.accounts,
-    transactions: state.transactions
+    transactions: state.transactions,
+    reminders: state.reminders
   };
   downloadFile(JSON.stringify(safeBackup), `نسخة_لك_وعليك_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
   showToast('تم حفظ النسخة الاحتياطية بنجاح');
@@ -1034,8 +1251,12 @@ window.importBackup = (e) => {
       state.transactions = data.transactions;
       if (Array.isArray(data.categories)) state.categories = data.categories;
       if (Array.isArray(data.currencies)) state.currencies = data.currencies;
+      if (Array.isArray(data.reminders)) state.reminders = data.reminders;
       if (data.businessName) state.businessName = data.businessName;
       if (data.businessPhone) state.businessPhone = data.businessPhone;
+      if (data.businessLogo) state.businessLogo = data.businessLogo;
+      if (typeof data.printShowInfo === 'boolean') state.printShowInfo = data.printShowInfo;
+      if (data.confirmTemplate) state.confirmTemplate = data.confirmTemplate;
       await saveState();
       renderHome();
       showToast('تم استرجاع البيانات بأمان ✅');
@@ -1045,29 +1266,58 @@ window.importBackup = (e) => {
   closeDrawer();
 };
 
+// --- شاشة الإعدادات المنظمة ---
 window.openSettings = () => {
   closeDrawer();
   showModal(`
-    <h2>الإعدادات والقفل <button class="icon-btn" onclick="closeModal()">✕</button></h2>
-    <div class="field"><label>اسم نشاطك / محلك (يظهر في كشوفات PDF)</label><input id="setBiz" value="${escapeHtml(state.businessName)}" /></div>
-    <div class="field"><label>رقم جوال المحل (اختياري للطباعة)</label><input id="setBizPhone" type="tel" value="${escapeHtml(state.businessPhone || '')}" /></div>
+    <h2>الإعدادات <button class="icon-btn" onclick="closeModal()">✕</button></h2>
+
+    <div class="sec-title">1. البيانات الشخصية والشعار</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+      ${state.businessLogo ? `<img src="${state.businessLogo}" class="logo-preview" />` : `<div class="logo-preview" style="display:flex;align-items:center;justify-content:center;font-size:24px;">🏪</div>`}
+      <div style="flex:1;">
+        <label for="logoInput" class="btn-sec" style="display:block;text-align:center;margin-bottom:6px;">🖼️ اختيار / تغيير شعار المحل</label>
+        ${state.businessLogo ? `<button class="btn-sec" style="width:100%;color:var(--red);padding:6px;" onclick="removeLogo()">حذف الشعار</button>` : ''}
+      </div>
+    </div>
+    <div class="field"><label>اسم نشاطك / محلك</label><input id="setBiz" value="${escapeHtml(state.businessName)}" /></div>
+    <div class="field"><label>رقم جوال المحل</label><input id="setBizPhone" type="tel" value="${escapeHtml(state.businessPhone || '')}" /></div>
+
+    <div class="sec-title">2. خيارات الطباعة والمصادقة</div>
+    <div class="switch-row">
+      <span>إظهار بياناتي وشعاري في كشف PDF</span>
+      <input type="checkbox" id="setPrintInfo" ${state.printShowInfo ? 'checked' : ''} style="width:20px;height:20px;" />
+    </div>
+    <div class="field">
+      <label>قالب رسالة المصادقة على الحساب</label>
+      <textarea id="setConfirmTpl" rows="3">${escapeHtml(state.confirmTemplate)}</textarea>
+    </div>
+
+    <div class="sec-title">3. الأمان والقفل</div>
     <div class="row2" style="margin-bottom:10px;">
       <button class="btn-sec" onclick="configurePin()">${state.pinCode ? 'تعديل/إلغاء الرمز 🔒' : 'تفعيل رمز سري 🔒'}</button>
       <button class="btn-sec" onclick="toggleBiometric()">${state.biometricEnabled ? 'إيقاف البصمة 👆' : 'تفعيل البصمة / الوجه 👆'}</button>
     </div>
+
+    <div class="sec-title">4. التصنيفات والعملات والمظهر</div>
     <div class="row2" style="margin-bottom:10px;">
-      <button class="btn-sec" onclick="toggleDark()">الوضع الليلي 🌙</button>
       <button class="btn-sec" onclick="addCustomCurrency()">+ إضافة عملة</button>
+      <button class="btn-sec" onclick="addCustomCategory()">+ إضافة تصنيف</button>
     </div>
-    <button class="btn-sec" style="width:100%;margin-bottom:12px;" onclick="addCustomCategory()">+ إضافة تصنيف جديد</button>
-    <button class="btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+    <button class="btn-sec" style="width:100%;margin-bottom:14px;" onclick="toggleDark()">تبديل الوضع الليلي 🌙</button>
+
+    <button class="btn-primary" onclick="saveSettings()">حفظ جميع الإعدادات</button>
   `);
 };
+
+window.removeLogo = async () => { state.businessLogo = ''; await saveState(); openSettings(); };
 
 window.saveSettings = async () => {
   state.businessName = document.getElementById('setBiz').value.trim() || 'لك وعليك';
   state.businessPhone = document.getElementById('setBizPhone').value.trim();
-  await saveState(); closeModal(); showToast('تم حفظ الإعدادات');
+  state.printShowInfo = document.getElementById('setPrintInfo').checked;
+  state.confirmTemplate = document.getElementById('setConfirmTpl').value.trim() || state.confirmTemplate;
+  await saveState(); closeModal(); showToast('تم حفظ الإعدادات بنجاح');
 };
 
 window.configurePin = async () => {
@@ -1075,17 +1325,11 @@ window.configurePin = async () => {
   if (val === null) return;
   const clean = val.trim();
   if (clean === '') {
-    state.pinCode = '';
-    state.biometricEnabled = false;
-    state.biometricCredId = '';
-    await saveState();
-    showToast('تم إلغاء القفل السري والبصمة');
-    openSettings();
+    state.pinCode = ''; state.biometricEnabled = false; state.biometricCredId = '';
+    await saveState(); showToast('تم إلغاء القفل السري والبصمة'); openSettings();
   } else if (/^\d{4}$/.test(clean)) {
     state.pinCode = clean;
-    await saveState();
-    showToast('تم تفعيل الرمز السري بنجاح 🔒');
-    openSettings();
+    await saveState(); showToast('تم تفعيل الرمز السري بنجاح 🔒'); openSettings();
   } else {
     showToast('يجب إدخال 4 أرقام إنجليزية فقط');
   }
@@ -1179,10 +1423,7 @@ window.submitSubRequest = async () => {
       updatedAt: serverTimestamp()
     }, { merge: true });
 
-    state.userName = name;
-    state.userPhone = phone;
-    state.subStatus = 'pending';
-    state.expiresAt = null;
+    state.userName = name; state.userPhone = phone; state.subStatus = 'pending'; state.expiresAt = null;
     await saveState();
     renderHome();
     openActivationModal(false);
@@ -1197,8 +1438,8 @@ window.openAbout = () => {
   closeDrawer();
   showModal(`
     <h2>حول البرنامج <button class="icon-btn" onclick="closeModal()">✕</button></h2>
-    <p><b>تطبيق لك وعليك</b> - الإصدار <b>4.1.0</b></p>
-    <p style="font-size:14px;color:var(--muted);">جميع بياناتك وصور فواتيرك محفوظة محلياً على جهازك بخصوصية تامة.</p>
+    <p><b>تطبيق لك وعليك</b> - الإصدار <b>5.0.0</b></p>
+    <p style="font-size:14px;color:var(--muted);">دقة، سهولة، أمان. جميع حساباتك وصور فواتيرك محفوظة محلياً على جهازك بخصوصية تامة.</p>
   `);
 };
 
@@ -1220,10 +1461,7 @@ function downloadFile(content, filename, mime) {
 if ('serviceWorker' in navigator) {
   let refreshing = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!refreshing) {
-      refreshing = true;
-      window.location.reload();
-    }
+    if (!refreshing) { refreshing = true; window.location.reload(); }
   });
   navigator.serviceWorker.register('./sw.js').then((reg) => {
     reg.update();
