@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lak-wa-alayk-v16';
+const CACHE_NAME = 'lak-wa-alayk-v17';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './D0E29A03-DAD3-4AD6-8247-F2032EAB8E8B.jpeg'];
 
 self.addEventListener('install', (event) => {
