@@ -50,13 +50,27 @@
     .install-step { display: flex; align-items: flex-start; gap: 10px; padding: 11px; border-radius: 12px; background: var(--bg-sec); margin-bottom: 8px; font-size: 14px; line-height: 1.55; }
     .install-num { width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-    /* شريط تنبيه الفترة المجانية */
+    /* شريط تنبيه الفترة المجانية ومواعيد السداد */
     .trial-banner { margin: 0 14px 6px; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; line-height: 1.45; }
     .trial-banner.warn { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
     .trial-banner.locked { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .trial-banner.due { background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; }
     .dark .trial-banner.warn { background: #451a03; color: #fde68a; border-color: #b45309; }
     .dark .trial-banner.locked { background: #450a0a; color: #fecaca; border-color: #b91c1c; }
+    .dark .trial-banner.due { background: #172554; color: #bfdbfe; border-color: #2563eb; }
     .trial-banner button { flex-shrink: 0; border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; color: #fff; background: #16a34a; }
+    .trial-banner.due button { background: #2563eb; }
+
+    /* بطاقة موعد السداد الاحترافية */
+    .rem-card { padding: 12px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; background: var(--bg-sec); }
+    .rem-card.is-due { border-color: #fca5a5; background: rgba(255,59,48,0.06); }
+    .rem-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .rem-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .rem-act-btn { border: none; border-radius: 9px; padding: 8px 4px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff; }
+    .rem-act-btn.call { background: #007aff; }
+    .rem-act-btn.wa { background: #25d366; }
+    .rem-act-btn.stmt { background: #0A192F; }
+    .rem-act-btn.done { background: #64748b; }
 
     /* شريط البحث */
     .search-wrap { padding: 4px 14px 10px; background: var(--bg); }
@@ -79,7 +93,7 @@
     .tri-down { color: var(--red); font-size: 13px; }
 
     /* الشريط السفلي */
-    .bottom-bar { padding: 8px 14px calc(10px + var(--safe-bottom)); background: var(--bg); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .bottom-bar { padding: 8px 14px calc(10px + var(--safe-bottom)); background: var(--bg); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .totals-box { text-align: center; font-size: 14px; font-weight: 700; line-height: 1.45; flex: 1; }
     .cat-switch-btn { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--primary); background: transparent; color: var(--primary); font-size: 18px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 
@@ -118,8 +132,8 @@
     .pill-list { display: flex; flex-direction: column; gap: 6px; }
     .pill-btn { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-sec); color: var(--text); font-size: 15px; font-weight: 600; text-align: right; cursor: pointer; }
     .pill-btn.active { border-color: var(--primary); color: var(--primary); background: rgba(0,122,255,0.08); }
-    .img-preview { width: 100%; max-height: 200px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; background: var(--bg-sec); }
-    .photo-badge { background: none; border: none; font-size: 17px; cursor: pointer; padding: 2px 5px; vertical-align: middle; }
+    .img-preview { width: 100%; max-height: 210px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; background: var(--bg-sec); cursor: zoom-in; }
+    .photo-badge { background: none; border: none; font-size: 18px; cursor: pointer; padding: 3px 6px; vertical-align: middle; }
     .status-box { padding: 14px; border-radius: 12px; background: var(--bg-sec); border: 1px solid var(--border); margin-bottom: 14px; text-align: center; line-height: 1.65; }
     .sec-title { font-size: 12px; font-weight: 800; color: var(--muted); background: var(--bg-sec); padding: 6px 10px; border-radius: 8px; margin: 14px 0 8px; }
     .logo-preview { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--bg-sec); }
@@ -128,20 +142,20 @@
     .guide-item summary { padding: 12px; font-weight: 700; font-size: 14px; background: var(--bg-sec); cursor: pointer; list-style: none; }
     .guide-item div { padding: 12px; font-size: 13px; line-height: 1.75; color: var(--text); white-space: pre-line; }
 
-    /* عارض صور الفواتير الاحترافي بملء الشاشة (تكبير + تحريك + تقديم وتأخير) */
+    /* عارض صور الفواتير الاحترافي بملء الشاشة */
     .photo-viewer { position: fixed; inset: 0; background: #000000; z-index: 220; display: flex; flex-direction: column; color: #fff; }
-    .pv-top { padding: calc(10px + var(--safe-top)) 14px 10px; background: rgba(10,25,47,0.92); display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 5; }
+    .pv-top { padding: calc(10px + var(--safe-top)) 14px 10px; background: rgba(10,25,47,0.95); display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 10; }
     .pv-title { font-size: 14px; font-weight: 700; flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pv-stage { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; background: #050505; }
-    .pv-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center center; transition: transform 0.08s ease-out; user-select: none; -webkit-user-drag: none; }
-    .pv-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.55); color: #fff; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 6; }
+    .pv-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center center; will-change: transform; user-select: none; -webkit-user-drag: none; }
+    .pv-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(10,25,47,0.75); color: #fff; font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 12; }
     .pv-nav.prev { right: 10px; }
     .pv-nav.next { left: 10px; }
-    .pv-nav:disabled { opacity: 0.25; cursor: default; }
-    .pv-caption { padding: 8px 14px; background: rgba(0,0,0,0.85); text-align: center; font-size: 13px; color: #e2e8f0; border-top: 1px solid rgba(255,255,255,0.12); }
-    .pv-controls { padding: 10px 12px calc(12px + var(--safe-bottom)); background: #0A192F; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-    .pv-btn { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-    .pv-btn:active { background: rgba(255,255,255,0.28); }
+    .pv-nav:disabled { opacity: 0.22; cursor: default; }
+    .pv-caption { padding: 8px 14px; background: rgba(0,0,0,0.9); text-align: center; font-size: 13px; color: #e2e8f0; border-top: 1px solid rgba(255,255,255,0.12); }
+    .pv-controls { padding: 10px 12px calc(12px + var(--safe-bottom)); background: #0A192F; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; z-index: 10; }
+    .pv-btn { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 9px 13px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .pv-btn:active { background: rgba(255,255,255,0.32); }
     .pv-btn.primary { background: #2563eb; border-color: #2563eb; }
 
     /* شاشة معاينة الكشف الرسمية */
@@ -212,7 +226,7 @@
     <div class="topbar no-print">
       <button class="icon-btn" onclick="openDrawer()">☰</button>
       <h1 id="homeTitle" onclick="openCatPicker()" style="cursor:pointer;">عملاء</h1>
-      <button class="icon-btn" onclick="openRemindersModal()" title="التنبيهات">
+      <button class="icon-btn" onclick="openRemindersModal()" title="التنبيهات ومواعيد السداد">
         ⏰<span id="bellCount" class="bell-dot hidden">0</span>
       </button>
     </div>
@@ -227,6 +241,9 @@
       <button class="install-btn" onclick="triggerInstallApp()">تثبيت</button>
       <button class="install-close" onclick="dismissInstallBar()" title="إغلاق">✕</button>
     </div>
+
+    <!-- شريط تنبيه مواعيد السداد المستحقة -->
+    <div id="dueBanner" class="hidden no-print"></div>
 
     <!-- شريط تنبيه الفترة المجانية -->
     <div id="trialBanner" class="hidden no-print"></div>
@@ -296,14 +313,15 @@
     <div class="bottom-bar no-print">
       <button class="icon-btn" onclick="openAccountActionsModal()" title="خيارات الحساب">☰</button>
       <div class="totals-box" id="stmtTotals"></div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button class="icon-btn" onclick="shareWhatsApp()" title="واتساب العميل" style="color:#25d366;">💬</button>
-        <button class="icon-btn" style="font-size:30px;font-weight:500;" onclick="openAddTxModal()" title="إضافة عملية">＋</button>
+      <div style="display:flex;align-items:center;gap:2px;">
+        <button id="stmtCallBtn" class="icon-btn" onclick="callCustomer(currentAccId)" title="اتصال مباشر بالعميل" style="font-size:19px;">📞</button>
+        <button class="icon-btn" onclick="shareWhatsApp()" title="واتساب العميل" style="color:#25d366;font-size:20px;">💬</button>
+        <button class="icon-btn" style="font-size:28px;font-weight:500;" onclick="openAddTxModal()" title="إضافة عملية">＋</button>
       </div>
     </div>
   </div>
 
-  <!-- عارض صور الفواتير الاحترافي (تكبير + تحريك + تقديم وتأخير + مشاركة) -->
+  <!-- عارض صور الفواتير الاحترافي -->
   <div id="photoViewer" class="photo-viewer hidden no-print">
     <div class="pv-top">
       <button class="pv-btn" onclick="navBack()">❮ رجوع</button>
@@ -311,15 +329,15 @@
       <button class="pv-btn primary" onclick="shareCurrentPhoto()">📤 مشاركة</button>
     </div>
     <div id="pvStage" class="pv-stage">
-      <button id="pvPrevBtn" class="pv-nav prev" onclick="stepPhoto(-1)" title="الصورة السابقة">❯</button>
+      <button id="pvPrevBtn" class="pv-nav prev" onclick="event.stopPropagation();stepPhoto(-1)" title="الصورة السابقة">❯</button>
       <img id="pvImg" alt="صورة الفاتورة" />
-      <button id="pvNextBtn" class="pv-nav next" onclick="stepPhoto(1)" title="الصورة التالية">❮</button>
+      <button id="pvNextBtn" class="pv-nav next" onclick="event.stopPropagation();stepPhoto(1)" title="الصورة التالية">❮</button>
     </div>
     <div id="pvCaption" class="pv-caption"></div>
     <div class="pv-controls">
-      <button class="pv-btn" onclick="zoomPhoto(0.4)">🔍 تكبير ＋</button>
-      <button class="pv-btn" onclick="zoomPhoto(-0.4)">🔍 تصغير －</button>
-      <button class="pv-btn" onclick="resetPhotoZoom()">↺ 100%</button>
+      <button class="pv-btn" onclick="zoomPhoto(0.5)">🔍 تقريب ＋</button>
+      <button class="pv-btn" onclick="zoomPhoto(-0.5)">🔍 تبعيد －</button>
+      <button class="pv-btn" id="pvZoomPct" onclick="resetPhotoZoom()">↺ 100%</button>
     </div>
   </div>
 
@@ -364,9 +382,8 @@
       <button class="drawer-item" onclick="openReport('categories')">🗂️ تقرير - إجمالي التصنيفات</button>
       <button class="drawer-item" onclick="openReport('activity')">⚡ تقرير - حركة الحسابات</button>
       <hr style="border:none;border-top:1px solid var(--border);width:100%;" />
-      <button class="drawer-item" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button>
-      <button class="drawer-item" onclick="document.getElementById('importFile').click()">♻️ استرجاع قاعدة البيانات</button>
-      <input type="file" id="importFile" accept=".json,application/json" class="hidden" onchange="importBackup(event)" />
+      <button class="drawer-item" onclick="openBackupModal()">💾 حفظ ونقل نسخة احتياطية</button>
+      <button class="drawer-item" onclick="openRestoreModal()">♻️ استرجاع قاعدة البيانات</button>
       <button class="drawer-item" onclick="openTrash()">🗑️ سلة المحذوفات</button>
       <button class="drawer-item" onclick="togglePrivacy();closeDrawer();">👁️ إخفاء / إظهار الأرقام</button>
       <hr style="border:none;border-top:1px solid var(--border);width:100%;" />
@@ -382,7 +399,8 @@
     <div class="modal" id="modalContent"></div>
   </div>
 
-  <!-- مدخلات الصور -->
+  <!-- مدخلات الملفات والصور المتوافقة مع الآيفون والأندرويد -->
+  <input type="file" id="importFile" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="importBackup(event)" />
   <input type="file" id="camInput" accept="image/*" capture="environment" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="handleImageFile(event)" />
   <input type="file" id="galInput" accept="image/*" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="handleImageFile(event)" />
   <input type="file" id="logoInput" accept="image/*" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="handleLogoFile(event)" />
@@ -408,7 +426,7 @@ try {
   fbDb = getFirestore(fbApp);
 } catch (e) {}
 
-const APP_VERSION = '6.7.0';
+const APP_VERSION = '6.8.0';
 const APP_URL = 'https://slmanalyafy531-arch.github.io/lak-wa-alayk/';
 const OLD_LS_KEY = 'lak_wa_alayk_db_v1';
 const FREE_LIMIT = 200;
@@ -480,52 +498,38 @@ let stmtSortAsc = false;
 let deferredInstallPrompt = null;
 let cloudDocExists = false;
 
-// --- متغيرات عارض الصور (تكبير + تحريك + تقديم وتأخير) ---
+// --- متغيرات عارض الصور ---
 let pvList = [];
 let pvIndex = 0;
 let pvScale = 1, pvTx = 0, pvTy = 0;
 let pvPinchStartDist = 0, pvPinchStartScale = 1;
 let pvDragging = false, pvDragStartX = 0, pvDragStartY = 0;
+let pvSwipeStartX = 0, pvSwipeStartY = 0;
 let pvLastTap = 0;
 
-// --- نظام الرجوع الداخلي (History API) لعدم الخروج من التطبيق ---
+// --- نظام الرجوع الداخلي (History API) ---
 let navDepth = 0;
 function pushNavLayer(tag) {
-  try {
-    history.pushState({ lwLayer: tag, depth: ++navDepth }, '');
-  } catch {}
+  try { history.pushState({ lwLayer: tag, depth: ++navDepth }, ''); } catch {}
 }
 function handleBackStep() {
-  if (!document.getElementById('photoViewer').classList.contains('hidden')) {
-    closePhotoViewerUI(); return true;
-  }
-  if (!document.getElementById('docPreviewScreen').classList.contains('hidden')) {
-    closeDocPreviewUI(); return true;
-  }
-  if (document.getElementById('modalOverlay').classList.contains('show')) {
-    closeModalUI(); return true;
-  }
-  if (document.getElementById('drawerOverlay').classList.contains('show')) {
-    closeDrawerUI(); return true;
-  }
-  if (!document.getElementById('stmtView').classList.contains('hidden')) {
-    closeStatementUI(); return true;
-  }
+  if (!document.getElementById('photoViewer').classList.contains('hidden')) { closePhotoViewerUI(); return true; }
+  if (!document.getElementById('docPreviewScreen').classList.contains('hidden')) { closeDocPreviewUI(); return true; }
+  if (document.getElementById('modalOverlay').classList.contains('show')) { closeModalUI(); return true; }
+  if (document.getElementById('drawerOverlay').classList.contains('show')) { closeDrawerUI(); return true; }
+  if (!document.getElementById('stmtView').classList.contains('hidden')) { closeStatementUI(); return true; }
   return false;
 }
 window.navBack = () => {
-  if (navDepth > 0) {
-    history.back();
-  } else {
-    handleBackStep();
-  }
+  if (navDepth > 0) history.back();
+  else handleBackStep();
 };
 window.addEventListener('popstate', () => {
   if (navDepth > 0) navDepth--;
   handleBackStep();
 });
 
-// --- دوال الأمان والتنسيق ---
+// --- دوال الأمان والتنسيق والاتصال ---
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"'`]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[m]));
 }
@@ -543,6 +547,49 @@ function normalizeWaPhone(raw) {
   else if (digits.length === 10 && digits.startsWith('05')) digits = '966' + digits.slice(1);
   return digits;
 }
+function normalizeCallPhone(raw) {
+  const s = String(raw || '').trim();
+  const hasPlus = s.startsWith('+');
+  const digits = s.replace(/\D/g, '');
+  if (!digits) return '';
+  return hasPlus ? '+' + digits : digits;
+}
+
+window.callCustomer = (accId) => {
+  const acc = state.accounts.find(a => a.id === accId);
+  if (!acc) return showToast('لا يوجد حساب محدد');
+  const tel = normalizeCallPhone(acc.phone);
+  if (!tel) {
+    showToast('لا يوجد رقم جوال محفوظ لهذا العميل، أضفه الآن');
+    if (currentAccId === acc.id) openEditAccountModal();
+    else { openStatement(acc.id); setTimeout(() => openEditAccountModal(), 150); }
+    return;
+  }
+  window.location.href = `tel:${tel}`;
+};
+
+window.sendReminderWa = (accId, noteTxt = '') => {
+  const acc = state.accounts.find(a => a.id === accId);
+  if (!acc) return showToast('هذا التنبيه غير مرتبط بعميل محدد');
+  const s = getAccStats(acc.id);
+  const phone = normalizeWaPhone(acc.phone);
+  const balTxt = `${fmtRaw(s.bal)} ${getCurrName(acc.curr)}`;
+  const typeTxt = s.bal >= 0 ? 'له' : 'عليه';
+  const txt = `السلام عليكم الأخ ${acc.name}، تحية طيبة.\nتذكير ودي بموعد السداد المستحق${noteTxt ? ` (${noteTxt})` : ''}.\nالرصيد الحالي (${typeTxt}): ${balTxt}\nمع تحيات: ${state.businessName}` + getViralSignature(false);
+  if (!phone) showToast('لم يُسجّل رقم للعميل، سيفتح واتساب لاختياره');
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+};
+
+window.openStatementForShare = (accId) => {
+  const acc = state.accounts.find(a => a.id === accId);
+  if (!acc) return showToast('هذا التنبيه غير مرتبط بعميل محدد');
+  closeModalUI();
+  if (currentAccId !== acc.id) {
+    openStatement(acc.id);
+  }
+  setTimeout(() => openDocPreview('image'), 80);
+};
+
 function genDeviceId() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const arr = new Uint8Array(10);
@@ -629,10 +676,16 @@ window.triggerInstallApp = async () => {
   }
 
   if (isIOSDevice()) {
+    const hasData = state.transactions.filter(t => !t.deleted).length > 0;
+    const backupNotice = hasData ? `
+      <div class="status-box" style="background:#fffbeb;border-color:#fcd34d;color:#92400e;text-align:right;font-size:13px;">
+        <b>⚠️ تنبيه مهم للآيفون:</b> لديك عمليات مسجّلة هنا في Safari. لأن Apple تفصل بيانات المتصفح عن الأيقونة، اضغط أولاً زر <b>«نسخ بياناتي الآن»</b> ثم بعد التثبيت افتح الأيقونة واضغط <b>«استرجاع» ← لصق</b>.
+        <button class="btn-primary" style="margin-top:8px;background:#d97706;" onclick="copyBackupToClipboard()">📋 نسخ بياناتي الآن قبل التثبيت</button>
+      </div>` : '';
     showModal(`
       <h2>📲 تثبيت «لك وعليك» على الآيفون <button class="icon-btn" onclick="navBack()">✕</button></h2>
-      <div class="status-box" style="text-align:right;font-size:13px;">تأكّد أنك تستخدم متصفح <b>Safari</b> (وليس الوضع الخاص الأسود)، ثم اتبع 3 خطوات بسيطة:</div>
-      <div class="install-step"><div class="install-num">1</div><div>اضغط على زر <b>المشاركة</b> في أسفل الشاشة (المربع الذي يخرج منه سهم للأعلى <b>⬆️</b>).</div></div>
+      ${backupNotice}
+      <div class="install-step"><div class="install-num">1</div><div>اضغط على زر <b>المشاركة</b> في أسفل متصفح Safari (المربع الذي يخرج منه سهم للأعلى <b>⬆️</b>).</div></div>
       <div class="install-step"><div class="install-num">2</div><div>اسحب القائمة للأعلى واختر <b>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</b>.</div></div>
       <div class="install-step"><div class="install-num">3</div><div>اضغط <b>«إضافة» (Add)</b> بالأعلى؛ وسيعمل التطبيق بملء الشاشة بدون متصفح!</div></div>
       <button class="btn-primary" onclick="navBack()">حسناً</button>
@@ -864,15 +917,17 @@ function initSwipeNavigation() {
   }, { passive: true });
 }
 
-// --- عارض الصور الاحترافي (تكبير + سحب + تقديم وتأخير) ---
+// --- عارض الصور الاحترافي (تقريب وتبعيد + تحريك + تقديم وتأخير) ---
 function applyPhotoTransform() {
   const img = document.getElementById('pvImg');
-  if (img) img.style.transform = `translate(${pvTx}px, ${pvTy}px) scale(${pvScale})`;
+  if (img) img.style.transform = `translate3d(${pvTx}px, ${pvTy}px, 0) scale(${pvScale})`;
+  const pct = document.getElementById('pvZoomPct');
+  if (pct) pct.textContent = `↺ ${Math.round(pvScale * 100)}%`;
 }
 window.resetPhotoZoom = () => { pvScale = 1; pvTx = 0; pvTy = 0; applyPhotoTransform(); };
 window.zoomPhoto = (delta) => {
-  pvScale = Math.min(4.5, Math.max(1, pvScale + delta));
-  if (pvScale === 1) { pvTx = 0; pvTy = 0; }
+  pvScale = Math.min(5, Math.max(1, +(pvScale + delta).toFixed(2)));
+  if (pvScale <= 1.01) { pvScale = 1; pvTx = 0; pvTy = 0; }
   applyPhotoTransform();
 };
 
@@ -880,30 +935,47 @@ function renderPhotoViewerCurrent() {
   const item = pvList[pvIndex];
   if (!item) return;
   document.getElementById('pvImg').src = item.image;
-  document.getElementById('pvTitle').textContent = `فاتورة (${pvIndex + 1} من ${pvList.length})`;
-  const [d] = String(item.date || '').split('T');
-  const typeTxt = item.type === 'credit' ? 'له' : 'عليه';
-  document.getElementById('pvCaption').textContent = `${d} • ${typeTxt}: ${fmt(item.amountMinor)} • ${item.note || 'بدون بيان'}`;
-  document.getElementById('pvPrevBtn').disabled = pvIndex <= 0;
-  document.getElementById('pvNextBtn').disabled = pvIndex >= pvList.length - 1;
+  document.getElementById('pvTitle').textContent = pvList.length > 1
+    ? `فاتورة (${pvIndex + 1} من ${pvList.length})`
+    : 'صورة الفاتورة (اسحب بإصبعين للتكبير)';
+  if (item.date) {
+    const [d] = String(item.date || '').split('T');
+    const typeTxt = item.type === 'credit' ? 'له' : 'عليه';
+    document.getElementById('pvCaption').textContent = `${d} • ${typeTxt}: ${fmt(item.amountMinor)} • ${item.note || 'بدون بيان'}`;
+  } else {
+    document.getElementById('pvCaption').textContent = 'معاينة الصورة المرفقة — اضغط تقريب أو اسحب بإصبعين';
+  }
+  const prevBtn = document.getElementById('pvPrevBtn');
+  const nextBtn = document.getElementById('pvNextBtn');
+  if (pvList.length <= 1) {
+    prevBtn.classList.add('hidden'); nextBtn.classList.add('hidden');
+  } else {
+    prevBtn.classList.remove('hidden'); nextBtn.classList.remove('hidden');
+    prevBtn.disabled = pvIndex <= 0; nextBtn.disabled = pvIndex >= pvList.length - 1;
+  }
   resetPhotoZoom();
 }
 
 window.stepPhoto = (dir) => {
   const next = pvIndex + dir;
   if (next < 0 || next >= pvList.length) return;
-  pvIndex = next;
-  renderPhotoViewerCurrent();
+  pvIndex = next; renderPhotoViewerCurrent();
 };
 
 window.viewPhoto = (txId) => {
   const tx = state.transactions.find(t => t.id === txId);
   if (!tx || !isSafeImg(tx.image)) return;
-  pvList = state.transactions
-    .filter(t => t.accId === tx.accId && !t.deleted && isSafeImg(t.image))
-    .sort((a, b) => a.date.localeCompare(b.date));
+  pvList = state.transactions.filter(t => t.accId === tx.accId && !t.deleted && isSafeImg(t.image)).sort((a, b) => a.date.localeCompare(b.date));
   pvIndex = Math.max(0, pvList.findIndex(t => t.id === txId));
   renderPhotoViewerCurrent();
+  document.getElementById('photoViewer').classList.remove('hidden');
+  pushNavLayer('photo');
+};
+
+window.viewTempPhoto = () => {
+  if (!isSafeImg(tempImageData)) return;
+  pvList = [{ image: tempImageData, accId: currentAccId }];
+  pvIndex = 0; renderPhotoViewerCurrent();
   document.getElementById('photoViewer').classList.remove('hidden');
   pushNavLayer('photo');
 };
@@ -924,24 +996,25 @@ window.shareCurrentPhoto = async () => {
     const file = new File([blob], fname, { type: 'image/jpeg' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({
-        files: [file],
-        title: fname,
-        text: `فاتورة ${acc ? acc.name : ''} — ${item.note || ''} (${fmtRaw(item.amountMinor)})`
+        files: [file], title: fname,
+        text: item.amountMinor ? `فاتورة ${acc ? acc.name : ''} — ${item.note || ''} (${fmtRaw(item.amountMinor)})` : 'صورة فاتورة'
       });
       return;
     }
-    showToast('متصفحك لا يدعم المشاركة المباشرة، جاري حفظ الصورة...');
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = fname;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 3000);
+    showToast('تم حفظ صورة الفاتورة ✅');
   } catch (e) { if (e && e.name !== 'AbortError') showToast('تعذر مشاركة الصورة'); }
 };
 
 function initPhotoViewerGestures() {
   const stage = document.getElementById('pvStage');
   if (!stage) return;
+
   stage.addEventListener('touchstart', (e) => {
+    if (e.target.closest('button')) return;
     if (e.touches.length === 2) {
       pvDragging = false;
       const dx = e.touches[0].clientX - e.touches[1].clientX;
@@ -949,9 +1022,10 @@ function initPhotoViewerGestures() {
       pvPinchStartDist = Math.hypot(dx, dy);
       pvPinchStartScale = pvScale;
     } else if (e.touches.length === 1) {
+      pvSwipeStartX = e.touches[0].clientX; pvSwipeStartY = e.touches[0].clientY;
       const now = Date.now();
       if (now - pvLastTap < 280) {
-        pvScale = pvScale > 1.2 ? 1 : 2.4;
+        pvScale = pvScale > 1.2 ? 1 : 2.5;
         if (pvScale === 1) { pvTx = 0; pvTy = 0; }
         applyPhotoTransform();
       }
@@ -965,13 +1039,14 @@ function initPhotoViewerGestures() {
   }, { passive: true });
 
   stage.addEventListener('touchmove', (e) => {
+    if (e.target.closest('button')) return;
     if (e.touches.length === 2 && pvPinchStartDist > 0) {
       e.preventDefault();
       const dx = e.touches[0].clientX - e.touches[1].clientX;
       const dy = e.touches[0].clientY - e.touches[1].clientY;
       const dist = Math.hypot(dx, dy);
-      pvScale = Math.min(4.5, Math.max(1, pvPinchStartScale * (dist / pvPinchStartDist)));
-      if (pvScale === 1) { pvTx = 0; pvTy = 0; }
+      pvScale = Math.min(5, Math.max(1, pvPinchStartScale * (dist / pvPinchStartDist)));
+      if (pvScale <= 1.01) { pvScale = 1; pvTx = 0; pvTy = 0; }
       applyPhotoTransform();
     } else if (e.touches.length === 1 && pvDragging && pvScale > 1) {
       e.preventDefault();
@@ -981,7 +1056,15 @@ function initPhotoViewerGestures() {
     }
   }, { passive: false });
 
-  stage.addEventListener('touchend', () => { pvDragging = false; pvPinchStartDist = 0; }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (e.target.closest('button')) return;
+    if (pvScale === 1 && e.changedTouches.length === 1 && pvList.length > 1) {
+      const dx = e.changedTouches[0].clientX - pvSwipeStartX;
+      const dy = e.changedTouches[0].clientY - pvSwipeStartY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) stepPhoto(dx > 0 ? 1 : -1);
+    }
+    pvDragging = false; pvPinchStartDist = 0;
+  }, { passive: true });
 }
 
 // --- الرمز السري والبصمة ---
@@ -1089,7 +1172,7 @@ window.syncCloudStatus = async (notify = false) => {
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.style.display = 'block';
-  setTimeout(() => t.style.display = 'none', 2600);
+  setTimeout(() => t.style.display = 'none', 3000);
 }
 
 function getCurrName(code) { return (state.currencies.find(c => c.code === code) || { name: code }).name; }
@@ -1131,16 +1214,32 @@ function updatePreviewUI() {
   const box = document.getElementById('imgPreviewBox');
   if (!box) return;
   box.innerHTML = isSafeImg(tempImageData)
-    ? `<img src="${tempImageData}" class="img-preview" /><button class="btn-sec" style="width:100%;margin-top:6px;color:var(--red);" onclick="removeTempImg()">حذف الصورة</button>` : '';
+    ? `<img src="${tempImageData}" class="img-preview" onclick="viewTempPhoto()" title="اضغط للتكبير" />
+       <div class="row2" style="margin-top:6px;">
+         <button class="btn-sec" onclick="viewTempPhoto()">🔍 تكبير الصورة</button>
+         <button class="btn-sec" style="color:var(--red);" onclick="removeTempImg()">🗑️ حذف الصورة</button>
+       </div>` : '';
 }
 window.removeTempImg = () => { tempImageData = null; updatePreviewUI(); };
 
 function updateBellBadge() {
   const today = new Date().toISOString().slice(0, 10);
-  const dueCount = state.reminders.filter(r => !r.done && r.date <= today).length;
+  const dueList = state.reminders.filter(r => !r.done && r.date <= today);
+  const dueCount = dueList.length;
   const el = document.getElementById('bellCount');
   if (dueCount > 0) { el.textContent = dueCount; el.classList.remove('hidden'); }
   else { el.classList.add('hidden'); }
+
+  const dueBanner = document.getElementById('dueBanner');
+  if (dueBanner) {
+    if (dueCount > 0) {
+      dueBanner.className = 'trial-banner due no-print';
+      dueBanner.innerHTML = `<span>⏰ لديك (${dueCount}) موعد سداد مستحق — اتصل أو أرسل الكشف الآن</span><button onclick="openRemindersModal()">عرض</button>`;
+    } else {
+      dueBanner.className = 'hidden no-print';
+      dueBanner.innerHTML = '';
+    }
+  }
 }
 
 window.renderHome = () => {
@@ -1192,7 +1291,7 @@ window.renderHome = () => {
           <button class="quick-plus" onclick="event.stopPropagation();openAddTxModal('${id}')">＋</button>
           <div>
             <div class="acc-name">${escapeHtml(r.acc.name)} ${overLimit ? '<span title="تجاوز السقف">⚠️</span>' : ''}</div>
-            ${state.globalSearch && q ? `<div class="acc-sub">${escapeHtml(getCatName(r.acc.catId))} (${escapeHtml(getCurrName(r.acc.curr))})</div>` : (r.acc.phone ? `<div class="acc-sub" style="direction:ltr;text-align:right;">${escapeHtml(r.acc.phone)}</div>` : '')}
+            ${state.globalSearch && q ? `<div class="acc-sub">${escapeHtml(getCatName(r.acc.catId))} (${escapeHtml(getCurrName(r.acc.curr))})</div>` : (r.acc.phone ? `<div class="acc-sub" style="direction:ltr;text-align:right;">📞 ${escapeHtml(r.acc.phone)}</div>` : '')}
           </div>
           <div class="tx-count">${r.count}</div>
           <div class="acc-bal">${fmt(r.bal)}</div>
@@ -1342,7 +1441,6 @@ function buildOfficialStatementHTML(isExcel = false) {
   `;
 }
 
-// --- رسم صورة كشف الحساب الرسمي (PNG) عالية الدقة للمشاركة المباشرة على واتساب والبلوتوث ---
 async function buildStatementPngFile() {
   const data = getStatementData();
   if (!data) return null;
@@ -1350,107 +1448,62 @@ async function buildStatementPngFile() {
   const currName = getCurrName(acc.curr);
   const today = new Date().toISOString().slice(0, 10);
 
-  const W = 900;
-  const pad = 28;
-  const rowH = 44;
+  const W = 900, pad = 28, rowH = 44;
   const headerH = state.printShowInfo ? 118 : 24;
-  const titleH = 52;
-  const tblHeadH = 46;
+  const titleH = 52, tblHeadH = 46;
   const rowsCount = Math.max(1, filtered.length);
   const totalsH = 96;
   const footerH = (state.printFooterNote ? 36 : 0) + (!isSubscriptionActive() ? 42 : 0) + 34;
   const H = pad * 2 + headerH + titleH + tblHeadH + rowsCount * rowH + totalsH + footerH;
 
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, W, H);
-
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
   let y = pad;
 
   if (state.printShowInfo) {
-    ctx.fillStyle = '#0A192F';
-    ctx.fillRect(pad, y, W - pad * 2, 104);
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'right';
-    ctx.font = 'bold 26px Tahoma, Arial, sans-serif';
+    ctx.fillStyle = '#0A192F'; ctx.fillRect(pad, y, W - pad * 2, 104);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right'; ctx.font = 'bold 26px Tahoma, Arial, sans-serif';
     ctx.fillText(state.businessName || 'لك وعليك', W - pad - 18, y + 38);
-    ctx.font = '16px Tahoma, Arial, sans-serif';
-    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '16px Tahoma, Arial, sans-serif'; ctx.fillStyle = '#cbd5e1';
     if (state.businessAddress) ctx.fillText(state.businessAddress, W - pad - 18, y + 65);
     if (state.businessPhone) ctx.fillText(state.businessPhone, W - pad - 18, y + 89);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '15px Tahoma, Arial, sans-serif';
+    ctx.textAlign = 'left'; ctx.fillStyle = '#cbd5e1'; ctx.font = '15px Tahoma, Arial, sans-serif';
     ctx.fillText('التاريخ: ' + today, pad + 18, y + 58);
 
     if (isSafeImg(state.businessLogo)) {
       try {
-        const logoImg = await new Promise((res, rej) => {
-          const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = state.businessLogo;
-        });
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(W / 2, y + 52, 36, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(logoImg, W / 2 - 36, y + 16, 72, 72);
-        ctx.restore();
+        const logoImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = state.businessLogo; });
+        ctx.save(); ctx.beginPath(); ctx.arc(W / 2, y + 52, 36, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+        ctx.drawImage(logoImg, W / 2 - 36, y + 16, 72, 72); ctx.restore();
       } catch {}
     }
     y += headerH;
   }
 
-  // عنوان الكشف
-  ctx.fillStyle = '#f1f5f9';
-  ctx.fillRect(pad, y, W - pad * 2, titleH);
-  ctx.strokeStyle = '#334155';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(pad, y, W - pad * 2, titleH);
-  ctx.fillStyle = '#0f172a';
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 21px Tahoma, Arial, sans-serif';
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(pad, y, W - pad * 2, titleH);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(pad, y, W - pad * 2, titleH);
+  ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.font = 'bold 21px Tahoma, Arial, sans-serif';
   ctx.fillText(`كشف حساب: ${acc.name} (${currName})`, W / 2, y + 33);
   y += titleH;
 
-  // أعمدة الجدول (من اليمين لليسار: التاريخ، التفاصيل، عليه، له، الرصيد)
   const cols = [
-    { label: 'الرصيد', w: 135 },
-    { label: 'له', w: 125 },
-    { label: 'عليه', w: 125 },
-    { label: 'التفاصيل', w: 309 },
-    { label: 'التاريخ', w: 150 }
+    { label: 'الرصيد', w: 135 }, { label: 'له', w: 125 }, { label: 'عليه', w: 125 },
+    { label: 'التفاصيل', w: 309 }, { label: 'التاريخ', w: 150 }
   ];
-  ctx.fillStyle = '#e2e8f0';
-  ctx.fillRect(pad, y, W - pad * 2, tblHeadH);
-  ctx.strokeRect(pad, y, W - pad * 2, tblHeadH);
-  let x = pad;
-  ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 17px Tahoma, Arial, sans-serif';
-  cols.forEach(c => {
-    ctx.strokeRect(x, y, c.w, tblHeadH);
-    ctx.textAlign = 'center';
-    ctx.fillText(c.label, x + c.w / 2, y + 29);
-    x += c.w;
-  });
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(pad, y, W - pad * 2, tblHeadH); ctx.strokeRect(pad, y, W - pad * 2, tblHeadH);
+  let x = pad; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Tahoma, Arial, sans-serif';
+  cols.forEach(c => { ctx.strokeRect(x, y, c.w, tblHeadH); ctx.textAlign = 'center'; ctx.fillText(c.label, x + c.w / 2, y + 29); x += c.w; });
   y += tblHeadH;
 
-  // صفوف العمليات
   if (!filtered.length) {
     ctx.strokeRect(pad, y, W - pad * 2, rowH);
-    ctx.fillStyle = '#64748b';
-    ctx.font = '16px Tahoma, Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('لا توجد عمليات', W / 2, y + 28);
-    y += rowH;
+    ctx.fillStyle = '#64748b'; ctx.font = '16px Tahoma, Arial, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('لا توجد عمليات', W / 2, y + 28); y += rowH;
   } else {
     filtered.forEach((t, idx) => {
-      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
-      ctx.fillRect(pad, y, W - pad * 2, rowH);
+      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc'; ctx.fillRect(pad, y, W - pad * 2, rowH);
       let cx = pad;
       const vals = [
         { txt: fmtRaw(t.running), color: '#0f172a', bold: true },
@@ -1460,27 +1513,17 @@ async function buildStatementPngFile() {
         { txt: String(t.date || '').slice(0, 10), color: '#334155', bold: false }
       ];
       vals.forEach((v, i) => {
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(cx, y, cols[i].w, rowH);
-        ctx.fillStyle = v.color;
-        ctx.font = (v.bold ? 'bold ' : '') + '16px Tahoma, Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(v.txt, cx + cols[i].w / 2, y + 28);
-        cx += cols[i].w;
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.strokeRect(cx, y, cols[i].w, rowH);
+        ctx.fillStyle = v.color; ctx.font = (v.bold ? 'bold ' : '') + '16px Tahoma, Arial, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText(v.txt, cx + cols[i].w / 2, y + 28); cx += cols[i].w;
       });
       y += rowH;
     });
   }
 
-  // إجمالي العمليات
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(pad, y, W - pad * 2, 44);
-  ctx.strokeStyle = '#334155';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(pad, y, W - pad * 2, 44);
-  ctx.font = 'bold 17px Tahoma, Arial, sans-serif';
-  ctx.fillStyle = '#0f172a'; ctx.textAlign = 'right';
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(pad, y, W - pad * 2, 44);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(pad, y, W - pad * 2, 44);
+  ctx.font = 'bold 17px Tahoma, Arial, sans-serif'; ctx.fillStyle = '#0f172a'; ctx.textAlign = 'right';
   ctx.fillText('إجمالي العمليات:', W - pad - 18, y + 28);
   ctx.fillStyle = '#d93025'; ctx.textAlign = 'center';
   ctx.fillText(fmtRaw(sumDebit), pad + cols[0].w + cols[1].w + cols[2].w / 2, y + 28);
@@ -1488,26 +1531,17 @@ async function buildStatementPngFile() {
   ctx.fillText(fmtRaw(sumCredit), pad + cols[0].w + cols[1].w / 2, y + 28);
   y += 44;
 
-  // الرصيد النهائي
-  ctx.fillStyle = '#0A192F';
-  ctx.fillRect(pad, y, W - pad * 2, 52);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 21px Tahoma, Arial, sans-serif';
-  ctx.textAlign = 'center';
+  ctx.fillStyle = '#0A192F'; ctx.fillRect(pad, y, W - pad * 2, 52);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 21px Tahoma, Arial, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(`الرصيد النهائي (${running >= 0 ? 'له' : 'عليه'}): ${fmtRaw(running)} ${currName}`, W / 2, y + 33);
   y += 66;
 
   if (state.printFooterNote) {
-    ctx.fillStyle = '#334155';
-    ctx.font = '15px Tahoma, Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(state.printFooterNote, W / 2, y + 12);
-    y += 34;
+    ctx.fillStyle = '#334155'; ctx.font = '15px Tahoma, Arial, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(state.printFooterNote, W / 2, y + 12); y += 34;
   }
   if (!isSubscriptionActive()) {
-    ctx.fillStyle = '#2563eb';
-    ctx.font = 'bold 14px Tahoma, Arial, sans-serif';
-    ctx.textAlign = 'center';
+    ctx.fillStyle = '#2563eb'; ctx.font = 'bold 14px Tahoma, Arial, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('تم الإعداد عبر تطبيق «لك وعليك» للحسابات — ' + APP_URL, W / 2, y + 14);
   }
 
@@ -1522,6 +1556,9 @@ window.renderStatement = () => {
   if (!data) return closeStatementUI();
   const { acc, filtered, running } = data;
   document.getElementById('stmtTitle').textContent = acc.name;
+
+  const callBtn = document.getElementById('stmtCallBtn');
+  if (callBtn) callBtn.style.opacity = acc.phone ? '1' : '0.45';
 
   const sorted = [...filtered].sort((a, b) => {
     let diff = 0;
@@ -1538,7 +1575,7 @@ window.renderStatement = () => {
     tbody.innerHTML = sorted.map(t => {
       const tid = safeId(t.id);
       const [d, tm] = String(t.date || '').split('T');
-      const photoBtn = isSafeImg(t.image) ? `<button class="photo-badge no-print" onclick="event.stopPropagation();viewPhoto('${tid}')" title="عرض الفاتورة وتكبيرها">🖼️</button>` : '';
+      const photoBtn = isSafeImg(t.image) ? `<button class="photo-badge no-print" onclick="event.stopPropagation();viewPhoto('${tid}')" title="عرض وتكبير الفاتورة">🖼️</button>` : '';
       return `
         <tr onclick="openEditTxModal('${tid}')" style="cursor:pointer;">
           <td>${escapeHtml(d)}<span class="date-sub">${escapeHtml((tm || '').slice(0,5))}</span></td>
@@ -1617,9 +1654,7 @@ window.directWaToCustomer = () => {
   const { acc, running, filtered } = data;
   const phone = normalizeWaPhone(acc.phone);
   const txt = `كشف حساب: ${acc.name}\nمن: ${state.businessName}\nالرصيد النهائي (${running >= 0 ? 'له' : 'عليه'}): ${fmt(running)} ${getCurrName(acc.curr)}\nعدد العمليات: ${filtered.length}\nالتاريخ: ${new Date().toISOString().slice(0,10)}` + getViralSignature(false);
-  if (!phone) {
-    showToast('لم يُسجّل رقم جوال لهذا العميل، سيفتح واتساب لاختياره');
-  }
+  if (!phone) showToast('لم يُسجّل رقم جوال لهذا العميل، سيفتح واتساب لاختياره');
   window.open(`https://wa.me/${phone}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
 };
 
@@ -1659,6 +1694,7 @@ window.openAccountActionsModal = () => {
   showModal(`
     <h2>خيارات الحساب <button class="icon-btn" onclick="navBack()">✕</button></h2>
     <div class="pill-list">
+      <button class="pill-btn" onclick="callCustomer('${safeId(acc.id)}')">📞 اتصال مباشر بالعميل ${acc.phone ? `(${escapeHtml(acc.phone)})` : ''}</button>
       <button class="pill-btn" onclick="closeModalUI();openDocPreview('image')">🖼️ مشاركة الكشف كصورة (واتساب / بلوتوث)</button>
       <button class="pill-btn" onclick="closeModalUI();openDocPreview('pdf')">📄 معاينة وطباعة PDF</button>
       <button class="pill-btn" onclick="closeModalUI();openDocPreview('word')">📘 معاينة وإرسال وورد (Word)</button>
@@ -1667,7 +1703,7 @@ window.openAccountActionsModal = () => {
       <button class="pill-btn" onclick="shareWhatsApp()">💬 إرسال لواتساب العميل ${acc.phone ? `(${escapeHtml(acc.phone)})` : ''}</button>
       <button class="pill-btn" onclick="sendSMS()">📩 رسالة نصية (SMS)</button>
       <button class="pill-btn" onclick="closeAccountBalance()">🔒 إغلاق الرصيد</button>
-      <button class="pill-btn" onclick="openAddReminderModal('${safeId(acc.id)}')">⏰ التنبيهات</button>
+      <button class="pill-btn" onclick="openAddReminderModal('${safeId(acc.id)}')">⏰ جدولة موعد سداد</button>
       <button class="pill-btn" onclick="openCreditLimitModal()">🛡️ سقف الحساب ${limitTxt}</button>
       <button class="pill-btn" onclick="openAccountConfirmModal()">✅ مصادقة على الحساب</button>
       <button class="pill-btn" onclick="openEditAccountModal()">✏️ تعديل اسم / رقم العميل</button>
@@ -1719,31 +1755,49 @@ window.openRemindersModal = () => {
   const today = new Date().toISOString().slice(0, 10);
   const active = state.reminders.filter(r => !r.done).sort((a, b) => a.date.localeCompare(b.date));
   const listHtml = active.length ? active.map(r => {
-    const acc = state.accounts.find(a => a.id === r.accId);
+    const acc = state.accounts.find(a => a.id === r.accId && !a.deleted);
     const isDue = r.date <= today;
+    const stats = acc ? getAccStats(acc.id) : null;
+    const balLine = stats ? `<div style="font-size:13px;font-weight:800;color:${stats.bal >= 0 ? 'var(--green)' : 'var(--red)'};">${stats.bal >= 0 ? 'له' : 'عليه'}: ${fmt(stats.bal)} ${escapeHtml(getCurrName(acc.curr))}</div>` : '';
+    const noteSafe = String(r.note || '').replace(/'/g, '').replace(/"/g, '');
+    const actionsRow = acc ? `
+      <div class="rem-actions">
+        <button class="rem-act-btn call" onclick="callCustomer('${safeId(acc.id)}')"><span>📞</span><span>اتصال</span></button>
+        <button class="rem-act-btn wa" onclick="sendReminderWa('${safeId(acc.id)}','${escapeHtml(noteSafe)}')"><span>💬</span><span>واتساب</span></button>
+        <button class="rem-act-btn stmt" onclick="openStatementForShare('${safeId(acc.id)}')"><span>📤</span><span>كشف</span></button>
+        <button class="rem-act-btn done" onclick="completeReminder('${safeId(r.id)}')"><span>✅</span><span>تم</span></button>
+      </div>` : `
+      <div style="margin-top:8px;text-align:left;">
+        <button class="btn-sec" style="padding:6px 12px;font-size:12px;" onclick="completeReminder('${safeId(r.id)}')">تم الإنجاز ✅</button>
+      </div>`;
+
     return `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--border);background:${isDue ? 'rgba(255,59,48,0.08)' : 'transparent'};border-radius:8px;">
-        <div>
-          <b>${acc ? escapeHtml(acc.name) : 'تنبيه عام'}</b>
-          <div style="font-size:12px;color:${isDue ? 'var(--red)' : 'var(--muted)'};">📅 ${escapeHtml(r.date)} ${isDue ? '(مستحق)' : ''}</div>
-          <div style="font-size:13px;">${escapeHtml(r.note || 'موعد سداد')}</div>
+      <div class="rem-card ${isDue ? 'is-due' : ''}">
+        <div class="rem-head">
+          <div>
+            <div style="font-size:15px;font-weight:800;">${acc ? escapeHtml(acc.name) : 'تنبيه عام'}</div>
+            <div style="font-size:12px;color:${isDue ? 'var(--red)' : 'var(--muted)'};margin-top:2px;">📅 ${escapeHtml(r.date)} ${isDue ? '• <b>مستحق الآن</b>' : ''}</div>
+            ${r.note ? `<div style="font-size:13px;margin-top:3px;">${escapeHtml(r.note)}</div>` : ''}
+          </div>
+          <div style="text-align:left;">${balLine}${acc && acc.phone ? `<div style="font-size:11px;color:var(--muted);direction:ltr;margin-top:2px;">${escapeHtml(acc.phone)}</div>` : ''}</div>
         </div>
-        <button class="btn-sec" onclick="completeReminder('${safeId(r.id)}')">تم ✅</button>
+        ${actionsRow}
       </div>
     `;
-  }).join('') : '<div class="empty-state">لا توجد تنبيهات مجدولة حالياً</div>';
-  showModal(`<h2>⏰ التنبيهات ومواعيد السداد <button class="icon-btn" onclick="navBack()">✕</button></h2>${listHtml}<button class="btn-primary" style="margin-top:12px;" onclick="openAddReminderModal()">+ إضافة تنبيه جديد</button>`);
+  }).join('') : '<div class="empty-state">لا توجد مواعيد سداد مجدولة حالياً</div>';
+
+  showModal(`<h2>⏰ مواعيد السداد والتحصيل <button class="icon-btn" onclick="navBack()">✕</button></h2>${listHtml}<button class="btn-primary" style="margin-top:8px;" onclick="openAddReminderModal()">+ إضافة موعد سداد جديد</button>`);
 };
 
 window.openAddReminderModal = (preAccId = '') => {
   const accOpts = `<option value="">-- تنبيه عام --</option>` + state.accounts.filter(a => !a.deleted)
     .map(a => `<option value="${safeId(a.id)}" ${a.id === preAccId ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('');
   showModal(`
-    <h2>إضافة تنبيه سداد <button class="icon-btn" onclick="navBack()">✕</button></h2>
+    <h2>إضافة موعد سداد <button class="icon-btn" onclick="navBack()">✕</button></h2>
     <div class="field"><label>العميل</label><select id="remAcc">${accOpts}</select></div>
-    <div class="field"><label>تاريخ التنبيه</label><input id="remDate" type="date" value="${new Date().toISOString().slice(0, 10)}" /></div>
-    <div class="field"><label>ملاحظة</label><input id="remNote" placeholder="مثال: موعد سداد الدفعة" /></div>
-    <button class="btn-primary" onclick="saveReminder()">حفظ التنبيه</button>
+    <div class="field"><label>تاريخ السداد</label><input id="remDate" type="date" value="${new Date().toISOString().slice(0, 10)}" /></div>
+    <div class="field"><label>ملاحظة</label><input id="remNote" placeholder="مثال: موعد سداد الدفعة الأولى" /></div>
+    <button class="btn-primary" onclick="saveReminder()">حفظ الموعد</button>
   `);
 };
 
@@ -1751,13 +1805,13 @@ window.saveReminder = async () => {
   const accId = safeId(document.getElementById('remAcc').value);
   const date = document.getElementById('remDate').value;
   const note = document.getElementById('remNote').value.trim().slice(0, 200);
-  if (!date) return showToast('اختر تاريخ التنبيه');
+  if (!date) return showToast('اختر تاريخ السداد');
   state.reminders.push({ id: 'rem_' + Date.now(), accId, date, note, done: false });
-  await saveState(); updateBellBadge(); navBack(); showToast('تم حفظ التنبيه ⏰');
+  await saveState(); updateBellBadge(); navBack(); showToast('تم حفظ موعد السداد ⏰');
 };
 window.completeReminder = async (id) => {
   const r = state.reminders.find(x => x.id === id);
-  if (r) { r.done = true; await saveState(); updateBellBadge(); openRemindersModal(); }
+  if (r) { r.done = true; await saveState(); updateBellBadge(); openRemindersModal(); showToast('تم إنهاء الموعد ✅'); }
 };
 
 window.openEditAccountModal = () => {
@@ -1768,7 +1822,7 @@ window.openEditAccountModal = () => {
   showModal(`
     <h2>بيانات العميل <button class="icon-btn" onclick="navBack()">✕</button></h2>
     <div class="field"><label>اسم العميل / الحساب</label><input id="edAccName" value="${escapeHtml(acc.name)}" /></div>
-    <div class="field"><label>رقم الجوال (يُحفظ للمشاركة المباشرة بواتساب)</label><input id="edAccPhone" type="tel" value="${escapeHtml(acc.phone || '')}" placeholder="مثال: 777XXXXXX أو 96777XXXXXXX" /></div>
+    <div class="field"><label>رقم الجوال (للاتصال المباشر وواتساب)</label><input id="edAccPhone" type="tel" value="${escapeHtml(acc.phone || '')}" placeholder="مثال: 777XXXXXX أو 96777XXXXXXX" /></div>
     <div class="field"><label>التصنيف</label><select id="edAccCat">${catOpts}</select></div>
     <button class="btn-primary" onclick="saveAccountEdit()">حفظ التعديلات</button>
   `);
@@ -1800,7 +1854,7 @@ window.openAddTxModal = (preAccId = null) => {
       <input id="txAccName" list="accSuggestions" value="${acc ? escapeHtml(acc.name) : ''}" ${acc ? 'readonly' : ''} placeholder="اكتب الاسم أو اختره" />
       <datalist id="accSuggestions">${accNames}</datalist>
     </div>
-    ${(!acc || !acc.phone) ? `<div class="field"><label>رقم جوال العميل (يُحفظ في حسابه للواتساب)</label><input id="txAccPhone" type="tel" placeholder="مثال: 777XXXXXX" /></div>` : ''}
+    ${(!acc || !acc.phone) ? `<div class="field"><label>رقم جوال العميل (للاتصال المباشر وواتساب)</label><input id="txAccPhone" type="tel" placeholder="مثال: 777XXXXXX" /></div>` : ''}
     <div class="row2">
       <div class="field"><label>المبلغ</label><input id="txAmount" type="number" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
       <div class="field"><label>التاريخ والوقت</label><input id="txDate" type="datetime-local" value="${now}" /></div>
@@ -2002,12 +2056,8 @@ window.shareWhatsApp = () => {
 window.shareTextNative = async () => {
   const el = document.getElementById('waShareTxt');
   if (!el) return;
-  if (navigator.share) {
-    try { await navigator.share({ title: 'كشف حساب', text: el.value }); return; } catch {}
-  }
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(el.value).then(() => showToast('تم نسخ النص')).catch(() => {});
-  }
+  if (navigator.share) { try { await navigator.share({ title: 'كشف حساب', text: el.value }); return; } catch {} }
+  if (navigator.clipboard) navigator.clipboard.writeText(el.value).then(() => showToast('تم نسخ النص')).catch(() => {});
 };
 
 window.openReport = (type) => {
@@ -2059,68 +2109,129 @@ async function shareOrDownloadFile(content, filename, mime) {
   } catch (e) { if (e && e.name === 'AbortError') return; }
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = filename;
+  const a = document.createElement('a'); a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 3000);
-  showToast('تم حفظ الملف (للمشاركة الفورية على واتساب اختر تبويب 🖼️ صورة)');
+  showToast('تم حفظ الملف ✅');
 }
 
-window.exportBackup = async () => {
-  closeDrawerUI();
-  const safeBackup = {
+// --- نظام النسخ الاحتياطي والاسترجاع المضمون 100% ---
+function buildSafeBackupObj() {
+  return {
     businessName: state.businessName, businessAddress: state.businessAddress, businessPhone: state.businessPhone,
     businessLogo: state.businessLogo, printShowInfo: state.printShowInfo, printFooterNote: state.printFooterNote,
     confirmTemplate: state.confirmTemplate, categories: state.categories, currencies: state.currencies,
     accounts: state.accounts, transactions: state.transactions, reminders: state.reminders
   };
-  await shareOrDownloadFile(JSON.stringify(safeBackup), `نسخة_لك_وعليك_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+}
+
+window.openBackupModal = () => {
+  closeDrawerUI();
+  const accCount = state.accounts.filter(a => !a.deleted).length;
+  const txCount = state.transactions.filter(t => !t.deleted).length;
+  showModal(`
+    <h2>💾 حفظ ونقل نسخة احتياطية <button class="icon-btn" onclick="navBack()">✕</button></h2>
+    <div class="status-box">لديك حالياً <b>${accCount}</b> حساب و <b>${txCount}</b> عملية.</div>
+    <button class="btn-primary" style="margin-bottom:10px;" onclick="copyBackupToClipboard()">📋 نسخ كود النسخة (الأسرع للآيفون)</button>
+    <button class="btn-sec" style="width:100%;margin-bottom:10px;" onclick="exportBackupFile()">📁 حفظ / مشاركة كملف JSON</button>
+    <div style="font-size:12px;color:var(--muted);line-height:1.6;">💡 لنقل بياناتك من Safari إلى أيقونة الشاشة الرئيسية: اضغط <b>«نسخ كود النسخة»</b> هنا، ثم افتح الأيقونة واختر <b>«استرجاع» ← لصق</b>.</div>
+  `);
+};
+
+window.copyBackupToClipboard = async () => {
+  const jsonStr = JSON.stringify(buildSafeBackupObj());
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(jsonStr);
+      showToast('تم نسخ جميع بياناتك! افتح الأيقونة واضغط استرجاع ← لصق ✅');
+      return;
+    }
+  } catch {}
+  showModal(`
+    <h2>📋 انسخ الكود يدوياً <button class="icon-btn" onclick="navBack()">✕</button></h2>
+    <p style="font-size:13px;color:var(--muted);margin-top:0;">اضغط داخل المربع ← تحديد الكل ← نسخ:</p>
+    <textarea id="manualCopyArea" rows="6" readonly style="width:100%;font-size:11px;direction:ltr;">${escapeHtml(jsonStr)}</textarea>
+    <button class="btn-primary" style="margin-top:10px;" onclick="const t=document.getElementById('manualCopyArea');t.select();document.execCommand('copy');showToast('تم النسخ ✅');">نسخ الكل</button>
+  `);
+};
+
+window.exportBackupFile = async () => {
+  await shareOrDownloadFile(JSON.stringify(buildSafeBackupObj()), `نسخة_لك_وعليك_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+};
+
+window.openRestoreModal = () => {
+  closeDrawerUI();
+  showModal(`
+    <h2>♻️ استرجاع قاعدة البيانات <button class="icon-btn" onclick="navBack()">✕</button></h2>
+    <div class="field">
+      <label>الطريقة 1 (الأسرع للآيفون): الصق كود النسخة الاحتياطية هنا</label>
+      <textarea id="pasteBackupBox" rows="4" placeholder="اضغط هنا واختر لصق (Paste)..." style="direction:ltr;font-size:12px;"></textarea>
+      <button class="btn-primary" style="margin-top:8px;" onclick="restoreFromPastedText()">📥 استرجاع من الكود الملصق</button>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+    <div class="field">
+      <label>الطريقة 2: استرجاع من ملف نسخة احتياطية محفوظ في جهازك</label>
+      <label for="importFile" class="btn-sec" style="display:block;text-align:center;color:var(--text);">📂 اختيار ملف النسخة (.json)</label>
+    </div>
+  `);
+};
+
+async function applyRestoredData(data) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.accounts) || !Array.isArray(data.transactions)) throw new Error('invalid');
+  state.accounts = data.accounts.filter(a => a && typeof a.name === 'string').map(a => ({
+    id: safeId(a.id) || ('acc_' + Date.now() + '_' + Math.floor(Math.random()*999)),
+    name: String(a.name).slice(0, 100), phone: String(a.phone || '').slice(0, 25),
+    catId: safeId(a.catId) || 'cat_clients', curr: safeId(a.curr) || 'YER',
+    creditLimitMinor: Math.max(0, parseInt(a.creditLimitMinor, 10) || 0), deleted: Boolean(a.deleted)
+  }));
+  state.transactions = data.transactions.filter(t => t && typeof t.amountMinor === 'number' && isFinite(t.amountMinor)).map(t => ({
+    id: safeId(t.id) || ('tx_' + Date.now() + '_' + Math.floor(Math.random()*999)),
+    accId: safeId(t.accId), amountMinor: Math.max(0, Math.round(t.amountMinor)),
+    type: t.type === 'credit' ? 'credit' : 'debit', note: String(t.note || '').slice(0, 300),
+    date: String(t.date || '').slice(0, 20), image: isSafeImg(t.image) ? t.image : null, deleted: Boolean(t.deleted)
+  }));
+  state.lifetimeTxCount = Math.max(state.lifetimeTxCount || 0, state.transactions.length);
+
+  if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories.filter(c => c && c.id && c.name).map(c => ({ id: safeId(c.id), name: String(c.name).slice(0, 40) }));
+  if (Array.isArray(data.currencies) && data.currencies.length) state.currencies = data.currencies.filter(c => c && c.code && c.name).map(c => ({ code: safeId(c.code), name: String(c.name).slice(0, 30) }));
+  if (Array.isArray(data.reminders)) state.reminders = data.reminders.filter(r => r && r.date).map(r => ({
+    id: safeId(r.id) || ('rem_' + Date.now()), accId: safeId(r.accId || ''),
+    date: String(r.date).slice(0, 10), note: String(r.note || '').slice(0, 200), done: Boolean(r.done)
+  }));
+  if (typeof data.businessName === 'string') state.businessName = data.businessName.slice(0, 100);
+  if (typeof data.businessAddress === 'string') state.businessAddress = data.businessAddress.slice(0, 100);
+  if (typeof data.businessPhone === 'string') state.businessPhone = data.businessPhone.slice(0, 25);
+  if (isSafeImg(data.businessLogo)) state.businessLogo = data.businessLogo;
+  if (typeof data.printShowInfo === 'boolean') state.printShowInfo = data.printShowInfo;
+  if (typeof data.printFooterNote === 'string') state.printFooterNote = data.printFooterNote.slice(0, 200);
+  if (typeof data.confirmTemplate === 'string') state.confirmTemplate = data.confirmTemplate.slice(0, 500);
+
+  const firstActive = state.accounts.find(a => !a.deleted);
+  if (firstActive) { state.currentCatId = firstActive.catId; state.currentCurr = firstActive.curr; }
+
+  await saveState(); closeModalUI(); renderHome(); reportDeviceUsage(true);
+  const activeAccs = state.accounts.filter(a => !a.deleted).length;
+  const activeTxs = state.transactions.filter(t => !t.deleted).length;
+  showToast(`تم استرجاع ${activeAccs} حساب و ${activeTxs} عملية بنجاح ✅`);
+}
+
+window.restoreFromPastedText = async () => {
+  const box = document.getElementById('pasteBackupBox');
+  const raw = box ? box.value.trim() : '';
+  if (!raw) return showToast('الصق كود النسخة الاحتياطية أولاً');
+  try { await applyRestoredData(JSON.parse(raw)); }
+  catch { showToast('الكود الملصق غير صالح أو ناقص، أعد النسخ بالكامل'); }
 };
 
 window.importBackup = (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
-  if (file.size > 20 * 1024 * 1024) return showToast('حجم الملف كبير جداً');
+  if (file.size > 25 * 1024 * 1024) return showToast('حجم الملف كبير جداً');
   const reader = new FileReader();
   reader.onload = async () => {
-    try {
-      const data = JSON.parse(reader.result);
-      if (!data || typeof data !== 'object' || !Array.isArray(data.accounts) || !Array.isArray(data.transactions)) throw new Error();
-
-      state.accounts = data.accounts.filter(a => a && typeof a.name === 'string').map(a => ({
-        id: safeId(a.id) || ('acc_' + Date.now() + '_' + Math.floor(Math.random()*999)),
-        name: String(a.name).slice(0, 100), phone: String(a.phone || '').slice(0, 25),
-        catId: safeId(a.catId) || 'cat_clients', curr: safeId(a.curr) || 'YER',
-        creditLimitMinor: Math.max(0, parseInt(a.creditLimitMinor, 10) || 0), deleted: Boolean(a.deleted)
-      }));
-
-      state.transactions = data.transactions.filter(t => t && typeof t.amountMinor === 'number' && isFinite(t.amountMinor)).map(t => ({
-        id: safeId(t.id) || ('tx_' + Date.now() + '_' + Math.floor(Math.random()*999)),
-        accId: safeId(t.accId), amountMinor: Math.max(0, Math.round(t.amountMinor)),
-        type: t.type === 'credit' ? 'credit' : 'debit', note: String(t.note || '').slice(0, 300),
-        date: String(t.date || '').slice(0, 20), image: isSafeImg(t.image) ? t.image : null, deleted: Boolean(t.deleted)
-      }));
-
-      state.lifetimeTxCount = Math.max(state.lifetimeTxCount || 0, state.transactions.length);
-
-      if (Array.isArray(data.categories)) state.categories = data.categories.filter(c => c && c.id && c.name).map(c => ({ id: safeId(c.id), name: String(c.name).slice(0, 40) }));
-      if (Array.isArray(data.currencies)) state.currencies = data.currencies.filter(c => c && c.code && c.name).map(c => ({ code: safeId(c.code), name: String(c.name).slice(0, 30) }));
-      if (Array.isArray(data.reminders)) state.reminders = data.reminders.filter(r => r && r.date).map(r => ({
-        id: safeId(r.id) || ('rem_' + Date.now()), accId: safeId(r.accId || ''),
-        date: String(r.date).slice(0, 10), note: String(r.note || '').slice(0, 200), done: Boolean(r.done)
-      }));
-      if (typeof data.businessName === 'string') state.businessName = data.businessName.slice(0, 100);
-      if (typeof data.businessAddress === 'string') state.businessAddress = data.businessAddress.slice(0, 100);
-      if (typeof data.businessPhone === 'string') state.businessPhone = data.businessPhone.slice(0, 25);
-      if (isSafeImg(data.businessLogo)) state.businessLogo = data.businessLogo;
-      if (typeof data.printShowInfo === 'boolean') state.printShowInfo = data.printShowInfo;
-      if (typeof data.printFooterNote === 'string') state.printFooterNote = data.printFooterNote.slice(0, 200);
-      if (typeof data.confirmTemplate === 'string') state.confirmTemplate = data.confirmTemplate.slice(0, 500);
-
-      await saveState(); renderHome(); reportDeviceUsage(true); showToast('تم استرجاع البيانات بأمان ✅');
-    } catch { showToast('ملف النسخة غير صالح'); }
+    try { await applyRestoredData(JSON.parse(reader.result)); }
+    catch { showToast('ملف النسخة غير صالح'); }
   };
   reader.readAsText(file);
-  closeDrawerUI();
 };
 
 window.openSettings = () => {
@@ -2310,9 +2421,9 @@ window.openAbout = () => {
     <details class="guide-item" open>
       <summary>1. مميزات تطبيق «لك وعليك»</summary>
       <div>• متابعة المبالغ الدائنة (له) والمدينة (عليه) بدون إنترنت.
-• تصوير وإرفاق صور الفواتير مع إمكانية التكبير والتحريك والتنقل بينها.
-• مشاركة كشف الحساب فوراً كصورة رسمية (واتساب / بلوتوث) أو PDF وWord وExcel.
-• حماية بالرمز السري والبصمة + نسخ احتياطي واسترجاع كامل.</div>
+• اتصال مباشر بالعميل ومتابعة مواعيد السداد وإرسال التذكيرات وكشوفات الحساب بضغطة زر.
+• تصوير وإرفاق صور الفواتير مع التقريب والتبعيد والتحريك والتنقل بينها.
+• مشاركة كشف الحساب كصورة رسمية (واتساب / بلوتوث) أو PDF وWord وExcel.</div>
     </details>
   `);
 };
