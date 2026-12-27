@@ -72,6 +72,10 @@
     .rem-act-btn.stmt { background: #0A192F; }
     .rem-act-btn.done { background: #64748b; }
 
+    /* زر اختيار جهات الاتصال */
+    .contact-pick-btn { width: 100%; margin-bottom: 12px; padding: 10px 12px; border-radius: 11px; border: 1.5px dashed var(--primary); background: rgba(0,122,255,0.08); color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .contact-pick-btn:active { background: rgba(0,122,255,0.16); }
+
     /* شريط البحث */
     .search-wrap { padding: 4px 14px 10px; background: var(--bg); }
     .search-box { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 26px; padding: 9px 14px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
@@ -426,7 +430,7 @@ try {
   fbDb = getFirestore(fbApp);
 } catch (e) {}
 
-const APP_VERSION = '6.8.0';
+const APP_VERSION = '6.8.1';
 const APP_URL = 'https://slmanalyafy531-arch.github.io/lak-wa-alayk/';
 const OLD_LS_KEY = 'lak_wa_alayk_db_v1';
 const FREE_LIMIT = 200;
@@ -529,7 +533,7 @@ window.addEventListener('popstate', () => {
   handleBackStep();
 });
 
-// --- دوال الأمان والتنسيق والاتصال ---
+// --- دوال الأمان والتنسيق والاتصال وجهات الاتصال ---
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"'`]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[m]));
 }
@@ -554,6 +558,40 @@ function normalizeCallPhone(raw) {
   if (!digits) return '';
   return hasPlus ? '+' + digits : digits;
 }
+
+// --- اختيار الاسم والرقم من جهات اتصال الجوال (Contact Picker API) ---
+function supportsContactPicker() {
+  return ('contacts' in navigator && 'ContactsManager' in window);
+}
+window.pickContactFor = async (nameInputId, phoneInputId) => {
+  if (!supportsContactPicker()) {
+    showToast('اختيار جهات الاتصال مدعوم تلقائياً في أندرويد (Chrome)؛ وفي الآيفون انسخ الرقم والصقه هنا');
+    return;
+  }
+  try {
+    const props = nameInputId ? ['name', 'tel'] : ['tel'];
+    const selected = await navigator.contacts.select(props, { multiple: false });
+    if (!selected || !selected.length) return;
+    const c = selected[0];
+    const pickedName = Array.isArray(c.name) && c.name[0] ? String(c.name[0]).trim() : '';
+    const pickedTelRaw = Array.isArray(c.tel) && c.tel[0] ? String(c.tel[0]).trim() : '';
+    const pickedTel = normalizeCallPhone(pickedTelRaw);
+
+    let filled = false;
+    if (nameInputId && pickedName) {
+      const nameEl = document.getElementById(nameInputId);
+      if (nameEl && !nameEl.readOnly) { nameEl.value = pickedName.slice(0, 100); filled = true; }
+    }
+    if (phoneInputId && pickedTel) {
+      const phoneEl = document.getElementById(phoneInputId);
+      if (phoneEl) { phoneEl.value = pickedTel.slice(0, 25); filled = true; }
+    }
+    if (filled) showToast('تم جلب بيانات العميل من جهات الاتصال ✅');
+    else showToast('جهة الاتصال المختارة لا تحتوي على رقم صالح');
+  } catch (e) {
+    if (e && e.name !== 'AbortError') showToast('تعذر فتح جهات الاتصال');
+  }
+};
 
 window.callCustomer = (accId) => {
   const acc = state.accounts.find(a => a.id === accId);
@@ -584,9 +622,7 @@ window.openStatementForShare = (accId) => {
   const acc = state.accounts.find(a => a.id === accId);
   if (!acc) return showToast('هذا التنبيه غير مرتبط بعميل محدد');
   closeModalUI();
-  if (currentAccId !== acc.id) {
-    openStatement(acc.id);
-  }
+  if (currentAccId !== acc.id) openStatement(acc.id);
   setTimeout(() => openDocPreview('image'), 80);
 };
 
@@ -917,7 +953,7 @@ function initSwipeNavigation() {
   }, { passive: true });
 }
 
-// --- عارض الصور الاحترافي (تقريب وتبعيد + تحريك + تقديم وتأخير) ---
+// --- عارض الصور الاحترافي ---
 function applyPhotoTransform() {
   const img = document.getElementById('pvImg');
   if (img) img.style.transform = `translate3d(${pvTx}px, ${pvTy}px, 0) scale(${pvScale})`;
@@ -1172,7 +1208,7 @@ window.syncCloudStatus = async (notify = false) => {
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.style.display = 'block';
-  setTimeout(() => t.style.display = 'none', 3000);
+  setTimeout(() => t.style.display = 'none', 3200);
 }
 
 function getCurrName(code) { return (state.currencies.find(c => c.code === code) || { name: code }).name; }
@@ -1821,6 +1857,7 @@ window.openEditAccountModal = () => {
   const catOpts = state.categories.map(c => `<option value="${safeId(c.id)}" ${c.id === acc.catId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
   showModal(`
     <h2>بيانات العميل <button class="icon-btn" onclick="navBack()">✕</button></h2>
+    <button type="button" class="contact-pick-btn" onclick="pickContactFor('edAccName','edAccPhone')">📒 اختيار / تحديث من جهات اتصال الجوال</button>
     <div class="field"><label>اسم العميل / الحساب</label><input id="edAccName" value="${escapeHtml(acc.name)}" /></div>
     <div class="field"><label>رقم الجوال (للاتصال المباشر وواتساب)</label><input id="edAccPhone" type="tel" value="${escapeHtml(acc.phone || '')}" placeholder="مثال: 777XXXXXX أو 96777XXXXXXX" /></div>
     <div class="field"><label>التصنيف</label><select id="edAccCat">${catOpts}</select></div>
@@ -1847,8 +1884,13 @@ window.openAddTxModal = (preAccId = null) => {
   const accNames = state.accounts.filter(a => !a.deleted && a.catId === state.currentCatId && a.curr === state.currentCurr)
     .map(a => `<option value="${escapeHtml(a.name)}">`).join('');
 
+  const contactBtnHtml = !acc
+    ? `<button type="button" class="contact-pick-btn" onclick="pickContactFor('txAccName','txAccPhone')">📒 اختيار الاسم والرقم من جهات الاتصال</button>`
+    : (!acc.phone ? `<button type="button" class="contact-pick-btn" onclick="pickContactFor(null,'txAccPhone')">📒 جلب رقم العميل من جهات الاتصال</button>` : '');
+
   showModal(`
     <h2>${acc ? `إضافة عملية: ${escapeHtml(acc.name)}` : 'إضافة عملية'} <button class="icon-btn" onclick="navBack()">✕</button></h2>
+    ${contactBtnHtml}
     <div class="field">
       <label>اسم العميل / الحساب</label>
       <input id="txAccName" list="accSuggestions" value="${acc ? escapeHtml(acc.name) : ''}" ${acc ? 'readonly' : ''} placeholder="اكتب الاسم أو اختره" />
@@ -2421,7 +2463,7 @@ window.openAbout = () => {
     <details class="guide-item" open>
       <summary>1. مميزات تطبيق «لك وعليك»</summary>
       <div>• متابعة المبالغ الدائنة (له) والمدينة (عليه) بدون إنترنت.
-• اتصال مباشر بالعميل ومتابعة مواعيد السداد وإرسال التذكيرات وكشوفات الحساب بضغطة زر.
+• استيراد اسم ورقم العميل من جهات الاتصال والاتصال المباشر ومتابعة مواعيد السداد.
 • تصوير وإرفاق صور الفواتير مع التقريب والتبعيد والتحريك والتنقل بينها.
 • مشاركة كشف الحساب كصورة رسمية (واتساب / بلوتوث) أو PDF وWord وExcel.</div>
     </details>
