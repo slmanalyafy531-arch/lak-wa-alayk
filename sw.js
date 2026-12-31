@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lak-wa-alayk-v22';
+const CACHE_NAME = 'lak-wa-alayk-v24';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,9 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME).then((cache) =>
       Promise.allSettled(
         CORE_ASSETS.map((url) =>
-          cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+          fetch(url, { cache: 'reload' })
+            .then((res) => { if (res && res.ok) return cache.put(url, res); })
+            .catch(() => {})
         )
       )
     )
@@ -28,43 +30,50 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function fetchWithTimeout(req, ms = 4000) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), ms);
+    fetch(req)
+      .then((res) => { clearTimeout(timer); resolve(res); })
+      .catch(() => { clearTimeout(timer); resolve(null); });
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-
-  // عدم اعتراض طلبات Firebase أو السيرفرات الخارجية
   if (url.origin !== self.location.origin) return;
 
-  // استراتيجية الفتح الفوري (Cache-First + تحديث صامت في الخلفية)
-  event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
-      const networkUpdate = fetch(req)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => null);
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(req, { ignoreSearch: true });
 
-      // افتح من الكاش فوراً بدون انتظار الإنترنت
-      if (cached) {
-        event.waitUntil(networkUpdate);
-        return cached;
+    const bgUpdate = fetchWithTimeout(req, 5000).then((res) => {
+      if (res && res.status === 200 && res.type === 'basic') {
+        cache.put(req, res.clone()).catch(() => {});
       }
+      return res;
+    });
 
-      // في حال عدم وجوده بالكاش بعد، اجلبه من الشبكة أو ارجع للصفحة المخزنة
-      return networkUpdate.then((res) => {
-        if (res) return res;
-        if (req.mode === 'navigate') {
-          const fallback = url.pathname.includes('admin') ? './admin.html' : './index.html';
-          return caches.match(fallback) || caches.match('./index.html');
-        }
-        return new Response('', { status: 503, statusText: 'Offline' });
-      });
-    })
-  );
+    if (cached) {
+      event.waitUntil(bgUpdate);
+      return cached;
+    }
+
+    const netRes = await bgUpdate;
+    if (netRes) return netRes;
+
+    if (req.mode === 'navigate') {
+      const target = url.pathname.includes('admin') ? './admin.html' : './index.html';
+      const fallback = (await cache.match(target)) || (await cache.match('./index.html'));
+      if (fallback) return fallback;
+    }
+
+    return new Response('لا يوجد اتصال بالإنترنت حالياً.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  })());
 });
