@@ -32,14 +32,12 @@
     body { margin: 0; background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none; }
     button, input, select, textarea { font-family: inherit; }
 
-    /* الشريط العلوي */
     .topbar { padding: calc(10px + var(--safe-top)) 14px 10px; display: flex; align-items: center; justify-content: space-between; background: var(--bg); }
     .topbar h1 { margin: 0; font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; text-align: center; }
     .icon-btn { position: relative; background: none; border: none; color: var(--primary); font-size: 22px; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
     .icon-btn:active { background: var(--bg-sec); }
     .bell-dot { position: absolute; top: 3px; right: 3px; background: var(--red); color: #fff; font-size: 10px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 99px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 
-    /* شريط التثبيت الذكي */
     .install-bar { margin: 0 14px 8px; padding: 10px 12px; border-radius: 14px; background: #0A192F; color: #ffffff; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 14px rgba(10,25,47,0.18); }
     .install-bar img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.2); }
     .install-info { flex: 1; min-width: 0; }
@@ -50,7 +48,6 @@
     .install-step { display: flex; align-items: flex-start; gap: 10px; padding: 11px; border-radius: 12px; background: var(--bg-sec); margin-bottom: 8px; font-size: 14px; line-height: 1.55; }
     .install-num { width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-    /* شريط تنبيه الفترة المجانية ومواعيد السداد */
     .trial-banner { margin: 0 14px 6px; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; line-height: 1.45; }
     .trial-banner.warn { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
     .trial-banner.locked { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
@@ -61,7 +58,6 @@
     .trial-banner button { flex-shrink: 0; border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; color: #fff; background: #16a34a; }
     .trial-banner.due button { background: #2563eb; }
 
-    /* بطاقة موعد السداد الاحترافية */
     .rem-card { padding: 12px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; background: var(--bg-sec); }
     .rem-card.is-due { border-color: #fca5a5; background: rgba(255,59,48,0.06); }
     .rem-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
@@ -72,18 +68,15 @@
     .rem-act-btn.stmt { background: #0A192F; }
     .rem-act-btn.done { background: #64748b; }
 
-    /* زر اختيار جهات الاتصال */
     .contact-pick-btn { width: 100%; margin-bottom: 12px; padding: 10px 12px; border-radius: 11px; border: 1.5px dashed var(--primary); background: rgba(0,122,255,0.08); color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .contact-pick-btn:active { background: rgba(0,122,255,0.16); }
 
-    /* شريط البحث */
     .search-wrap { padding: 4px 14px 10px; background: var(--bg); }
     .search-box { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 26px; padding: 9px 14px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
     .search-box input { border: none; background: transparent; color: var(--text); width: 100%; font-size: 15px; outline: none; }
     .date-filter-bar { display: flex; gap: 6px; padding: 0 14px 8px; align-items: center; }
     .date-filter-bar input { flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-sec); color: var(--text); font-size: 12px; }
 
-    /* قائمة الحسابات */
     .main-list { flex: 1; overflow-y: auto; background: var(--bg); -webkit-overflow-scrolling: touch; }
     .acc-row { display: grid; grid-template-columns: 36px 1fr auto auto 18px; align-items: center; gap: 10px; padding: 13px 14px; border-bottom: 1px solid var(--border); cursor: pointer; background: var(--bg); }
     .acc-row:active { background: var(--bg-sec); }
@@ -96,19 +89,16 @@
     .tri-up { color: var(--green); font-size: 13px; }
     .tri-down { color: var(--red); font-size: 13px; }
 
-    /* الشريط السفلي */
     .bottom-bar { padding: 8px 14px calc(10px + var(--safe-bottom)); background: var(--bg); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .totals-box { text-align: center; font-size: 14px; font-weight: 700; line-height: 1.45; flex: 1; }
     .cat-switch-btn { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--primary); background: transparent; color: var(--primary); font-size: 18px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 
-    /* جدول كشف الحساب */
     .stmt-table { width: 100%; border-collapse: collapse; font-size: 14px; }
     .stmt-table th { position: sticky; top: 0; background: var(--bg-sec); color: var(--text); padding: 10px 6px; border-bottom: 1px solid var(--border); font-weight: 700; cursor: pointer; text-decoration: underline; }
     .stmt-table td { padding: 11px 6px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
     .stmt-table td.note-col { text-align: center; max-width: 145px; word-break: break-word; font-weight: 600; }
     .date-sub { display: block; font-size: 11px; color: var(--muted); direction: ltr; margin-top: 2px; }
 
-    /* الأزرار والنوافذ */
     .btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; }
     .btn-sec { background: var(--bg-sec); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
     .btn-danger { background: var(--red); color: #fff; border: none; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -146,7 +136,6 @@
     .guide-item summary { padding: 12px; font-weight: 700; font-size: 14px; background: var(--bg-sec); cursor: pointer; list-style: none; }
     .guide-item div { padding: 12px; font-size: 13px; line-height: 1.75; color: var(--text); white-space: pre-line; }
 
-    /* عارض صور الفواتير الاحترافي بملء الشاشة */
     .photo-viewer { position: fixed; inset: 0; background: #000000; z-index: 220; display: flex; flex-direction: column; color: #fff; }
     .pv-top { padding: calc(10px + var(--safe-top)) 14px 10px; background: rgba(10,25,47,0.95); display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 10; }
     .pv-title { font-size: 14px; font-weight: 700; flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -162,7 +151,6 @@
     .pv-btn:active { background: rgba(255,255,255,0.32); }
     .pv-btn.primary { background: #2563eb; border-color: #2563eb; }
 
-    /* شاشة معاينة الكشف الرسمية */
     .doc-preview-screen { position: fixed; inset: 0; background: #e5e7eb; z-index: 120; display: flex; flex-direction: column; }
     .dark .doc-preview-screen { background: #111827; }
     .doc-preview-top { padding: calc(10px + var(--safe-top)) 14px 10px; background: var(--bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -179,7 +167,6 @@
     .share-fab { flex: 1; background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 12px 12px; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .share-fab:active { opacity: 0.9; }
 
-    /* شاشة القفل */
     .pin-screen { position: fixed; inset: 0; background: var(--bg); z-index: 150; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
     .pin-dots { display: flex; gap: 14px; margin: 18px 0 24px; }
     .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--primary); background: transparent; }
@@ -189,7 +176,6 @@
     .pin-key:active { background: var(--primary); color: #fff; }
     .bio-btn { margin-top: 22px; background: rgba(0,122,255,0.1); color: var(--primary); border: 1px solid var(--primary); border-radius: 14px; padding: 10px 22px; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
 
-    /* كشف الطباعة الرسمي PDF */
     #printSheet { display: none; }
     @media print {
       body { height: auto !important; overflow: visible !important; background: #fff !important; color: #000 !important; }
@@ -235,7 +221,6 @@
       </button>
     </div>
 
-    <!-- شريط التثبيت الذكي -->
     <div id="installBar" class="install-bar hidden no-print">
       <img src="./D0E29A03-DAD3-4AD6-8247-F2032EAB8E8B.jpeg" alt="لك وعليك" onerror="this.style.display='none'" />
       <div class="install-info">
@@ -246,10 +231,7 @@
       <button class="install-close" onclick="dismissInstallBar()" title="إغلاق">✕</button>
     </div>
 
-    <!-- شريط تنبيه مواعيد السداد المستحقة -->
     <div id="dueBanner" class="hidden no-print"></div>
-
-    <!-- شريط تنبيه الفترة المجانية -->
     <div id="trialBanner" class="hidden no-print"></div>
 
     <div class="search-wrap no-print">
@@ -345,7 +327,7 @@
     </div>
   </div>
 
-  <!-- شاشة معاينة الكشف الرسمية والمشاركة المباشرة -->
+  <!-- شاشة معاينة الكشف الرسمية -->
   <div id="docPreviewScreen" class="doc-preview-screen hidden no-print">
     <div class="doc-preview-top">
       <button class="icon-btn" onclick="navBack()" title="رجوع">❮</button>
@@ -369,7 +351,6 @@
     </div>
   </div>
 
-  <!-- ورقة الطباعة الرسمية للـ PDF -->
   <div id="printSheet"></div>
 
   <!-- القائمة الجانبية -->
@@ -403,7 +384,6 @@
     <div class="modal" id="modalContent"></div>
   </div>
 
-  <!-- مدخلات الملفات والصور المتوافقة مع الآيفون والأندرويد -->
   <input type="file" id="importFile" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="importBackup(event)" />
   <input type="file" id="camInput" accept="image/*" capture="environment" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="handleImageFile(event)" />
   <input type="file" id="galInput" accept="image/*" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="handleImageFile(event)" />
@@ -411,10 +391,7 @@
 
   <div id="toast" class="toast"></div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+<script>
 const firebaseConfig = {
   apiKey: "AIzaSyBuYqkoNWF61R9imYac2oEIvLwUH7Evi90",
   authDomain: "lak-wa-alayk.firebaseapp.com",
@@ -424,13 +401,38 @@ const firebaseConfig = {
   appId: "1:979214318565:web:fbe586cb84db3abc7d8d0c"
 };
 
-let fbDb = null;
-try {
-  const fbApp = initializeApp(firebaseConfig);
-  fbDb = getFirestore(fbApp);
-} catch (e) {}
+// تحميل Firebase في الخلفية فقط دون تعطيل فتح التطبيق أبداً
+let fb = null;
+let fbLoading = null;
+async function ensureFirebase(timeoutMs = 7000) {
+  if (fb) return fb;
+  if (!navigator.onLine) return null;
+  if (fbLoading) return fbLoading;
+  fbLoading = (async () => {
+    try {
+      const loadTask = (async () => {
+        const [{ initializeApp }, fs] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+        ]);
+        const app = initializeApp(firebaseConfig);
+        const db = fs.getFirestore(app);
+        return { db, doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc, serverTimestamp: fs.serverTimestamp };
+      })();
+      const timer = new Promise((res) => setTimeout(() => res(null), timeoutMs));
+      const res = await Promise.race([loadTask, timer]);
+      if (res) fb = res;
+      return fb;
+    } catch (e) {
+      return null;
+    } finally {
+      fbLoading = null;
+    }
+  })();
+  return fbLoading;
+}
 
-const APP_VERSION = '6.8.1';
+const APP_VERSION = '6.9.0';
 const APP_URL = 'https://slmanalyafy531-arch.github.io/lak-wa-alayk/';
 const OLD_LS_KEY = 'lak_wa_alayk_db_v1';
 const FREE_LIMIT = 200;
@@ -502,7 +504,6 @@ let stmtSortAsc = false;
 let deferredInstallPrompt = null;
 let cloudDocExists = false;
 
-// --- متغيرات عارض الصور ---
 let pvList = [];
 let pvIndex = 0;
 let pvScale = 1, pvTx = 0, pvTy = 0;
@@ -511,7 +512,6 @@ let pvDragging = false, pvDragStartX = 0, pvDragStartY = 0;
 let pvSwipeStartX = 0, pvSwipeStartY = 0;
 let pvLastTap = 0;
 
-// --- نظام الرجوع الداخلي (History API) ---
 let navDepth = 0;
 function pushNavLayer(tag) {
   try { history.pushState({ lwLayer: tag, depth: ++navDepth }, ''); } catch {}
@@ -533,7 +533,6 @@ window.addEventListener('popstate', () => {
   handleBackStep();
 });
 
-// --- دوال الأمان والتنسيق والاتصال وجهات الاتصال ---
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"'`]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[m]));
 }
@@ -559,7 +558,6 @@ function normalizeCallPhone(raw) {
   return hasPlus ? '+' + digits : digits;
 }
 
-// --- اختيار الاسم والرقم من جهات اتصال الجوال (Contact Picker API) ---
 function supportsContactPicker() {
   return ('contacts' in navigator && 'ContactsManager' in window);
 }
@@ -645,7 +643,6 @@ async function hashPin(pin, salt) {
   return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-// --- نظام التثبيت الذكي (PWA للأندرويد والآيفون) ---
 function isStandaloneApp() {
   try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
   catch { return false; }
@@ -782,7 +779,6 @@ function b64ToBuf(str) {
   return arr.buffer;
 }
 
-// --- نظام الاشتراك والحد المجاني ---
 function safeNow() { return Math.max(Date.now(), state.lastActiveAt || 0); }
 function isSubscriptionActive() {
   if (state.subStatus !== 'approved') return false;
@@ -897,7 +893,9 @@ async function loadState() {
   initInstallUI();
   initSwipeNavigation();
   initPhotoViewerGestures();
-  syncCloudStatus(false);
+
+  // مزامنة صامتة في الخلفية بعد فتح التطبيق دون أي تأخير
+  setTimeout(() => { if (navigator.onLine) syncCloudStatus(false); }, 1500);
 }
 
 async function saveState() {
@@ -908,7 +906,9 @@ async function saveState() {
 }
 
 async function reportDeviceUsage(force = false) {
-  if (!fbDb || !navigator.onLine) return;
+  if (!navigator.onLine) return;
+  const f = await ensureFirebase();
+  if (!f) return;
   const used = getUsedTxCount();
   const SIX_HOURS = 6 * 60 * 60 * 1000;
   const changed = used !== state.lastReportedTxCount || state.lastReportedVersion !== APP_VERSION;
@@ -918,14 +918,14 @@ async function reportDeviceUsage(force = false) {
   try {
     const payload = {
       deviceId: state.deviceId, txCount: used, platform: detectPlatform(),
-      appVersion: APP_VERSION, lastSeenAt: serverTimestamp()
+      appVersion: APP_VERSION, lastSeenAt: f.serverTimestamp()
     };
     if (!cloudDocExists) {
       payload.status = state.subStatus === 'pending' ? 'pending' : 'free';
       payload.expiresAt = null;
-      payload.firstSeenAt = serverTimestamp();
+      payload.firstSeenAt = f.serverTimestamp();
     }
-    await setDoc(doc(fbDb, 'devices', state.deviceId), payload, { merge: true });
+    await f.setDoc(f.doc(f.db, 'devices', state.deviceId), payload, { merge: true });
     cloudDocExists = true;
     state.lastUsagePingAt = Date.now();
     state.lastReportedTxCount = used;
@@ -953,7 +953,6 @@ function initSwipeNavigation() {
   }, { passive: true });
 }
 
-// --- عارض الصور الاحترافي ---
 function applyPhotoTransform() {
   const img = document.getElementById('pvImg');
   if (img) img.style.transform = `translate3d(${pvTx}px, ${pvTy}px, 0) scale(${pvScale})`;
@@ -1103,7 +1102,6 @@ function initPhotoViewerGestures() {
   }, { passive: true });
 }
 
-// --- الرمز السري والبصمة ---
 window.pinPress = async (d) => {
   if (Date.now() < pinLockUntil) {
     const sec = Math.ceil((pinLockUntil - Date.now()) / 1000);
@@ -1176,13 +1174,15 @@ window.unlockWithBiometric = async () => {
 };
 
 window.syncCloudStatus = async (notify = false) => {
-  if (!fbDb || !navigator.onLine) { if (notify) showToast('يجب توفر اتصال بالإنترنت للتحديث'); return; }
+  if (!navigator.onLine) { if (notify) showToast('يجب توفر اتصال بالإنترنت للتحديث'); return; }
+  const f = await ensureFirebase(notify ? 10000 : 6000);
+  if (!f) { if (notify) showToast('الشبكة بطيئة حالياً، حاول لاحقاً'); return; }
   try {
-    const setSnap = await getDoc(doc(fbDb, 'settings', 'app'));
+    const setSnap = await f.getDoc(f.doc(f.db, 'settings', 'app'));
     if (setSnap.exists() && setSnap.data().supportPhone) {
       state.supportPhone = String(setSnap.data().supportPhone).replace(/\D/g, '');
     }
-    const devSnap = await getDoc(doc(fbDb, 'devices', state.deviceId));
+    const devSnap = await f.getDoc(f.doc(f.db, 'devices', state.deviceId));
     if (devSnap.exists()) {
       cloudDocExists = true;
       const d = devSnap.data();
@@ -2157,7 +2157,6 @@ async function shareOrDownloadFile(content, filename, mime) {
   showToast('تم حفظ الملف ✅');
 }
 
-// --- نظام النسخ الاحتياطي والاسترجاع المضمون 100% ---
 function buildSafeBackupObj() {
   return {
     businessName: state.businessName, businessAddress: state.businessAddress, businessPhone: state.businessPhone,
@@ -2431,22 +2430,24 @@ window.submitSubRequest = async () => {
   const phone = document.getElementById('reqPhone').value.trim().slice(0, 25);
   if (!name) return showToast('أدخل الاسم الكامل');
   if (!phone || phone.length < 7) return showToast('أدخل رقم جوال صحيح');
-  if (!navigator.onLine || !fbDb) return showToast('يجب توفر اتصال بالإنترنت لإرسال الطلب');
+  if (!navigator.onLine) return showToast('يجب توفر اتصال بالإنترنت لإرسال الطلب');
 
   const btn = document.getElementById('reqBtn');
   btn.disabled = true; btn.textContent = 'جاري إرسال الطلب...';
 
   try {
-    await setDoc(doc(fbDb, 'devices', state.deviceId), {
+    const f = await ensureFirebase(10000);
+    if (!f) throw new Error('offline');
+    await f.setDoc(f.doc(f.db, 'devices', state.deviceId), {
       deviceId: state.deviceId, name, phone, status: 'pending', expiresAt: null,
       txCount: getUsedTxCount(), platform: detectPlatform(), appVersion: APP_VERSION,
-      requestedAt: serverTimestamp(), updatedAt: serverTimestamp(), lastSeenAt: serverTimestamp()
+      requestedAt: f.serverTimestamp(), updatedAt: f.serverTimestamp(), lastSeenAt: f.serverTimestamp()
     }, { merge: true });
     cloudDocExists = true;
     state.userName = name; state.userPhone = phone; state.subStatus = 'pending'; state.expiresAt = null;
     await saveState(); renderHome(); openActivationModal(false); showToast('تم إرسال طلبك للإدارة بنجاح ✅');
   } catch (e) {
-    showToast('تعذر إرسال الطلب، تأكد من الاتصال');
+    showToast('تعذر إرسال الطلب، تأكد من الاتصال وحاول مجدداً');
     if (btn) { btn.disabled = false; btn.textContent = 'إرسال طلب التفعيل'; }
   }
 };
@@ -2462,7 +2463,7 @@ window.openAbout = () => {
     </div>
     <details class="guide-item" open>
       <summary>1. مميزات تطبيق «لك وعليك»</summary>
-      <div>• متابعة المبالغ الدائنة (له) والمدينة (عليه) بدون إنترنت.
+      <div>• فتح فوري بدون إنترنت مع مزامنة سحابية صامتة في الخلفية.
 • استيراد اسم ورقم العميل من جهات الاتصال والاتصال المباشر ومتابعة مواعيد السداد.
 • تصوير وإرفاق صور الفواتير مع التقريب والتبعيد والتحريك والتنقل بينها.
 • مشاركة كشف الحساب كصورة رسمية (واتساب / بلوتوث) أو PDF وWord وExcel.</div>
@@ -2497,8 +2498,11 @@ if ('serviceWorker' in navigator) {
     if (!refreshing) { refreshing = true; window.location.reload(); }
   });
   navigator.serviceWorker.register('./sw.js').then((reg) => {
-    reg.update();
-    window.addEventListener('online', () => reg.update());
+    if (navigator.onLine) reg.update().catch(() => {});
+    window.addEventListener('online', () => {
+      reg.update().catch(() => {});
+      syncCloudStatus(false);
+    });
   }).catch(() => {});
 }
 
