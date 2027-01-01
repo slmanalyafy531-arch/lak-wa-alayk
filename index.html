@@ -605,7 +605,7 @@ async function ensureFirebase(timeoutMs = 7000) {
   return fbLoading;
 }
 
-const APP_VERSION = '7.5.0';
+const APP_VERSION = '7.6.0';
 const APP_URL = 'https://slmanalyafy531-arch.github.io/lak-wa-alayk/';
 const OLD_LS_KEY = 'lak_wa_alayk_db_v1';
 const FREE_LIMIT = 200;
@@ -903,6 +903,43 @@ function escapeHtml(s) {
 function safeId(s) { return String(s || '').replace(/[^a-zA-Z0-9_-]/g, ''); }
 function isSafeImg(s) { return typeof s === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s); }
 function safeExcelCell(s) { const str = String(s ?? ''); return /^[=+\-@\t\r]/.test(str) ? '\u200B' + str : str; }
+function isIosDevice() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function isStandalonePWA() {
+  return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+}
+function parseLocalizedNum(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+  const s = String(v || '')
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٫،]/g, '.')
+    .replace(/,/g, '')
+    .trim();
+  const n = parseFloat(s);
+  return Number.isFinite(n) ? n : 0;
+}
+window.openWhatsAppSafe = (rawPhone, text = '') => {
+  const phone = normalizeWaPhone(rawPhone || '');
+  const msg = String(text || '');
+  if (isIosDevice() && isStandalonePWA()) {
+    const params = [];
+    if (phone) params.push('phone=' + encodeURIComponent(phone));
+    if (msg) params.push('text=' + encodeURIComponent(msg));
+    const deepLink = 'whatsapp://send' + (params.length ? '?' + params.join('&') : '');
+    const a = document.createElement('a');
+    a.href = deepLink;
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { a.remove(); } catch {} }, 1000);
+    return;
+  }
+  const url = `https://wa.me/${phone}${msg ? '?text=' + encodeURIComponent(msg) : ''}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+};
 function normalizeWaPhone(raw) {
   let digits = String(raw || '').replace(/\D/g, '');
   if (!digits) return '';
@@ -1044,7 +1081,7 @@ window.sendReminderWaById = (remId) => {
   const noteTxt = String(r.note || '').trim();
   const txt = `السلام عليكم الأخ ${acc.name}، تحية طيبة.\nتذكير ودي بموعد السداد المستحق${noteTxt ? ` (${noteTxt})` : ''}.\nالرصيد الحالي (${s.bal >= 0 ? 'له' : 'عليه'}): ${fmtRaw(s.bal)} ${getCurrName(acc.curr)}\nمع تحيات: ${state.businessName}` + getViralSignature(false);
   if (!phone) showToast('لم يُسجّل رقم للعميل، سيفتح واتساب لاختياره');
-  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+  openWhatsAppSafe(phone, txt);
 };
 
 window.openStatementForShare = (accId) => {
@@ -1212,7 +1249,11 @@ function getUsedTxCount() { return Math.max(state.lifetimeTxCount || 0, state.tr
 function getRemainingFreeTx() { return Math.max(0, FREE_LIMIT - getUsedTxCount()); }
 function getAiRemaining() { return Math.max(0, AI_FREE_LIMIT - (state.aiUsedCount || 0)); }
 function canUseAiScan() { return isSubscriptionActive() || getAiRemaining() > 0; }
-function getManagerWaUrl(customMsg) { return `https://wa.me/${normalizeWaPhone(state.supportPhone)}?text=${encodeURIComponent(customMsg)}`; }
+function getManagerWaUrl(customMsg) {
+  const p = normalizeWaPhone(state.supportPhone);
+  if (isIosDevice() && isStandalonePWA()) return `whatsapp://send?phone=${encodeURIComponent(p)}&text=${encodeURIComponent(customMsg)}`;
+  return `https://wa.me/${p}?text=${encodeURIComponent(customMsg)}`;
+}
 function isWriteAllowed() {
   if (isSubscriptionActive()) return true;
   if (isSubscriptionExpired()) { openLimitLockedModal('expired'); return false; }
@@ -1230,7 +1271,7 @@ function openNearLimitNotice(remaining) {
       <div style="font-size:14px;">يرجى التجديد بالتواصل مع الإدارة قبل توقف الإضافة والتعديل.</div>
       ${phoneDisp ? `<div style="margin-top:8px;font-size:14px;font-weight:800;direction:ltr;">📞 +${escapeHtml(phoneDisp)}</div>` : ''}
     </div>
-    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;margin-bottom:10px;">💬 تواصل مع مدير النظام عبر واتساب</a>
+    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" onclick="if(isIosDevice()&&isStandalonePWA()){event.preventDefault();location.href=this.href;}" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;margin-bottom:10px;">💬 تواصل مع مدير النظام عبر واتساب</a>
     <button class="btn-sec" style="width:100%;" onclick="openActivationModal()">📝 إرسال طلب التفعيل للإدارة</button>
   `);
 }
@@ -1247,7 +1288,7 @@ function openLimitLockedModal(reason = 'limit') {
       ${phoneDisp ? `<div style="margin-top:10px;font-size:15px;font-weight:800;direction:ltr;">📞 +${escapeHtml(phoneDisp)}</div>` : ''}
       <div style="font-size:12px;margin-top:4px;opacity:0.85;">معرف الجهاز: <b>${escapeHtml(state.deviceId)}</b></div>
     </div>
-    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;margin-bottom:10px;">💬 الانتقال إلى واتساب مدير النظام</a>
+    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" onclick="if(isIosDevice()&&isStandalonePWA()){event.preventDefault();location.href=this.href;}" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;margin-bottom:10px;">💬 الانتقال إلى واتساب مدير النظام</a>
     <div class="row2">
       <button class="btn-sec" onclick="openActivationModal()">📝 طلب التفعيل</button>
       <button class="btn-sec" onclick="syncCloudStatus(true)">🔄 تحديث الحالة</button>
@@ -1563,7 +1604,10 @@ function renderInvoiceEditor() {
       <div id="invProfitSummary"></div>
       <div class="inv-foot">
         <span>الإجمالي النهائي الصحيح: <b style="color:var(--green);direction:ltr;display:inline-block;">${fmtNum(total)}</b></span>
-        <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11.5px;color:var(--primary);" onclick="applyInvoiceTotalToAmount()">تطبيق في المبلغ</button>
+        <div style="display:flex;gap:5px;">
+          <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11.5px;color:var(--green);" onclick="recalcInvoiceTotalUI()">🔄 إعادة الإجمالي</button>
+          <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11.5px;color:var(--primary);" onclick="applyInvoiceTotalToAmount()">تطبيق</button>
+        </div>
       </div>
       <button type="button" class="audit-btn" onclick="openInvoiceAuditModal('temp')">🔍 مراجعة الفاتورة والأرباح (بدون نت)</button>
     </div>
@@ -1576,13 +1620,22 @@ window.removeInvoiceRow = (idx) => { tempInvoiceItems.splice(idx, 1); renderInvo
 window.updateInvoiceRow = (idx, field, val) => {
   if (!tempInvoiceItems[idx]) return;
   if (field === 'name') tempInvoiceItems[idx].name = String(val).slice(0, 80);
-  else tempInvoiceItems[idx][field] = Math.max(0, parseFloat(val) || 0);
+  else tempInvoiceItems[idx][field] = Math.max(0, parseLocalizedNum(val));
   const total = Math.round(tempInvoiceItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0) * 100) / 100;
   const footB = document.querySelector('#invoiceTableBox .inv-foot b');
   if (footB) footB.textContent = fmtNum(total);
   updateInvoiceRowCostUI(idx);
   updateInvoiceProfitBanner();
   applyInvoiceTotalToAmount(true);
+};
+window.recalcInvoiceTotalUI = () => {
+  const total = Math.round(tempInvoiceItems.reduce((s, it) => s + (parseLocalizedNum(it.qty) * parseLocalizedNum(it.price)), 0) * 100) / 100;
+  const footB = document.querySelector('#invoiceTableBox .inv-foot b');
+  if (footB) footB.textContent = fmtNum(total);
+  const amtEl = document.getElementById('txAmount') || document.getElementById('edAmount');
+  if (amtEl && total > 0) amtEl.value = total;
+  updateInvoiceProfitBanner();
+  showToast(total > 0 ? `تمت إعادة حساب الإجمالي الصحيح: ${fmtNum(total)} ✅` : 'أضف صنفاً وسعراً أولاً لحساب الإجمالي');
 };
 window.applyInvoiceTotalToAmount = (silent = false) => {
   const total = Math.round(tempInvoiceItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0) * 100) / 100;
@@ -1773,6 +1826,52 @@ function recompressDataUrl(dataUrl, maxW = 1024, quality = 0.72) {
   });
 }
 
+function getDirectGeminiKey() {
+  try { return (localStorage.getItem('lw_gemini_api_key') || '').trim(); } catch { return ''; }
+}
+function saveDirectGeminiKey(k) {
+  try {
+    const clean = String(k || '').trim();
+    if (clean) localStorage.setItem('lw_gemini_api_key', clean);
+    else localStorage.removeItem('lw_gemini_api_key');
+  } catch {}
+}
+
+async function postToDirectGemini(imgDataUrl, apiKey, timeoutMs = 45000) {
+  const commaIdx = imgDataUrl.indexOf(',');
+  const header = imgDataUrl.slice(0, commaIdx);
+  const base64 = imgDataUrl.slice(commaIdx + 1);
+  const mimeMatch = header.match(/data:(image\/[a-zA-Z0-9+.-]+);base64/);
+  const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+
+  const prompt = 'أنت محاسب خبير. اقرأ صورة الفاتورة العربية أو الإنجليزية بدقة واستخرج كل الأصناف كـ JSON فقط بالصيغة: {"supplier":"اسم المورد أو الشركة إن وجد","note":"رقم الفاتورة أو ملاحظة قصيرة","total":0,"items":[{"name":"اسم الصنف","qty":1,"price":0}]} حيث price هو سعر الوحدة وليس الإجمالي، و total هو الإجمالي المكتوب في الفاتورة (رقم فقط). إذا لم يظهر سعر الوحدة اقسم القيمة على الكمية. أعد JSON صالح فقط بدون أي نص إضافي.';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      mode: 'cors',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+      }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    const raw = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(raw?.error?.message || `خطأ من Gemini (${res.status})`);
+    const txt = raw?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const cleaned = txt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+    return JSON.parse(cleaned);
+  } catch (err) {
+    clearTimeout(timer);
+    throw err;
+  }
+}
+
 async function postToAiWorker(imgDataUrl, timeoutMs = 45000) {
   const commaIdx = imgDataUrl.indexOf(',');
   const header = imgDataUrl.slice(0, commaIdx);
@@ -1803,40 +1902,230 @@ async function postToAiWorker(imgDataUrl, timeoutMs = 45000) {
   }
 }
 
+function parseInvoiceTextLines(rawText) {
+  const norm = String(rawText || '')
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٫]/g, '.')
+    .replace(/(\d),(\d{3})(?!\d)/g, '$1$2')
+    .replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2');
+  const lines = norm.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const items = [];
+  let handTotal = null;
+  const skipRe = /^(اجمالي|إجمالي|المجموع|الصافي|صافي|الخصم|الضريبة|التاريخ|رقم الفاتورة|المطلوب|التوقيع|المستلم|العميل|امين|أمين|الحسابات|اسم الصنف|الكمية|سعر|القيمة|الوحدة|total|subtotal|discount|date|invoice)/i;
+
+  for (const line of lines) {
+    const nums = (line.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => Number.isFinite(n));
+    if (/(اجمالي|إجمالي|الصافي|صافي القيمة|المجموع|grand total|net total|total)/i.test(line) && nums.length) {
+      const candidate = nums[nums.length - 1];
+      if (candidate > 0) handTotal = candidate;
+      continue;
+    }
+    if (skipRe.test(line) || !nums.length) continue;
+
+    const namePart = line
+      .replace(/\b\d{5,}\b/g, ' ')
+      .replace(/\d+(?:\.\d+)?/g, ' ')
+      .replace(/[×xX*|=\-–—:\/\\()\[\]،,]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!namePart || namePart.length < 2) continue;
+
+    const cleanNums = nums.filter(n => n > 0 && n < 1000000);
+    const useNums = cleanNums.length ? cleanNums : nums;
+
+    let qty = 1, price = 0;
+    if (useNums.length >= 3) {
+      const a = useNums[useNums.length - 3];
+      const b = useNums[useNums.length - 2];
+      const c = useNums[useNums.length - 1];
+      if (Math.abs((a * b) - c) <= Math.max(1, c * 0.05)) {
+        qty = a; price = b;
+      } else if (Math.abs((b * a) - c) <= Math.max(1, c * 0.05)) {
+        qty = b; price = a;
+      } else {
+        qty = b; price = c;
+      }
+    } else if (useNums.length === 2) {
+      qty = useNums[0];
+      price = useNums[1];
+    } else {
+      qty = 1;
+      price = useNums[0];
+    }
+    if (price > 0) {
+      items.push({ name: namePart.slice(0, 80), qty: Math.max(0.01, qty), price: Math.max(0, price) });
+    }
+  }
+  return { items, handTotal };
+}
+
+window.openOfflineTextParseModal = (context = 'tx') => {
+  const mc = document.getElementById('modalContent');
+  if (mc && !window._savedBeforeTextParse) {
+    const inputs = {};
+    mc.querySelectorAll('input, select, textarea').forEach(el => {
+      if (el.id) inputs[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    window._savedBeforeTextParse = { html: mc.innerHTML, inputs, context };
+  }
+  showModal(`
+    <h2>📋 استخراج أصناف من نص الفاتورة (بدون نت) <button class="icon-btn" onclick="restoreAfterTextParse()">❮</button></h2>
+    <div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:10px;">
+      💡 <b>طريقة سريعة 100% بدون نت:</b> افتح صورة الفاتورة في الاستوديو وانسخ النص (النص الحي في الآيفون أو عدسة جوجل)، أو اكتب كل صنف بسطر مثل:<br>
+      <span style="direction:ltr;display:inline-block;background:var(--bg);padding:3px 7px;border-radius:6px;margin-top:4px;font-weight:700;color:var(--text);">كيك ميني رول 10 48</span>
+    </div>
+    <textarea id="offlineInvTextInput" rows="7" placeholder="ألصق نص الفاتورة هنا..." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13.5px;"></textarea>
+    <div class="row2" style="margin-top:12px;">
+      <button type="button" class="btn-primary" onclick="applyOfflineTextParse('${context}')">⚡ استخراج الأصناف وحساب الإجمالي</button>
+      <button type="button" class="btn-sec" onclick="restoreAfterTextParse()">إلغاء</button>
+    </div>
+  `);
+};
+
+window.restoreAfterTextParse = () => {
+  const snap = window._savedBeforeTextParse;
+  window._savedBeforeTextParse = null;
+  if (!snap) return navBack();
+  const mc = document.getElementById('modalContent');
+  if (mc) {
+    mc.innerHTML = snap.html;
+    Object.entries(snap.inputs || {}).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.type === 'checkbox') el.checked = !!val;
+      else el.value = val;
+    });
+    if (snap.context === 'purchase') { updatePurchasePreviewUI(); renderPurchaseItemsEditor(); }
+    else { updatePreviewUI(); renderInvoiceEditor(); applyInvoiceTotalToAmount(true); }
+  }
+};
+
+window.applyOfflineTextParse = (context = 'tx') => {
+  const raw = document.getElementById('offlineInvTextInput')?.value || '';
+  const { items, handTotal } = parseInvoiceTextLines(raw);
+  if (!items.length) return showToast('لم يتم العثور على أصناف وأسعار، تأكد من وجود اسم الصنف والسعر في كل سطر');
+  const calcTotal = Math.round(items.reduce((s, it) => s + (it.qty * it.price), 0) * 100) / 100;
+  if (context === 'purchase') {
+    tempPurchaseItems = items;
+  } else {
+    tempInvoiceItems = items;
+    if (handTotal && handTotal > 0) tempInvoiceHandTotal = handTotal;
+  }
+  restoreAfterTextParse();
+  showToast(`تم استخراج ${items.length} صنف والإجمالي الصحيح (${fmtNum(calcTotal)}) بدون نت ⚡`);
+};
+
+window.openGeminiKeySettings = (returnContext = null) => {
+  const curKey = getDirectGeminiKey();
+  window._geminiKeyReturnCtx = returnContext;
+  showModal(`
+    <h2>🔑 مفتاح القراءة الذكية المباشر <button class="icon-btn" onclick="${returnContext ? 'restoreAfterTextParse()' : 'openSettings()'}">❮</button></h2>
+    <div style="font-size:12.5px;color:var(--muted);line-height:1.65;margin-bottom:10px;">
+      إذا كان مزوّد الإنترنت يحجب خادم القراءة الافتراضي، أضف مفتاح <b>Google Gemini</b> المجاني هنا ليقرأ التطبيق الفواتير <b>مباشرة من جوالك</b> بسرعة عالية على الآيفون والأندرويد.<br>
+      احصل عليه مجاناً من: <b style="color:var(--primary);direction:ltr;display:inline-block;">aistudio.google.com/apikey</b>
+    </div>
+    <div class="field">
+      <label>مفتاح Gemini API (يُحفظ محلياً على جهازك فقط)</label>
+      <input id="directGeminiKeyInput" type="password" value="${escapeHtml(curKey)}" placeholder="AIzaSy..." style="direction:ltr;text-align:left;" />
+    </div>
+    <div class="row2" style="margin-top:10px;">
+      <button type="button" class="btn-primary" onclick="saveDirectGeminiKeyUI()">💾 حفظ المفتاح</button>
+      <button type="button" class="btn-sec" style="color:var(--red);" onclick="clearDirectGeminiKeyUI()">🗑️ حذف المفتاح</button>
+    </div>
+  `);
+};
+
+window.saveDirectGeminiKeyUI = () => {
+  const val = (document.getElementById('directGeminiKeyInput')?.value || '').trim();
+  if (val && !val.startsWith('AIza')) return showToast('تأكد من نسخ المفتاح الصحيح (يبدأ بـ AIza)');
+  saveDirectGeminiKey(val);
+  showToast(val ? 'تم حفظ المفتاح المباشر بنجاح ✅' : 'تمت العودة للخادم الافتراضي');
+  const ctx = window._geminiKeyReturnCtx;
+  window._geminiKeyReturnCtx = null;
+  if (ctx) restoreAfterTextParse(); else openSettings();
+};
+
+window.clearDirectGeminiKeyUI = () => {
+  saveDirectGeminiKey('');
+  showToast('تم حذف المفتاح المباشر');
+  const ctx = window._geminiKeyReturnCtx;
+  window._geminiKeyReturnCtx = null;
+  if (ctx) restoreAfterTextParse(); else openSettings();
+};
+
+window.openAiFallbackSheet = (context, errMsg) => {
+  const mc = document.getElementById('modalContent');
+  if (mc && !window._savedBeforeTextParse) {
+    const inputs = {};
+    mc.querySelectorAll('input, select, textarea').forEach(el => {
+      if (el.id) inputs[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    window._savedBeforeTextParse = { html: mc.innerHTML, inputs, context };
+  }
+  showModal(`
+    <h2>⚠️ تعذر الاتصال بخادم القراءة الذكية <button class="icon-btn" onclick="restoreAfterTextParse()">✕</button></h2>
+    <div style="font-size:12.5px;color:var(--red);background:rgba(239,68,68,.08);padding:10px;border-radius:10px;margin-bottom:12px;line-height:1.55;">
+      ${escapeHtml(errMsg)}<br>
+      <span style="color:var(--muted);">غالباً يكون السبب حجب نطاق خادم القراءة من مزوّد الإنترنت أو ضعف الشبكة.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" class="btn-primary" style="background:#059669;" onclick="openOfflineTextParseModal('${context}')">📋 لصق نص الفاتورة (فوري 100% بدون نت)</button>
+      <button type="button" class="btn-primary" onclick="openGeminiKeySettings('${context}')">🔑 ربط مفتاح Gemini المجاني (يشتغل مباشرة)</button>
+      <button type="button" class="btn-sec" onclick="restoreAfterTextParse(); setTimeout(() => scanInvoiceWithAI('${context}'), 150);">🔄 إعادة المحاولة الآن</button>
+    </div>
+  `);
+};
+
 window.scanInvoiceWithAI = async (context = 'tx') => {
   const img = context === 'purchase' ? tempPurchaseImage : tempImageData;
   if (!isSafeImg(img)) return showToast('أرفق صورة الفاتورة أولاً');
   if (!canUseAiScan()) { openLimitLockedModal('ai_limit'); return; }
-  if (!navigator.onLine) return showToast('قراءة الصورة بالذكاء الاصطناعي تحتاج إنترنت؛ يمكنك إدخال الأصناف يدوياً الآن بدون نت ✅');
+  if (!navigator.onLine) {
+    showToast('لا يوجد نت — يمكنك لصق نص الفاتورة للاستخراج الفوري بدون نت ⚡');
+    return openOfflineTextParseModal(context);
+  }
 
   const btnId = context === 'purchase' ? 'purAiScanBtn' : 'aiScanBtn';
   const btn = document.getElementById(btnId);
   if (btn) { btn.disabled = true; btn.innerHTML = '⏳ جاري قراءة الفاتورة وحساب الإجمالي...'; }
 
+  const directKey = getDirectGeminiKey();
   try {
     let data = null;
-    try {
-      const optimized1 = await recompressDataUrl(img, 1024, 0.72);
-      data = await postToAiWorker(optimized1, 45000);
-    } catch (firstErr) {
-      const msg1 = String(firstErr && firstErr.message || '');
-      const isNetworkDrop = firstErr.name === 'TypeError' || /load failed|failed to fetch|network/i.test(msg1);
-      if (!isNetworkDrop) throw firstErr;
-      if (btn) btn.innerHTML = '⏳ إعادة المحاولة بضغط أخف للصورة...';
-      const optimized2 = await recompressDataUrl(img, 768, 0.60);
-      data = await postToAiWorker(optimized2, 45000);
+    if (directKey) {
+      try {
+        const opt1 = await recompressDataUrl(img, 1280, 0.78);
+        data = await postToDirectGemini(opt1, directKey, 45000);
+      } catch (directErr) {
+        if (btn) btn.innerHTML = '⏳ إعادة المحاولة عبر الخادم الاحتياطي...';
+        const opt2 = await recompressDataUrl(img, 900, 0.65);
+        data = await postToAiWorker(opt2, 45000);
+      }
+    } else {
+      try {
+        const optimized1 = await recompressDataUrl(img, 1024, 0.72);
+        data = await postToAiWorker(optimized1, 45000);
+      } catch (firstErr) {
+        const msg1 = String(firstErr && firstErr.message || '');
+        const isNetworkDrop = firstErr.name === 'TypeError' || /load failed|failed to fetch|network/i.test(msg1);
+        if (!isNetworkDrop) throw firstErr;
+        if (btn) btn.innerHTML = '⏳ إعادة المحاولة بضغط أخف للصورة...';
+        const optimized2 = await recompressDataUrl(img, 768, 0.60);
+        data = await postToAiWorker(optimized2, 45000);
+      }
     }
 
     if (!Array.isArray(data.items) || !data.items.length) {
-      showToast('لم يتم العثور على أصناف واضحة في الصورة، جرّب صورة أوضح وإضاءة جيدة');
+      showToast('لم يتم العثور على أصناف واضحة في الصورة، جرّب صورة أوضح أو لصق النص');
       if (context === 'purchase') updatePurchasePreviewUI(); else updatePreviewUI();
       return;
     }
 
     const parsed = data.items.map(it => ({
       name: String(it.name || 'صنف').trim().slice(0, 80),
-      qty: Math.max(0.01, Number(it.qty) || 1),
-      price: Math.max(0, Number(it.price) || 0)
+      qty: Math.max(0.01, parseLocalizedNum(it.qty) || 1),
+      price: Math.max(0, parseLocalizedNum(it.price) || 0)
     }));
     const calcTotal = Math.round(parsed.reduce((s, it) => s + (it.qty * it.price), 0) * 100) / 100;
 
@@ -1849,7 +2138,8 @@ window.scanInvoiceWithAI = async (context = 'tx') => {
       renderPurchaseItemsEditor();
     } else {
       tempInvoiceItems = parsed;
-      tempInvoiceHandTotal = (data.total && Number(data.total) > 0) ? Number(data.total) : null;
+      const hTot = parseLocalizedNum(data.total);
+      tempInvoiceHandTotal = hTot > 0 ? hTot : null;
       const noteEl = document.getElementById('txNote') || document.getElementById('edNote');
       if (noteEl && !noteEl.value.trim() && data.note) noteEl.value = String(data.note).slice(0, 300);
       renderInvoiceEditor();
@@ -1867,11 +2157,11 @@ window.scanInvoiceWithAI = async (context = 'tx') => {
   } catch (err) {
     const rawMsg = String(err && err.message || '');
     let msg = 'تعذر تحليل الفاتورة، تأكد من سرعة الإنترنت وحاول مجدداً';
-    if (err && err.name === 'AbortError') msg = 'انتهت مهلة الاتصال، تحقق من سرعة الإنترنت وحاول مجدداً';
-    else if (/load failed|failed to fetch|network/i.test(rawMsg)) msg = 'تعذر الاتصال بخادم القراءة الذكية — تحقق من الإنترنت أو جرّب تصوير الفاتورة بشكل أقرب وأوضح';
+    if (err && err.name === 'AbortError') msg = 'انتهت مهلة الاتصال بخادم القراءة الذكية';
+    else if (/load failed|failed to fetch|network/i.test(rawMsg)) msg = 'تعذر الاتصال بخادم القراءة الذكية من شبكتك الحالية';
     else if (rawMsg) msg = rawMsg;
-    showToast(msg);
     if (context === 'purchase') updatePurchasePreviewUI(); else updatePreviewUI();
+    openAiFallbackSheet(context, msg);
   }
 };
 
@@ -1993,6 +2283,10 @@ window.openAddPurchaseModal = (purId = null) => {
       <div id="purImgPreviewBox"></div>
     </div>
     <div id="purItemsBox"></div>
+    <div class="field" style="margin-top:8px;">
+      <label>إجمالي سريع (اختياري — إذا أردت الحفظ بالصورة فقط بدون تفصيل أصناف)</label>
+      <input id="purQuickTotal" type="number" step="0.01" inputmode="decimal" value="${existing && existing.totalMinor ? fromMinor(existing.totalMinor) : ''}" placeholder="0" />
+    </div>
     <button class="btn-primary" style="margin-top:12px;" onclick="savePurchase()">💾 حفظ وترحيل للمخزون ودليل التكلفة</button>
   `);
   updatePurchasePreviewUI();
@@ -2012,6 +2306,7 @@ function updatePurchasePreviewUI() {
   box.innerHTML = `
     <img src="${tempPurchaseImage}" class="img-preview" onclick="activeImageContext='purchase';viewTempPhoto()" />
     <button type="button" id="purAiScanBtn" class="ai-scan-btn ${(canScan && navigator.onLine) ? '' : 'locked'}" onclick="scanInvoiceWithAI('purchase')">${aiLabel}</button>
+    <button type="button" class="btn-sec" style="width:100%;margin-top:6px;color:var(--green);font-weight:800;" onclick="openOfflineTextParseModal('purchase')">📋 لصق نص الفاتورة (استخراج فوري بدون نت)</button>
     <div class="row2" style="margin-top:6px;">
       <button type="button" class="btn-sec" onclick="activeImageContext='purchase';viewTempPhoto()">🔍 تكبير</button>
       <button type="button" class="btn-sec" style="color:var(--red);" onclick="tempPurchaseImage=null;updatePurchasePreviewUI()">🗑️ حذف</button>
@@ -2053,10 +2348,12 @@ window.removePurchaseRow = (idx) => {
 window.updatePurchaseRow = (idx, field, val) => {
   if (!tempPurchaseItems[idx]) return;
   if (field === 'name') tempPurchaseItems[idx].name = String(val).slice(0, 80);
-  else tempPurchaseItems[idx][field] = Math.max(0, parseFloat(val) || 0);
+  else tempPurchaseItems[idx][field] = Math.max(0, parseLocalizedNum(val));
   const total = Math.round(tempPurchaseItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0) * 100) / 100;
   const el = document.getElementById('purTotalVal');
   if (el) el.textContent = fmtNum(total);
+  const qt = document.getElementById('purQuickTotal');
+  if (qt && total > 0) qt.value = total;
 };
 
 window.savePurchase = async () => {
@@ -2066,15 +2363,22 @@ window.savePurchase = async () => {
   const date = (document.getElementById('purDate')?.value || new Date().toISOString().slice(0, 10)).slice(0, 10);
   const note = (document.getElementById('purNote')?.value || '').trim().slice(0, 200);
   const cleanItems = tempPurchaseItems
-    .filter(it => it && String(it.name || '').trim() && (Number(it.price) || 0) > 0)
+    .filter(it => it && String(it.name || '').trim() && parseLocalizedNum(it.price) > 0)
     .map(it => ({
       name: String(it.name).trim().slice(0, 80),
-      qty: Math.max(0.01, Number(it.qty) || 1),
-      price: Math.max(0, Number(it.price) || 0)
+      qty: Math.max(0.01, parseLocalizedNum(it.qty) || 1),
+      price: Math.max(0, parseLocalizedNum(it.price))
     }));
 
-  if (!cleanItems.length) return showToast('أدخل صنفاً واحداً على الأقل مع سعر التكلفة (أو اضغط قراءة الفاتورة ذكياً)');
-  const total = cleanItems.reduce((s, it) => s + (it.qty * it.price), 0);
+  const quickTotal = Math.max(0, parseLocalizedNum(document.getElementById('purQuickTotal')?.value || 0));
+  const hasPhoto = isSafeImg(tempPurchaseImage);
+  if (!cleanItems.length && quickTotal <= 0 && !hasPhoto) {
+    return showToast('أدخل صنفاً أو إجمالياً سريعاً أو أرفق صورة الفاتورة للحفظ');
+  }
+  if (!cleanItems.length && quickTotal > 0) {
+    cleanItems.push({ name: ('فاتورة مشتريات - ' + (supplier || 'مورد عام')).slice(0, 80), qty: 1, price: quickTotal });
+  }
+  const total = cleanItems.length ? cleanItems.reduce((s, it) => s + (it.qty * it.price), 0) : quickTotal;
   const totalMinor = toMinor(total);
 
   if (!Array.isArray(state.purchases)) state.purchases = [];
@@ -2101,6 +2405,7 @@ window.savePurchase = async () => {
     });
   }
 
+  // خصم الكميات القديمة إن كان تعديلاً حتى لا تتضاعف في المخزون
   if (prevItems.length) deductInventoryForItems(prevItems, prevCurr);
 
   let updatedCatalog = 0;
@@ -2570,6 +2875,7 @@ function updatePreviewUI() {
   box.innerHTML = `
     <img src="${tempImageData}" class="img-preview" onclick="activeImageContext='tx';viewTempPhoto()" />
     <button type="button" id="aiScanBtn" class="ai-scan-btn ${(canScan && navigator.onLine) ? '' : 'locked'}" onclick="scanInvoiceWithAI('tx')">${aiLabel}</button>
+    <button type="button" class="btn-sec" style="width:100%;margin-top:6px;color:var(--green);font-weight:800;" onclick="openOfflineTextParseModal('tx')">📋 لصق نص الفاتورة (استخراج فوري بدون نت)</button>
     <div class="row2" style="margin-top:6px;">
       <button type="button" class="btn-sec" onclick="activeImageContext='tx';viewTempPhoto()">🔍 تكبير</button>
       <button type="button" class="btn-sec" style="color:var(--red);" onclick="removeTempImg()">🗑️ حذف</button>
@@ -2934,14 +3240,14 @@ window.directWaToCustomer = () => {
     const lines = items.map((it, i) => `${i + 1}. ${it.name} (${fmtNum(it.qty)} × ${fmtNum(it.price)} = ${fmtNum(Math.round(it.qty * it.price * 100) / 100)})`).join('\n');
     const txt = `فاتورة إلكترونية — ${acc ? acc.name : ''}\nمن: ${state.businessName}\nالتاريخ: ${String(tx.date || '').slice(0, 10)}\n──────────\n${lines}\n──────────\nالإجمالي النهائي: ${fmtNum(total)} ${currName}` + getViralSignature(false);
     if (!phone) showToast('لم يُسجّل رقم للعميل، سيفتح واتساب لاختياره');
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+    openWhatsAppSafe(phone, txt);
     return;
   }
   const data = getStatementData(); if (!data) return;
   const { acc, running, filtered } = data; const phone = normalizeWaPhone(acc.phone);
   const txt = `كشف حساب: ${acc.name}\nمن: ${state.businessName}\nالرصيد النهائي (${running >= 0 ? 'له' : 'عليه'}): ${fmtRaw(running)} ${getCurrName(acc.curr)}\nعدد العمليات: ${filtered.length}\nالتاريخ: ${new Date().toISOString().slice(0,10)}` + getViralSignature(false);
   if (!phone) showToast('لم يُسجّل رقم للعميل، سيفتح واتساب لاختياره');
-  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+  openWhatsAppSafe(phone, txt);
 };
 window.exportWord = async () => {
   const isInv = currentDocType === 'invoice';
@@ -2999,9 +3305,9 @@ window.openAccountConfirmModal = () => {
   const cleanPhone = normalizeWaPhone(acc.phone);
   showModal(`
     <h2>مصادقة على الحساب <button class="icon-btn" onclick="navBack()">✕</button></h2>
-    <textarea rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);">${escapeHtml(txt)}</textarea>
+    <textarea id="confirmWaTxt" rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);">${escapeHtml(txt)}</textarea>
     <div class="row2" style="margin-top:12px;">
-      <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-align:center;text-decoration:none;background:#25d366;">إرسال واتساب</a>
+      <button type="button" class="btn-primary" style="background:#25d366;" onclick="openWhatsAppSafe('${escapeHtml(cleanPhone)}', document.getElementById('confirmWaTxt')?.value || '')">إرسال واتساب</button>
       <a href="sms:${cleanPhone}?body=${encodeURIComponent(txt)}" class="btn-sec" style="text-align:center;text-decoration:none;">رسالة SMS</a>
     </div>
   `);
@@ -3225,7 +3531,7 @@ window.saveTx = async (type) => {
     const s = getAccStats(acc.id);
     const txt = `إشعار عملية من ${state.businessName}\nالعميل: ${acc.name}\nالمبلغ (${type==='credit'?'له':'عليه'}): ${fmtRaw(amountMinor)} ${getCurrName(acc.curr)}\nالبيان: ${note || '-'}\nالرصيد الحالي (${s.bal>=0?'له':'عليه'}): ${fmtRaw(s.bal)} ${getCurrName(acc.curr)}` + getViralSignature(false);
     if (confirm('إرسال إشعار العملية للعميل عبر واتساب؟')) {
-      window.open(`https://wa.me/${normalizeWaPhone(acc.phone)}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+      openWhatsAppSafe(acc.phone, txt);
     }
   }
 };
@@ -3346,7 +3652,7 @@ window.shareWhatsApp = () => {
     <h2>مشاركة عبر واتساب <button class="icon-btn" onclick="navBack()">✕</button></h2>
     <textarea id="waShareTxt" rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);">${escapeHtml(txt)}</textarea>
     <div class="row2" style="margin-top:12px;">
-      <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-align:center;text-decoration:none;background:#25d366;">${cleanPhone ? 'إرسال للعميل' : 'فتح واتساب'}</a>
+      <button type="button" class="btn-primary" style="background:#25d366;" onclick="openWhatsAppSafe('${escapeHtml(cleanPhone)}', document.getElementById('waShareTxt')?.value || '')">${cleanPhone ? 'إرسال للعميل' : 'فتح واتساب'}</button>
       <button class="btn-sec" onclick="shareTextNative()">📤 خيارات أخرى</button>
     </div>
   `);
@@ -3540,6 +3846,7 @@ window.openSettings = () => {
     <div class="pill-list">
       <button class="pill-btn" onclick="addCustomCategory()">التصنيفات (+ إضافة تصنيف)</button>
       <button class="pill-btn" onclick="addCustomCurrency()">العملات (+ إضافة عملة)</button>
+      <button class="pill-btn" onclick="openGeminiKeySettings(null)">🔑 مفتاح القراءة الذكية المباشر (Gemini)</button>
       <button class="pill-btn" onclick="openOtherSettings()">إعدادات أخرى (البصمة، القفل، العرض)</button>
       <button class="pill-btn" onclick="openActivationModal()">${renewTxt}</button>
     </div>
@@ -3600,7 +3907,7 @@ window.openActivationModal = (locked = false) => {
     return;
   }
   if (state.subStatus === 'pending') {
-    showModal(`<h2>طلب التفعيل قيد المراجعة <button class="icon-btn" onclick="navBack()">✕</button></h2><div class="status-box"><div style="font-size:18px;font-weight:800;color:var(--primary);">⏳ تم إرسال طلبك للإدارة</div><div style="font-size:13px;color:var(--muted);margin-top:6px;">بعد السداد والموافقة اضغط تحديث الحالة بالأسفل.</div></div><button class="btn-primary" style="margin-bottom:10px;" onclick="syncCloudStatus(true)">🔄 تحديث الحالة</button><a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;">💬 واتساب الإدارة</a>`);
+    showModal(`<h2>طلب التفعيل قيد المراجعة <button class="icon-btn" onclick="navBack()">✕</button></h2><div class="status-box"><div style="font-size:18px;font-weight:800;color:var(--primary);">⏳ تم إرسال طلبك للإدارة</div><div style="font-size:13px;color:var(--muted);margin-top:6px;">بعد السداد والموافقة اضغط تحديث الحالة بالأسفل.</div></div><button class="btn-primary" style="margin-bottom:10px;" onclick="syncCloudStatus(true)">🔄 تحديث الحالة</button><a href="${waUrl}" target="_blank" rel="noopener noreferrer" onclick="if(isIosDevice()&&isStandalonePWA()){event.preventDefault();location.href=this.href;}" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#25d366;">💬 واتساب الإدارة</a>`);
     return;
   }
   showModal(`
@@ -3608,7 +3915,7 @@ window.openActivationModal = (locked = false) => {
     <div class="field"><label>الاسم الكامل / اسم المحل</label><input id="reqName" value="${escapeHtml(state.userName)}" /></div>
     <div class="field"><label>رقم الجوال (واتساب)</label><input id="reqPhone" type="tel" value="${escapeHtml(state.userPhone)}" /></div>
     <button id="reqBtn" class="btn-primary" style="margin-bottom:10px;" onclick="submitSubRequest()">إرسال طلب التفعيل</button>
-    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-sec" style="display:block;text-align:center;text-decoration:none;">💬 واتساب الإدارة</a>
+    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" onclick="if(isIosDevice()&&isStandalonePWA()){event.preventDefault();location.href=this.href;}" class="btn-sec" style="display:block;text-align:center;text-decoration:none;">💬 واتساب الإدارة</a>
   `);
 };
 window.submitSubRequest = async () => {
@@ -3631,7 +3938,7 @@ window.openAbout = () => {
     <div class="status-box"><div style="font-size:18px;font-weight:800;color:var(--primary);">تطبيق لك وعليك</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">الإصدار ${APP_VERSION} • المشتريات والمخزون وكاشف الأرباح + الفاتورة الذكية + Google Drive</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">تطوير وإدارة: سلمان اليافعي</div></div>
   `);
 };
-window.contactSupport = () => { closeDrawerUI(); window.open(`https://wa.me/${normalizeWaPhone(state.supportPhone)}`, '_blank', 'noopener,noreferrer'); };
+window.contactSupport = () => { closeDrawerUI(); openWhatsAppSafe(state.supportPhone, ''); };
 window.toggleDark = async () => { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); await saveState(); };
 window.togglePrivacy = async () => { state.privacy = !state.privacy; await saveState(); renderHome(); };
 window.openDrawer = () => { document.getElementById('drawerOverlay').classList.add('show'); pushNavLayer('drawer'); };
