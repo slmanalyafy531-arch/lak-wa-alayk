@@ -30,10 +30,8 @@
       --primary-soft: rgba(37,99,235,0.22);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none; }
-    /* منع التحديد الأزرق عند الضغط المطوّل ليعمل كتطبيق أصلي */
-body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+    body { margin: 0; background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
     button, input, select, textarea { font-family: inherit; }
 
     /* الرأس البنكي الفخم */
@@ -226,14 +224,58 @@ input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-ca
     .doc-preview-bar { padding: 10px 12px calc(12px + var(--safe-bottom)); background: var(--card); border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
     .share-fab { flex: 1; background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 12px 12px; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 
-    .pin-screen { position: fixed; inset: 0; background: var(--navy); color: #fff; z-index: 150; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
-    .pin-dots { display: flex; gap: 14px; margin: 18px 0 24px; }
-    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #60a5fa; background: transparent; }
-    .pin-dot.filled { background: #60a5fa; }
-    .pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; direction: ltr; }
-    .pin-key { width: 72px; height: 72px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: #fff; font-size: 24px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .pin-key:active { background: var(--primary); }
-    .bio-btn { margin-top: 22px; background: rgba(37,99,235,0.25); color: #fff; border: 1px solid #60a5fa; border-radius: 14px; padding: 10px 22px; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    /* شاشة القفل الاحترافية (البصمة المباشرة والرمز السري) */
+    .pin-screen {
+      position: fixed; inset: 0; z-index: 250; color: #fff;
+      background: radial-gradient(circle at 50% 18%, #1e3a8a 0%, #0A192F 55%, #020617 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: calc(36px + var(--safe-top)) 24px calc(28px + var(--safe-bottom));
+      animation: pinFadeIn 0.22s ease-out;
+    }
+    @keyframes pinFadeIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }
+    .pin-top { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .pin-logo-wrap { position: relative; margin-bottom: 14px; }
+    .pin-logo-wrap img { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; border: 2px solid rgba(255,255,255,0.22); box-shadow: 0 10px 28px rgba(0,0,0,0.4); }
+    .pin-lock-badge { position: absolute; bottom: -5px; left: -5px; width: 26px; height: 26px; border-radius: 50%; background: var(--primary); border: 2px solid #0A192F; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+    .pin-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.2px; }
+    .pin-sub { font-size: 13.5px; color: #94a3b8; margin-top: 6px; min-height: 20px; font-weight: 600; }
+    .pin-dots { display: flex; gap: 18px; margin: 18px 0 12px; }
+    .pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45); background: transparent; transition: all 0.14s cubic-bezier(0.34,1.56,0.64,1); }
+    .pin-dot.filled { background: #ffffff; border-color: #ffffff; transform: scale(1.18); box-shadow: 0 0 12px rgba(255,255,255,0.55); }
+    .pin-dot.error { background: #ef4444; border-color: #ef4444; box-shadow: 0 0 12px rgba(239,68,68,0.6); }
+    .pin-dots.shake { animation: pinShake 0.36s ease; }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 78px); gap: 16px 22px; direction: ltr; margin: 10px 0; }
+    .pin-key {
+      width: 78px; height: 78px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.1); backdrop-filter: blur(12px);
+      color: #fff; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+    .pin-key .pk-num { font-size: 28px; font-weight: 500; line-height: 1; }
+    .pin-key .pk-abc { font-size: 9.5px; letter-spacing: 1.5px; color: rgba(255,255,255,0.6); margin-top: 3px; font-weight: 700; }
+    .pin-key:active { background: rgba(255,255,255,0.32); transform: scale(0.92); }
+    .pin-key.ghost { background: transparent; border-color: transparent; backdrop-filter: none; }
+    .pin-key.ghost:active { background: rgba(255,255,255,0.12); }
+    .pin-footer { width: 100%; max-width: 300px; display: flex; justify-content: center; align-items: center; min-height: 36px; }
+    .pin-cancel-btn { background: none; border: none; color: #93c5fd; font-size: 14.5px; font-weight: 700; cursor: pointer; padding: 8px 16px; }
+    .bio-only-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; margin: 24px 0; }
+    .bio-circle-btn {
+      width: 96px; height: 96px; border-radius: 50%;
+      background: rgba(37,99,235,0.22); border: 2px solid #60a5fa;
+      color: #fff; font-size: 42px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 28px rgba(37,99,235,0.45);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .bio-circle-btn:active { transform: scale(0.92); background: rgba(37,99,235,0.45); }
+    .bio-label { font-size: 15px; font-weight: 700; color: #e2e8f0; }
 
     #printSheet { display: none; }
     @media print {
@@ -245,29 +287,48 @@ input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-ca
 </head>
 <body>
 
-  <!-- شاشة قفل الرمز السري والبصمة -->
-  <div id="pinScreen" class="pin-screen hidden">
-    <div style="font-size:40px;margin-bottom:8px;">🔒</div>
-    <h2 style="margin:0;font-size:21px;">لك وعليك</h2>
-    <div id="pinHint" style="font-size:14px;color:#94a3b8;margin-top:6px;">أدخل الرمز السري أو استخدم البصمة</div>
-    <div class="pin-dots" id="pinDots">
-      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+  <!-- شاشة القفل الاحترافية (البصمة المباشرة والرمز السري) -->
+  <div id="pinScreen" class="pin-screen hidden no-print">
+    <div class="pin-top">
+      <div class="pin-logo-wrap">
+        <img src="./D0E29A03-DAD3-4AD6-8247-F2032EAB8E8B.jpeg" alt="لك وعليك" onerror="this.style.display='none'" />
+        <div class="pin-lock-badge" id="pinBadgeIcon">🔒</div>
+      </div>
+      <h2 class="pin-title" id="pinTitle">لك وعليك</h2>
+      <div id="pinHint" class="pin-sub">استخدم البصمة للدخول</div>
     </div>
-    <div class="pin-pad">
-      <button class="pin-key" onclick="pinPress('1')">1</button>
-      <button class="pin-key" onclick="pinPress('2')">2</button>
-      <button class="pin-key" onclick="pinPress('3')">3</button>
-      <button class="pin-key" onclick="pinPress('4')">4</button>
-      <button class="pin-key" onclick="pinPress('5')">5</button>
-      <button class="pin-key" onclick="pinPress('6')">6</button>
-      <button class="pin-key" onclick="pinPress('7')">7</button>
-      <button class="pin-key" onclick="pinPress('8')">8</button>
-      <button class="pin-key" onclick="pinPress('9')">9</button>
-      <button id="pinBioKey" class="pin-key" style="visibility:hidden;" onclick="unlockWithBiometric()">👆</button>
-      <button class="pin-key" onclick="pinPress('0')">0</button>
-      <button class="pin-key" onclick="pinDel()">⌫</button>
+
+    <!-- وضع البصمة المباشرة (بدون إظهار أرقام) -->
+    <div id="bioOnlyWrap" class="bio-only-wrap hidden">
+      <button class="bio-circle-btn" onclick="unlockWithBiometric(false)" title="فتح بالبصمة">👆</button>
+      <div class="bio-label">اضغط للفتح ببصمة الوجه أو الإصبع</div>
     </div>
-    <button id="bioUnlockBtn" class="bio-btn hidden" onclick="unlockWithBiometric()">👆 الدخول بالبصمة / بصمة الوجه</button>
+
+    <!-- وضع لوحة الأرقام -->
+    <div id="pinPadWrap" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="pin-pad">
+        <button class="pin-key" onclick="pinPress('1')"><span class="pk-num">1</span><span class="pk-abc">&nbsp;</span></button>
+        <button class="pin-key" onclick="pinPress('2')"><span class="pk-num">2</span><span class="pk-abc">ABC</span></button>
+        <button class="pin-key" onclick="pinPress('3')"><span class="pk-num">3</span><span class="pk-abc">DEF</span></button>
+        <button class="pin-key" onclick="pinPress('4')"><span class="pk-num">4</span><span class="pk-abc">GHI</span></button>
+        <button class="pin-key" onclick="pinPress('5')"><span class="pk-num">5</span><span class="pk-abc">JKL</span></button>
+        <button class="pin-key" onclick="pinPress('6')"><span class="pk-num">6</span><span class="pk-abc">MNO</span></button>
+        <button class="pin-key" onclick="pinPress('7')"><span class="pk-num">7</span><span class="pk-abc">PQRS</span></button>
+        <button class="pin-key" onclick="pinPress('8')"><span class="pk-num">8</span><span class="pk-abc">TUV</span></button>
+        <button class="pin-key" onclick="pinPress('9')"><span class="pk-num">9</span><span class="pk-abc">WXYZ</span></button>
+        <button id="pinBioKey" class="pin-key ghost" style="visibility:hidden;" onclick="unlockWithBiometric(false)"><span style="font-size:28px;">👆</span></button>
+        <button class="pin-key" onclick="pinPress('0')"><span class="pk-num">0</span></button>
+        <button class="pin-key ghost" onclick="pinDel()"><span style="font-size:24px;">⌫</span></button>
+      </div>
+    </div>
+
+    <div class="pin-footer">
+      <button id="switchToPinBtn" class="pin-cancel-btn hidden" onclick="showPinPadManually()">الدخول بالرمز السري</button>
+      <button id="pinCancelBtn" class="pin-cancel-btn hidden" onclick="cancelPinFlow()">إلغاء</button>
+    </div>
   </div>
 
   <!-- الشاشة الرئيسية -->
@@ -500,7 +561,7 @@ async function ensureFirebase(timeoutMs = 7000) {
   return fbLoading;
 }
 
-const APP_VERSION = '7.1.0';
+const APP_VERSION = '7.2.0';
 const APP_URL = 'https://slmanalyafy531-arch.github.io/lak-wa-alayk/';
 const OLD_LS_KEY = 'lak_wa_alayk_db_v1';
 const FREE_LIMIT = 200;
@@ -686,6 +747,7 @@ let currentAccId = null;
 let currentDocMode = 'image';
 let tempImageData = null;
 let pinBuffer = '', pinFailCount = 0, pinLockUntil = 0;
+let pinMode = 'unlock', pinTempFirst = '', lastHiddenAt = 0;
 let stmtSortCol = 'date', stmtSortAsc = false;
 let deferredInstallPrompt = null;
 let cloudDocExists = false;
@@ -734,7 +796,10 @@ window.addEventListener('beforeunload', (e) => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
+  if (document.visibilityState === 'hidden') {
+    lastHiddenAt = Date.now();
+  } else if (document.visibilityState === 'visible') {
+    if (state.pinHash && lastHiddenAt && (Date.now() - lastHiddenAt) > 60000) openPinLock('unlock');
     if (currentAccId) renderStatement(); else renderHome();
   }
 });
@@ -1075,13 +1140,7 @@ async function loadState() {
   if (state.dark) document.body.classList.add('dark');
   await saveState();
 
-  if (state.pinHash) {
-    document.getElementById('pinScreen').classList.remove('hidden');
-    if (state.biometricEnabled && state.biometricCredId) {
-      document.getElementById('pinBioKey').style.visibility = 'visible';
-      document.getElementById('bioUnlockBtn').classList.remove('hidden');
-    }
-  }
+  if (state.pinHash) openPinLock('unlock');
   initInstallUI();
   initSwipeNavigation();
   initPhotoViewerGestures();
@@ -1218,49 +1277,220 @@ function initPhotoViewerGestures() {
   }, { passive: true });
 }
 
+function openPinLock(mode = 'unlock') {
+  pinMode = mode;
+  pinBuffer = '';
+  pinTempFirst = '';
+  const scr = document.getElementById('pinScreen');
+  const title = document.getElementById('pinTitle');
+  const hint = document.getElementById('pinHint');
+  const bioOnly = document.getElementById('bioOnlyWrap');
+  const padWrap = document.getElementById('pinPadWrap');
+  const bioKey = document.getElementById('pinBioKey');
+  const switchBtn = document.getElementById('switchToPinBtn');
+  const cancelBtn = document.getElementById('pinCancelBtn');
+  document.getElementById('pinBadgeIcon').textContent = mode === 'unlock' ? '🔒' : '🛡️';
+
+  const useBioDirect = (mode === 'unlock' && state.biometricEnabled && state.biometricCredId);
+
+  if (useBioDirect) {
+    title.textContent = 'لك وعليك';
+    hint.textContent = 'التطبيق محمي ببصمة الوجه / الإصبع';
+    bioOnly.classList.remove('hidden');
+    padWrap.classList.add('hidden');
+    switchBtn.classList.remove('hidden');
+    cancelBtn.classList.add('hidden');
+    scr.classList.remove('hidden');
+    setTimeout(() => unlockWithBiometric(true), 200);
+    return;
+  }
+
+  bioOnly.classList.add('hidden');
+  padWrap.classList.remove('hidden');
+  switchBtn.classList.add('hidden');
+
+  if (mode === 'unlock') {
+    title.textContent = 'لك وعليك';
+    hint.textContent = 'أدخل الرمز السري للمتابعة';
+    bioKey.style.visibility = (state.biometricEnabled && state.biometricCredId) ? 'visible' : 'hidden';
+    cancelBtn.classList.add('hidden');
+  } else if (mode === 'set1') {
+    title.textContent = 'تعيين رمز سري جديد';
+    hint.textContent = 'أدخل 4 أرقام لحماية تطبيقك';
+    bioKey.style.visibility = 'hidden';
+    cancelBtn.classList.remove('hidden');
+  } else if (mode === 'verify_disable') {
+    title.textContent = 'إلغاء القفل';
+    hint.textContent = 'أدخل الرمز السري الحالي للتأكيد';
+    bioKey.style.visibility = 'hidden';
+    cancelBtn.classList.remove('hidden');
+  }
+  updatePinDots();
+  scr.classList.remove('hidden');
+}
+
+window.showPinPadManually = () => {
+  document.getElementById('bioOnlyWrap').classList.add('hidden');
+  document.getElementById('pinPadWrap').classList.remove('hidden');
+  document.getElementById('switchToPinBtn').classList.add('hidden');
+  document.getElementById('pinBioKey').style.visibility = 'visible';
+  document.getElementById('pinHint').textContent = 'أدخل الرمز السري للمتابعة';
+  updatePinDots();
+};
+
+window.cancelPinFlow = () => {
+  pinBuffer = '';
+  pinTempFirst = '';
+  document.getElementById('pinScreen').classList.add('hidden');
+};
+
+function triggerPinError(msg) {
+  if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+  const dotsWrap = document.getElementById('pinDots');
+  document.querySelectorAll('#pinDots .pin-dot').forEach(el => el.classList.add('error'));
+  dotsWrap.classList.add('shake');
+  document.getElementById('pinHint').textContent = msg;
+  setTimeout(() => {
+    dotsWrap.classList.remove('shake');
+    document.querySelectorAll('#pinDots .pin-dot').forEach(el => el.classList.remove('error'));
+    pinBuffer = '';
+    updatePinDots();
+  }, 420);
+}
+
 window.pinPress = async (d) => {
-  if (Date.now() < pinLockUntil) { document.getElementById('pinHint').textContent = `انتظر ${Math.ceil((pinLockUntil - Date.now()) / 1000)} ثانية`; return; }
+  if (pinMode === 'unlock' && Date.now() < pinLockUntil) {
+    document.getElementById('pinHint').textContent = `محاولات خاطئة، انتظر ${Math.ceil((pinLockUntil - Date.now()) / 1000)} ثانية`;
+    return;
+  }
   if (pinBuffer.length >= 4) return;
-  pinBuffer += d; updatePinDots();
-  if (pinBuffer.length === 4) {
-    if (await hashPin(pinBuffer, state.deviceId) === state.pinHash) {
-      pinFailCount = 0; document.getElementById('pinScreen').classList.add('hidden');
-      document.getElementById('pinHint').textContent = 'أدخل الرمز السري أو استخدم البصمة'; pinBuffer = ''; updatePinDots();
+  if (navigator.vibrate) navigator.vibrate(12);
+  pinBuffer += d;
+  updatePinDots();
+
+  if (pinBuffer.length < 4) return;
+  const entered = pinBuffer;
+
+  if (pinMode === 'set1') {
+    pinTempFirst = entered;
+    pinMode = 'set2';
+    setTimeout(() => {
+      pinBuffer = '';
+      updatePinDots();
+      document.getElementById('pinTitle').textContent = 'تأكيد الرمز السري';
+      document.getElementById('pinHint').textContent = 'أعد إدخال نفس الـ 4 أرقام';
+    }, 180);
+    return;
+  }
+
+  if (pinMode === 'set2') {
+    if (entered === pinTempFirst) {
+      state.pinCode = '';
+      state.pinHash = await hashPin(entered, state.deviceId);
+      await saveState();
+      document.getElementById('pinScreen').classList.add('hidden');
+      pinBuffer = ''; pinTempFirst = '';
+      showToast('تم تفعيل القفل بنجاح 🔒');
+      openOtherSettings();
     } else {
-      pinFailCount++;
-      if (pinFailCount >= 5) { pinLockUntil = Date.now() + 30000; pinFailCount = 0; document.getElementById('pinHint').textContent = 'محاولات خاطئة، انتظر 30 ثانية'; }
-      else { document.getElementById('pinHint').textContent = `الرمز غير صحيح (${pinFailCount}/5)`; }
-      setTimeout(() => { pinBuffer = ''; updatePinDots(); }, 350);
+      pinMode = 'set1'; pinTempFirst = '';
+      document.getElementById('pinTitle').textContent = 'تعيين رمز سري جديد';
+      triggerPinError('الرمزان غير متطابقين، حاول مجدداً');
+    }
+    return;
+  }
+
+  const matched = (await hashPin(entered, state.deviceId)) === state.pinHash;
+  if (pinMode === 'verify_disable') {
+    if (matched) {
+      state.pinCode = ''; state.pinHash = ''; state.biometricEnabled = false; state.biometricCredId = '';
+      await saveState();
+      document.getElementById('pinScreen').classList.add('hidden');
+      pinBuffer = '';
+      showToast('تم إلغاء القفل والبصمة');
+      openOtherSettings();
+    } else {
+      triggerPinError('الرمز الحالي غير صحيح');
+    }
+    return;
+  }
+
+  if (matched) {
+    pinFailCount = 0;
+    document.getElementById('pinBadgeIcon').textContent = '🔓';
+    setTimeout(() => {
+      document.getElementById('pinScreen').classList.add('hidden');
+      pinBuffer = ''; updatePinDots();
+    }, 140);
+  } else {
+    pinFailCount++;
+    if (pinFailCount >= 5) {
+      pinLockUntil = Date.now() + 30000; pinFailCount = 0;
+      triggerPinError('محاولات خاطئة، انتظر 30 ثانية');
+    } else {
+      triggerPinError(`الرمز غير صحيح (${pinFailCount}/5)`);
     }
   }
 };
-window.pinDel = () => { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); };
-function updatePinDots() { document.querySelectorAll('#pinDots .pin-dot').forEach((el, i) => el.classList.toggle('filled', i < pinBuffer.length)); }
+
+window.pinDel = () => {
+  if (navigator.vibrate) navigator.vibrate(10);
+  pinBuffer = pinBuffer.slice(0, -1);
+  updatePinDots();
+};
+function updatePinDots() {
+  document.querySelectorAll('#pinDots .pin-dot').forEach((el, i) => el.classList.toggle('filled', i < pinBuffer.length));
+}
+
+window.configurePin = () => {
+  if (state.pinHash) openPinLock('verify_disable');
+  else openPinLock('set1');
+};
 
 window.toggleBiometric = async () => {
-  if (state.biometricEnabled) { state.biometricEnabled = false; state.biometricCredId = ''; await saveState(); showToast('تم إيقاف البصمة'); openOtherSettings(); return; }
-  if (!state.pinHash) return showToast('فعّل الرمز السري (4 أرقام) أولاً');
-  if (!window.PublicKeyCredential || !navigator.credentials) return showToast('جهازك لا يدعم البصمة');
+  if (state.biometricEnabled) {
+    state.biometricEnabled = false; state.biometricCredId = '';
+    await saveState(); showToast('تم إيقاف البصمة'); openOtherSettings(); return;
+  }
+  if (!state.pinHash) { showToast('عيّن رمزاً سرياً أولاً'); openPinLock('set1'); return; }
+  if (!window.PublicKeyCredential || !navigator.credentials) return showToast('جهازك لا يدعم البصمة في المتصفح');
   try {
     const cred = await navigator.credentials.create({
       publicKey: {
-        challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'لك وعليك', id: location.hostname },
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: { name: 'لك وعليك', id: location.hostname },
         user: { id: new TextEncoder().encode(state.deviceId), name: state.userName || state.deviceId, displayName: state.userName || 'مستخدم' },
         pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 60000
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+        timeout: 60000
       }
     });
-    if (cred && cred.rawId) { state.biometricCredId = bufToB64(cred.rawId); state.biometricEnabled = true; await saveState(); showToast('تم تفعيل البصمة بنجاح 👆'); openOtherSettings(); }
-  } catch (e) { showToast('تعذر تفعيل البصمة'); }
+    if (cred && cred.rawId) {
+      state.biometricCredId = bufToB64(cred.rawId);
+      state.biometricEnabled = true;
+      await saveState(); showToast('تم تفعيل البصمة بنجاح 👆'); openOtherSettings();
+    }
+  } catch (e) { showToast('تعذر تفعيل البصمة، جرّب مرة أخرى'); }
 };
-window.unlockWithBiometric = async () => {
+
+window.unlockWithBiometric = async (silent = false) => {
   if (!state.biometricEnabled || !state.biometricCredId) return;
   try {
     const assertion = await navigator.credentials.get({
-      publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rpId: location.hostname, allowCredentials: [{ id: b64ToBuf(state.biometricCredId), type: 'public-key', transports: ['internal'] }], userVerification: 'required', timeout: 60000 }
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rpId: location.hostname,
+        allowCredentials: [{ id: b64ToBuf(state.biometricCredId), type: 'public-key', transports: ['internal'] }],
+        userVerification: 'required', timeout: 60000
+      }
     });
-    if (assertion) { pinFailCount = 0; document.getElementById('pinScreen').classList.add('hidden'); pinBuffer = ''; updatePinDots(); }
-  } catch (e) { showToast('استخدم الرمز السري'); }
+    if (assertion) {
+      pinFailCount = 0;
+      document.getElementById('pinBadgeIcon').textContent = '🔓';
+      document.getElementById('pinScreen').classList.add('hidden');
+      pinBuffer = ''; updatePinDots();
+    }
+  } catch (e) { if (!silent) showToast('اضغط «الدخول بالرمز السري» بالأسفل'); }
 };
 
 window.syncCloudStatus = async (notify = false) => {
@@ -2197,7 +2427,7 @@ window.openOtherSettings = () => {
     <h2>إعدادات أخرى <button class="icon-btn" onclick="openSettings()">❮</button></h2>
     <div class="switch-row"><span>إظهار البيانات الشخصية بالطباعة</span><input type="checkbox" ${state.printShowInfo ? 'checked' : ''} onchange="toggleBool('printShowInfo', this.checked)" style="width:20px;height:20px;" /></div>
     <div class="switch-row"><span>الدخول بالبصمة / بصمة الوجه</span><button class="btn-sec" style="padding:6px 12px;font-size:12px;" onclick="toggleBiometric()">${state.biometricEnabled ? 'مفعّل ✅' : 'تفعيل'}</button></div>
-    <div class="switch-row"><span>قفل برمز سري (PIN)</span><button class="btn-sec" style="padding:6px 12px;font-size:12px;" onclick="configurePin()">${state.pinHash ? 'تعديل / إلغاء' : 'تفعيل'}</button></div>
+    <div class="switch-row"><span>قفل برمز سري (PIN)</span><button class="btn-sec" style="padding:6px 12px;font-size:12px;" onclick="configurePin()">${state.pinHash ? 'إلغاء القفل' : 'تفعيل'}</button></div>
     <div class="switch-row"><span>ترتيب التاريخ تصاعدياً</span><input type="checkbox" ${state.dateAscDefault ? 'checked' : ''} onchange="toggleBool('dateAscDefault', this.checked)" style="width:20px;height:20px;" /></div>
     <div class="switch-row"><span>البحث بجميع العملات والتصنيفات</span><input type="checkbox" ${state.globalSearch ? 'checked' : ''} onchange="toggleBool('globalSearch', this.checked)" style="width:20px;height:20px;" /></div>
     <div class="switch-row"><span>إخفاء الحسابات الصفرية</span><input type="checkbox" ${state.hideZeroAccounts ? 'checked' : ''} onchange="toggleBool('hideZeroAccounts', this.checked)" style="width:20px;height:20px;" /></div>
@@ -2209,14 +2439,6 @@ window.openOtherSettings = () => {
 window.toggleBool = async (key, val) => { state[key] = Boolean(val); await saveState(); renderHome(); };
 window.saveFooterNote = async (val) => { state.printFooterNote = val.trim().slice(0, 200); await saveState(); showToast('تم الحفظ'); };
 
-window.configurePin = async () => {
-  const val = prompt('أدخل رمزاً من 4 أرقام لقفل التطبيق (أو فارغاً للإلغاء):', '');
-  if (val === null) return;
-  const clean = val.trim();
-  if (clean === '') { state.pinCode = ''; state.pinHash = ''; state.biometricEnabled = false; state.biometricCredId = ''; await saveState(); showToast('تم إلغاء القفل'); openOtherSettings(); }
-  else if (/^\d{4}$/.test(clean)) { state.pinCode = ''; state.pinHash = await hashPin(clean, state.deviceId); await saveState(); showToast('تم تفعيل القفل 🔒'); openOtherSettings(); }
-  else showToast('أدخل 4 أرقام إنجليزية فقط');
-};
 window.addCustomCurrency = async () => { const n = prompt('اسم العملة الجديدة:'); if (n && n.trim()) { state.currencies.push({ code: 'C' + Date.now().toString().slice(-4), name: n.trim().slice(0, 30) }); await saveState(); renderHome(); showToast('تمت الإضافة'); } };
 window.addCustomCategory = async () => { const n = prompt('اسم التصنيف الجديد:'); if (n && n.trim()) { state.categories.push({ id: 'cat_' + Date.now(), name: n.trim().slice(0, 40) }); await saveState(); showToast('تمت الإضافة'); } };
 
