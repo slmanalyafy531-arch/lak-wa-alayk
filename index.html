@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://accounts.google.com; frame-src https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.gstatic.com https://accounts.google.com; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://accounts.google.com; frame-src https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.gstatic.com https://accounts.google.com https://*.workers.dev; object-src 'none'; base-uri 'self';" />
   <title>لك وعليك</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -14,7 +14,7 @@
   <link rel="icon" type="image/jpeg" href="./D0E29A03-DAD3-4AD6-8247-F2032EAB8E8B.jpeg" />
   <link rel="apple-touch-icon" href="./D0E29A03-DAD3-4AD6-8247-F2032EAB8E8B.jpeg" />
   <meta property="og:title" content="لك وعليك - إدارة الحسابات والديون" />
-  <meta property="og:description" content="تطبيق محاسبي سريع وآمن لإدارة حسابات العملاء والموردين وكشوفات PDF وWord وExcel." />
+  <meta property="og:description" content="تطبيق محاسبي سريع وآمن لإدارة حسابات العملاء والموردين وكشوفات PDF وWord وExcel والفواتير الذكية." />
   <meta property="og:image" content="https://slmanalyafy531-arch.github.io/lak-wa-alayk/D0E29A03-DAD3-4AD6-8247-F2032EAB8E8B.jpeg" />
   <meta property="og:type" content="website" />
   <style>
@@ -153,6 +153,23 @@
     .badge-excel { background: #1d6f42; color: #fff; font-size: 12px; font-weight: 800; padding: 5px 7px; border-radius: 7px; border: none; cursor: pointer; }
     .badge-pdf { background: #d93025; color: #fff; font-size: 12px; font-weight: 800; padding: 5px 7px; border-radius: 7px; border: none; cursor: pointer; }
 
+    /* الفاتورة الذكية */
+    .ai-scan-btn {
+      width: 100%; margin-top: 8px; padding: 11px 12px; border-radius: 11px; border: none;
+      background: linear-gradient(135deg, #7c3aed, #2563EB); color: #fff;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 4px 12px rgba(124,58,237,0.28);
+    }
+    .ai-scan-btn:disabled { opacity: 0.65; cursor: wait; }
+    .ai-scan-btn.locked { background: linear-gradient(135deg, #475569, #334155); box-shadow: none; }
+    .inv-box { margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: var(--bg); }
+    .inv-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 800; color: var(--primary); }
+    .inv-row { display: grid; grid-template-columns: 1fr 56px 72px 28px; gap: 5px; margin-bottom: 6px; align-items: center; }
+    .inv-row input { padding: 7px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12.5px; width: 100%; }
+    .inv-del { background: rgba(220,38,38,0.12); color: var(--red); border: none; border-radius: 8px; height: 32px; font-weight: 800; cursor: pointer; }
+    .inv-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 13px; font-weight: 800; }
+
     .overlay { position: fixed; inset: 0; background: rgba(2,6,23,0.55); z-index: 50; display: none; backdrop-filter: blur(2px); }
     .overlay.show { display: flex; }
     .drawer { width: 80%; max-width: 315px; background: var(--card); height: 100%; padding: calc(16px + var(--safe-top)) 12px calc(16px + var(--safe-bottom)); overflow-y: auto; display: flex; flex-direction: column; gap: 2px; box-shadow: -6px 0 24px rgba(0,0,0,0.22); }
@@ -174,14 +191,11 @@
     .pill-btn { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14.5px; font-weight: 700; text-align: right; cursor: pointer; }
     .pill-btn.active { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
     .img-preview { width: 100%; max-height: 210px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; background: var(--bg); cursor: zoom-in; }
-    .photo-badge { background: none; border: none; font-size: 18px; cursor: pointer; padding: 3px 6px; vertical-align: middle; }
+    .photo-badge { background: none; border: none; font-size: 17px; cursor: pointer; padding: 2px 4px; vertical-align: middle; }
     .status-box { padding: 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 14px; text-align: center; line-height: 1.65; }
     .sec-title { font-size: 12px; font-weight: 800; color: var(--muted); background: var(--bg); padding: 6px 10px; border-radius: 8px; margin: 14px 0 8px; }
     .logo-preview { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--bg); }
     .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 4px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 600; }
-    .guide-item { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
-    .guide-item summary { padding: 12px; font-weight: 700; font-size: 14px; background: var(--bg); cursor: pointer; list-style: none; }
-    .guide-item div { padding: 12px; font-size: 13px; line-height: 1.75; color: var(--text); white-space: pre-line; }
 
     .rem-card { padding: 12px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; background: var(--bg); }
     .rem-card.is-due { border-color: #fca5a5; background: rgba(220,38,38,0.06); }
@@ -224,7 +238,7 @@
     .doc-preview-bar { padding: 10px 12px calc(12px + var(--safe-bottom)); background: var(--card); border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
     .share-fab { flex: 1; background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 12px 12px; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 
-    /* شاشة القفل الاحترافية (البصمة المباشرة والرمز السري) */
+    /* شاشة القفل الاحترافية */
     .pin-screen {
       position: fixed; inset: 0; z-index: 250; color: #fff;
       background: radial-gradient(circle at 50% 18%, #1e3a8a 0%, #0A192F 55%, #020617 100%);
@@ -287,7 +301,7 @@
 </head>
 <body>
 
-  <!-- شاشة القفل الاحترافية (البصمة المباشرة والرمز السري) -->
+  <!-- شاشة القفل الاحترافية -->
   <div id="pinScreen" class="pin-screen hidden no-print">
     <div class="pin-top">
       <div class="pin-logo-wrap">
@@ -298,13 +312,11 @@
       <div id="pinHint" class="pin-sub">استخدم البصمة للدخول</div>
     </div>
 
-    <!-- وضع البصمة المباشرة (بدون إظهار أرقام) -->
     <div id="bioOnlyWrap" class="bio-only-wrap hidden">
       <button class="bio-circle-btn" onclick="unlockWithBiometric(false)" title="فتح بالبصمة">👆</button>
       <div class="bio-label">اضغط للفتح ببصمة الوجه أو الإصبع</div>
     </div>
 
-    <!-- وضع لوحة الأرقام -->
     <div id="pinPadWrap" style="display:flex;flex-direction:column;align-items:center;">
       <div class="pin-dots" id="pinDots">
         <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
@@ -434,7 +446,7 @@
     </div>
   </div>
 
-  <!-- عارض صور الفواتير الاحترافي -->
+  <!-- عارض صور الفواتير -->
   <div id="photoViewer" class="photo-viewer hidden no-print">
     <div class="pv-top">
       <button class="pv-btn" onclick="navBack()">❮ رجوع</button>
@@ -454,7 +466,7 @@
     </div>
   </div>
 
-  <!-- شاشة معاينة الكشف الرسمية -->
+  <!-- شاشة معاينة الكشف / الفاتورة الإلكترونية -->
   <div id="docPreviewScreen" class="doc-preview-screen hidden no-print">
     <div class="doc-preview-top">
       <button class="icon-btn" onclick="navBack()">❮</button>
@@ -524,6 +536,8 @@
 const GOOGLE_CLIENT_ID = '979214318565-bn7p5prgmb8v8dc9qt1mrdu39iumbrde.apps.googleusercontent.com';
 const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const GDRIVE_FILE_NAME = 'lak_wa_alayk_backup.json';
+const AI_WORKER_URL = 'https://lak-wa-alayk-ai.salman773979460.workers.dev';
+const AI_FREE_LIMIT = 3;
 
 const firebaseConfig = {
   apiKey: "AIzaSyBuYqkoNWF61R9imYac2oEIvLwUH7Evi90",
@@ -561,7 +575,7 @@ async function ensureFirebase(timeoutMs = 7000) {
   return fbLoading;
 }
 
-const APP_VERSION = '7.2.0';
+const APP_VERSION = '7.3.0';
 const APP_URL = 'https://slmanalyafy531-arch.github.io/lak-wa-alayk/';
 const OLD_LS_KEY = 'lak_wa_alayk_db_v1';
 const FREE_LIMIT = 200;
@@ -714,14 +728,14 @@ window.openGoogleDriveModal = () => {
 function getViralSignature(isHtml = false) {
   if (isSubscriptionActive()) return '';
   if (isHtml) {
-    return `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;text-align:center;font-size:11px;color:#475569;">تم إعداد هذا الكشف عبر تطبيق <b>لك وعليك</b> لإدارة الحسابات والديون — جرّبه مجاناً: <a href="${APP_URL}" style="color:#2563EB;text-decoration:none;direction:ltr;display:inline-block;">${APP_URL}</a></div>`;
+    return `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;text-align:center;font-size:11px;color:#475569;">تم إعداد هذا المستند عبر تطبيق <b>لك وعليك</b> لإدارة الحسابات والديون — جرّبه مجاناً: <a href="${APP_URL}" style="color:#2563EB;text-decoration:none;direction:ltr;display:inline-block;">${APP_URL}</a></div>`;
   }
   return `\n\n──────────\n📊 تم الإرسال عبر تطبيق «لك وعليك» لإدارة الحسابات\nجرّبه مجاناً: ${APP_URL}`;
 }
 
 let state = {
   deviceId: '', userName: '', userPhone: '', subStatus: 'free', expiresAt: null,
-  lastActiveAt: 0, lifetimeTxCount: 0, lastUsagePingAt: 0, lastReportedTxCount: -1, lastReportedVersion: '',
+  lastActiveAt: 0, lifetimeTxCount: 0, aiUsedCount: 0, lastUsagePingAt: 0, lastReportedTxCount: -1, lastReportedVersion: '',
   gdriveLinked: false, gdriveLastSync: 0,
   pinCode: '', pinHash: '', biometricEnabled: false, biometricCredId: '',
   dark: false, privacy: false, sortMode: 'recent',
@@ -745,7 +759,10 @@ let state = {
 
 let currentAccId = null;
 let currentDocMode = 'image';
+let currentDocType = 'statement'; // statement | invoice
+let currentInvoiceTxId = null;
 let tempImageData = null;
+let tempInvoiceItems = [];
 let pinBuffer = '', pinFailCount = 0, pinLockUntil = 0;
 let pinMode = 'unlock', pinTempFirst = '', lastHiddenAt = 0;
 let stmtSortCol = 'date', stmtSortAsc = false;
@@ -1035,6 +1052,7 @@ async function idbSet(key, val) {
 const toMinor = (v) => Math.round((parseFloat(v) || 0) * 100);
 const fromMinor = (m) => (m / 100);
 const fmtRaw = (m) => Math.abs(fromMinor(m)).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const fmtNum = (n) => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const fmt = (m) => state.privacy ? '••••' : fmtRaw(m);
 
 function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -1055,6 +1073,8 @@ function isSubscriptionActive() {
 function isSubscriptionExpired() { return state.subStatus === 'approved' && state.expiresAt && safeNow() >= state.expiresAt; }
 function getUsedTxCount() { return Math.max(state.lifetimeTxCount || 0, state.transactions.length); }
 function getRemainingFreeTx() { return Math.max(0, FREE_LIMIT - getUsedTxCount()); }
+function getAiRemaining() { return Math.max(0, AI_FREE_LIMIT - (state.aiUsedCount || 0)); }
+function canUseAiScan() { return isSubscriptionActive() || getAiRemaining() > 0; }
 function getManagerWaUrl(customMsg) { return `https://wa.me/${normalizeWaPhone(state.supportPhone)}?text=${encodeURIComponent(customMsg)}`; }
 function isWriteAllowed() {
   if (isSubscriptionActive()) return true;
@@ -1079,13 +1099,14 @@ function openNearLimitNotice(remaining) {
 }
 
 function openLimitLockedModal(reason = 'limit') {
-  const waUrl = getManagerWaUrl(`السلام عليكم مدير نظام تطبيق (لك وعليك)، تم استهلاك الفترة المجانية وأرغب في الاشتراك وتفعيل التطبيق.\nمعرف الجهاز: ${state.deviceId}\nالاسم: ${state.userName || '-'}\nالجوال: ${state.userPhone || '-'}`);
+  const isAi = reason === 'ai_limit';
+  const waUrl = getManagerWaUrl(`السلام عليكم مدير نظام تطبيق (لك وعليك)، ${isAi ? 'انتهت محاولاتي المجانية لخدمة قراءة الفواتير الذكية وأرغب في الاشتراك لتفعيلها' : 'تم استهلاك الفترة المجانية وأرغب في الاشتراك وتفعيل التطبيق'}.\nمعرف الجهاز: ${state.deviceId}\nالاسم: ${state.userName || '-'}\nالجوال: ${state.userPhone || '-'}`);
   const phoneDisp = normalizeWaPhone(state.supportPhone);
   showModal(`
-    <h2>${reason === 'expired' ? '🔒 انتهت مدة اشتراكك' : '🔒 تم استهلاك الفترة المجانية'} <button class="icon-btn" onclick="navBack()">✕</button></h2>
+    <h2>${isAi ? '✨ انتهت المحاولات المجانية للفاتورة الذكية' : (reason === 'expired' ? '🔒 انتهت مدة اشتراكك' : '🔒 تم استهلاك الفترة المجانية')} <button class="icon-btn" onclick="navBack()">✕</button></h2>
     <div class="status-box" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;">
-      <div style="font-size:15px;font-weight:800;margin-bottom:6px;">للتجديد يرجى التواصل مع مدير النظام</div>
-      <div style="font-size:13.5px;">يمكنك تصفح حسابات العملاء فقط حتى يتم التجديد وموافقة مدير النظام.</div>
+      <div style="font-size:15px;font-weight:800;margin-bottom:6px;">${isAi ? 'اشترك الآن لفتح قراءة الفواتير الذكية بلا حدود' : 'للتجديد يرجى التواصل مع مدير النظام'}</div>
+      <div style="font-size:13.5px;">${isAi ? 'استهلكت الـ 3 محاولات المجانية. بمجرد الاشتراك وتفعيل حسابك، تُفتح الخدمة تلقائياً.' : 'يمكنك تصفح حسابات العملاء فقط حتى يتم التجديد وموافقة مدير النظام.'}</div>
       ${phoneDisp ? `<div style="margin-top:10px;font-size:15px;font-weight:800;direction:ltr;">📞 +${escapeHtml(phoneDisp)}</div>` : ''}
       <div style="font-size:12px;margin-top:4px;opacity:0.85;">معرف الجهاز: <b>${escapeHtml(state.deviceId)}</b></div>
     </div>
@@ -1126,6 +1147,7 @@ async function loadState() {
   if (!state.deviceId) state.deviceId = genDeviceId();
   if (!['recent', 'balance', 'name'].includes(state.sortMode)) state.sortMode = 'recent';
   state.lifetimeTxCount = Math.max(state.lifetimeTxCount || 0, state.transactions.length);
+  state.aiUsedCount = Math.max(0, parseInt(state.aiUsedCount, 10) || 0);
 
   if (state.pinCode && !state.pinHash) {
     state.pinHash = await hashPin(state.pinCode, state.deviceId);
@@ -1164,7 +1186,14 @@ async function reportDeviceUsage(force = false) {
   const stale = !state.lastUsagePingAt || (Date.now() - state.lastUsagePingAt) >= SIX_HOURS;
   if (!force && cloudDocExists && !changed && !stale) return;
   try {
-    const payload = { deviceId: state.deviceId, txCount: used, platform: detectPlatform(), appVersion: APP_VERSION, lastSeenAt: f.serverTimestamp() };
+    const payload = {
+      deviceId: state.deviceId,
+      txCount: used,
+      aiUsedCount: state.aiUsedCount || 0,
+      platform: detectPlatform(),
+      appVersion: APP_VERSION,
+      lastSeenAt: f.serverTimestamp()
+    };
     if (!cloudDocExists) { payload.status = state.subStatus === 'pending' ? 'pending' : 'free'; payload.expiresAt = null; payload.firstSeenAt = f.serverTimestamp(); }
     await f.setDoc(f.doc(f.db, 'devices', state.deviceId), payload, { merge: true });
     cloudDocExists = true; state.lastUsagePingAt = Date.now(); state.lastReportedTxCount = used; state.lastReportedVersion = APP_VERSION;
@@ -1277,10 +1306,264 @@ function initPhotoViewerGestures() {
   }, { passive: true });
 }
 
+/* ==================== محرك الفاتورة الذكية ==================== */
+function renderInvoiceEditor() {
+  const box = document.getElementById('invoiceTableBox');
+  if (!box) return;
+  if (!tempInvoiceItems.length) {
+    box.innerHTML = `<button type="button" class="btn-sec" style="width:100%;margin-top:8px;font-size:13px;" onclick="addInvoiceRow()">🧾 إضافة جدول أصناف إلكتروني (يدوياً)</button>`;
+    return;
+  }
+  const total = tempInvoiceItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
+  const rows = tempInvoiceItems.map((it, idx) => `
+    <div class="inv-row">
+      <input type="text" value="${escapeHtml(it.name)}" placeholder="الصنف" oninput="updateInvoiceRow(${idx},'name',this.value)" />
+      <input type="number" step="0.01" inputmode="decimal" value="${it.qty}" placeholder="الكمية" oninput="updateInvoiceRow(${idx},'qty',this.value)" />
+      <input type="number" step="0.01" inputmode="decimal" value="${it.price}" placeholder="السعر" oninput="updateInvoiceRow(${idx},'price',this.value)" />
+      <button type="button" class="inv-del" onclick="removeInvoiceRow(${idx})">✕</button>
+    </div>
+  `).join('');
+  box.innerHTML = `
+    <div class="inv-box">
+      <div class="inv-head">
+        <span>🧾 جدول الفاتورة الإلكتروني (${tempInvoiceItems.length} صنف)</span>
+        <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11.5px;" onclick="addInvoiceRow()">+ صنف</button>
+      </div>
+      <div class="inv-row" style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px;">
+        <span>الصنف</span><span>الكمية</span><span>السعر</span><span></span>
+      </div>
+      ${rows}
+      <div class="inv-foot">
+        <span>الإجمالي المحسوب: <b style="color:var(--green);direction:ltr;display:inline-block;">${fmtNum(total)}</b></span>
+        <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11.5px;color:var(--primary);" onclick="applyInvoiceTotalToAmount()">تطبيق في المبلغ</button>
+      </div>
+    </div>
+  `;
+}
+
+window.addInvoiceRow = () => {
+  tempInvoiceItems.push({ name: '', qty: 1, price: 0 });
+  renderInvoiceEditor();
+};
+window.removeInvoiceRow = (idx) => {
+  tempInvoiceItems.splice(idx, 1);
+  renderInvoiceEditor();
+  applyInvoiceTotalToAmount(true);
+};
+window.updateInvoiceRow = (idx, field, val) => {
+  if (!tempInvoiceItems[idx]) return;
+  if (field === 'name') tempInvoiceItems[idx].name = String(val).slice(0, 80);
+  else tempInvoiceItems[idx][field] = Math.max(0, parseFloat(val) || 0);
+  const total = tempInvoiceItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
+  const footB = document.querySelector('#invoiceTableBox .inv-foot b');
+  if (footB) footB.textContent = fmtNum(total);
+  applyInvoiceTotalToAmount(true);
+};
+window.applyInvoiceTotalToAmount = (silent = false) => {
+  const total = tempInvoiceItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
+  const amtEl = document.getElementById('txAmount') || document.getElementById('edAmount');
+  if (amtEl && total > 0) amtEl.value = Math.round(total * 100) / 100;
+  if (!silent) showToast('تم تحديث المبلغ بالإجمالي المحسوب ✅');
+};
+
+window.scanInvoiceWithAI = async () => {
+  if (!isSafeImg(tempImageData)) return showToast('أرفق صورة الفاتورة أولاً');
+  if (!canUseAiScan()) { openLimitLockedModal('ai_limit'); return; }
+  if (!navigator.onLine) return showToast('قراءة الفاتورة ذكياً تحتاج اتصالاً بالإنترنت');
+
+  const btn = document.getElementById('aiScanBtn');
+  if (btn) { btn.disabled = true; btn.innerHTML = '⏳ جاري قراءة الفاتورة وحساب الإجمالي...'; }
+
+  try {
+    const commaIdx = tempImageData.indexOf(',');
+    const header = tempImageData.slice(0, commaIdx);
+    const base64 = tempImageData.slice(commaIdx + 1);
+    const mimeMatch = header.match(/data:(image\/[a-zA-Z0-9+.-]+);base64/);
+    const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+
+    const res = await fetch(AI_WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageBase64: base64, mimeType })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'تعذر قراءة الفاتورة');
+
+    if (!Array.isArray(data.items) || !data.items.length) {
+      showToast('لم يتم العثور على أصناف واضحة في الصورة، جرّب صورة أوضح');
+      updatePreviewUI();
+      return;
+    }
+
+    tempInvoiceItems = data.items.map(it => ({
+      name: String(it.name || 'صنف').slice(0, 80),
+      qty: Math.max(0.01, Number(it.qty) || 1),
+      price: Math.max(0, Number(it.price) || 0)
+    }));
+
+    const noteEl = document.getElementById('txNote') || document.getElementById('edNote');
+    if (noteEl && !noteEl.value.trim() && data.note) noteEl.value = data.note;
+
+    renderInvoiceEditor();
+    applyInvoiceTotalToAmount(true);
+
+    if (!isSubscriptionActive()) {
+      state.aiUsedCount = (state.aiUsedCount || 0) + 1;
+      await saveState();
+      reportDeviceUsage(true);
+    }
+
+    updatePreviewUI();
+    showToast(`تمت قراءة ${tempInvoiceItems.length} صنف وحساب الإجمالي بنجاح ✨`);
+  } catch (err) {
+    showToast(err.message || 'تعذر تحليل الفاتورة، حاول مجدداً');
+    updatePreviewUI();
+  }
+};
+
+function getInvoiceData(txId) {
+  const tx = state.transactions.find(t => t.id === txId);
+  if (!tx || !Array.isArray(tx.invoiceItems) || !tx.invoiceItems.length) return null;
+  const acc = state.accounts.find(a => a.id === tx.accId);
+  return { tx, acc, items: tx.invoiceItems };
+}
+
+function buildDigitalInvoiceHTML(txId, isExcel = false) {
+  const data = getInvoiceData(txId); if (!data) return '';
+  const { tx, acc, items } = data;
+  const currName = acc ? getCurrName(acc.curr) : '';
+  const day = String(tx.date || '').slice(0, 10);
+  const cell = (v) => escapeHtml(isExcel ? safeExcelCell(v) : v);
+  const total = items.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
+
+  const headerRows = state.printShowInfo ? `
+    <tr><td colspan="4" style="border:1px solid #333;padding:10px 12px;background:#fff;">
+      <table width="100%" style="border-collapse:collapse;border:none;"><tr>
+        <td style="border:none;text-align:right;vertical-align:middle;width:45%;font-size:13px;line-height:1.6;">
+          <div style="font-weight:bold;font-size:15px;">${cell(state.businessName)}</div>
+          ${state.businessAddress ? `<div>${cell(state.businessAddress)}</div>` : ''}
+          ${state.businessPhone ? `<div style="direction:ltr;text-align:right;font-weight:bold;">${cell(state.businessPhone)}</div>` : ''}
+        </td>
+        <td style="border:none;text-align:center;vertical-align:middle;width:20%;">
+          ${(!isExcel && isSafeImg(state.businessLogo)) ? `<img src="${state.businessLogo}" width="60" height="60" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid #2563EB;" />` : ''}
+        </td>
+        <td style="border:none;text-align:left;vertical-align:middle;width:35%;font-size:12px;color:#555;"><div>التاريخ: ${escapeHtml(day)}</div></td>
+      </tr></table>
+    </td></tr>` : '';
+
+  const rowsHtml = items.map(it => {
+    const lineTotal = (Number(it.qty) || 0) * (Number(it.price) || 0);
+    return `<tr>
+      <td style="border:1px solid #444;padding:7px 8px;text-align:right;">${cell(it.name || '-')}</td>
+      <td style="border:1px solid #444;padding:7px 8px;text-align:center;direction:ltr;">${fmtNum(it.qty)}</td>
+      <td style="border:1px solid #444;padding:7px 8px;text-align:center;direction:ltr;">${fmtNum(it.price)}</td>
+      <td style="border:1px solid #444;padding:7px 8px;text-align:center;font-weight:bold;direction:ltr;">${fmtNum(lineTotal)}</td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <table dir="rtl" width="100%" style="width:100%;border-collapse:collapse;font-family:Tahoma,Arial,sans-serif;font-size:13px;color:#000;background:#fff;">
+      ${headerRows}
+      <tr><td colspan="4" style="border:1px solid #333;padding:8px;text-align:center;font-weight:bold;font-size:14px;background:#f8fafc;">فاتورة إلكترونية — ${cell(acc ? acc.name : '')} (${cell(currName)})</td></tr>
+      ${tx.note ? `<tr><td colspan="4" style="border:1px solid #333;padding:6px 8px;text-align:right;font-size:12px;color:#334155;">البيان: ${cell(tx.note)}</td></tr>` : ''}
+      <tr style="background:#e5e7eb;font-weight:bold;">
+        <th style="border:1px solid #333;padding:8px;text-align:right;width:46%;">الصنف</th>
+        <th style="border:1px solid #333;padding:8px;width:16%;">الكمية</th>
+        <th style="border:1px solid #333;padding:8px;width:19%;">السعر</th>
+        <th style="border:1px solid #333;padding:8px;width:19%;">الإجمالي</th>
+      </tr>
+      ${rowsHtml}
+      <tr style="font-weight:bold;font-size:14px;background:#f1f5f9;">
+        <td colspan="3" style="border:1px solid #333;padding:9px;text-align:right;">الإجمالي النهائي</td>
+        <td style="border:1px solid #333;padding:9px;text-align:center;direction:ltr;">${fmtNum(total)} ${cell(currName)}</td>
+      </tr>
+    </table>
+    ${state.printFooterNote ? `<div style="margin-top:12px;text-align:center;font-size:12px;color:#444;">${cell(state.printFooterNote)}</div>` : ''}
+    ${getViralSignature(true)}`;
+}
+
+async function buildDigitalInvoicePngFile(txId) {
+  const data = getInvoiceData(txId); if (!data) return null;
+  const { tx, acc, items } = data;
+  const currName = acc ? getCurrName(acc.curr) : '';
+  const day = String(tx.date || '').slice(0, 10);
+  const total = items.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
+
+  const W = 860, pad = 28, rowH = 44, headerH = state.printShowInfo ? 114 : 20, titleH = 52, tblHeadH = 46;
+  const H = pad * 2 + headerH + titleH + tblHeadH + items.length * rowH + 64 + (state.printFooterNote ? 36 : 0) + (!isSubscriptionActive() ? 42 : 0) + 20;
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+  let y = pad;
+
+  if (state.printShowInfo) {
+    ctx.fillStyle = '#0A192F'; ctx.fillRect(pad, y, W - pad * 2, 100);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right'; ctx.font = 'bold 25px Tahoma, Arial, sans-serif';
+    ctx.fillText(state.businessName || 'لك وعليك', W - pad - 18, y + 36);
+    ctx.font = '15px Tahoma, Arial, sans-serif'; ctx.fillStyle = '#cbd5e1';
+    if (state.businessAddress) ctx.fillText(state.businessAddress, W - pad - 18, y + 62);
+    if (state.businessPhone) ctx.fillText(state.businessPhone, W - pad - 18, y + 85);
+    ctx.textAlign = 'left'; ctx.fillText('التاريخ: ' + day, pad + 18, y + 56);
+    y += headerH;
+  }
+
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(pad, y, W - pad * 2, titleH);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(pad, y, W - pad * 2, titleH);
+  ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.font = 'bold 20px Tahoma, Arial, sans-serif';
+  ctx.fillText(`فاتورة إلكترونية — ${acc ? acc.name : ''} (${currName})`, W / 2, y + 33); y += titleH;
+
+  const cols = [{ label: 'الإجمالي', w: 150 }, { label: 'السعر', w: 140 }, { label: 'الكمية', w: 110 }, { label: 'الصنف', w: 404 }];
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(pad, y, W - pad * 2, tblHeadH); ctx.strokeRect(pad, y, W - pad * 2, tblHeadH);
+  let x = pad; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Tahoma, Arial, sans-serif';
+  cols.forEach(c => { ctx.strokeRect(x, y, c.w, tblHeadH); ctx.textAlign = 'center'; ctx.fillText(c.label, x + c.w / 2, y + 29); x += c.w; }); y += tblHeadH;
+
+  items.forEach((it, idx) => {
+    const lineTotal = (Number(it.qty) || 0) * (Number(it.price) || 0);
+    ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc'; ctx.fillRect(pad, y, W - pad * 2, rowH);
+    let cx = pad;
+    const vals = [
+      { txt: fmtNum(lineTotal), bold: true },
+      { txt: fmtNum(it.price), bold: false },
+      { txt: fmtNum(it.qty), bold: false },
+      { txt: String(it.name || '-').slice(0, 42), bold: false }
+    ];
+    vals.forEach((v, i) => {
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.strokeRect(cx, y, cols[i].w, rowH);
+      ctx.fillStyle = '#0f172a'; ctx.font = (v.bold ? 'bold ' : '') + '16px Tahoma, Arial, sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText(v.txt, cx + cols[i].w / 2, y + 28); cx += cols[i].w;
+    });
+    y += rowH;
+  });
+
+  ctx.fillStyle = '#0A192F'; ctx.fillRect(pad, y, W - pad * 2, 52);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 21px Tahoma, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`الإجمالي النهائي: ${fmtNum(total)} ${currName}`, W / 2, y + 33); y += 66;
+
+  if (state.printFooterNote) { ctx.fillStyle = '#334155'; ctx.font = '15px Tahoma, Arial, sans-serif'; ctx.fillText(state.printFooterNote, W / 2, y + 10); y += 34; }
+  if (!isSubscriptionActive()) { ctx.fillStyle = '#2563eb'; ctx.font = 'bold 14px Tahoma, Arial, sans-serif'; ctx.fillText('تم الإعداد عبر تطبيق «لك وعليك» للحسابات — ' + APP_URL, W / 2, y + 12); }
+
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/png', 0.95));
+  return blob ? new File([blob], `فاتورة_${(acc ? acc.name : 'عميل').replace(/[\\/:*?"<>|]/g, '_')}.png`, { type: 'image/png' }) : null;
+}
+
+window.viewDigitalInvoice = (txId) => {
+  const data = getInvoiceData(txId); if (!data) return;
+  currentDocType = 'invoice';
+  currentInvoiceTxId = txId;
+  const html = buildDigitalInvoiceHTML(txId, false);
+  const origBtn = isSafeImg(data.tx.image)
+    ? `<div style="margin-bottom:10px;text-align:center;"><button class="btn-sec" style="font-size:13px;" onclick="viewPhoto('${safeId(txId)}')">🖼️ عرض صورة الفاتورة الأصلية</button></div>`
+    : '';
+  document.getElementById('docPreviewTitle').textContent = `فاتورة إلكترونية — ${data.acc ? data.acc.name : ''}`;
+  document.getElementById('docPaperContent').innerHTML = origBtn + html;
+  document.getElementById('printSheet').innerHTML = html;
+  switchDocMode('image');
+  document.getElementById('docPreviewScreen').classList.remove('hidden');
+  pushNavLayer('docPreview');
+};
+
+/* ==================== شاشة القفل والبصمة ==================== */
 function openPinLock(mode = 'unlock') {
-  pinMode = mode;
-  pinBuffer = '';
-  pinTempFirst = '';
+  pinMode = mode; pinBuffer = ''; pinTempFirst = '';
   const scr = document.getElementById('pinScreen');
   const title = document.getElementById('pinTitle');
   const hint = document.getElementById('pinHint');
@@ -1292,41 +1575,29 @@ function openPinLock(mode = 'unlock') {
   document.getElementById('pinBadgeIcon').textContent = mode === 'unlock' ? '🔒' : '🛡️';
 
   const useBioDirect = (mode === 'unlock' && state.biometricEnabled && state.biometricCredId);
-
   if (useBioDirect) {
     title.textContent = 'لك وعليك';
     hint.textContent = 'التطبيق محمي ببصمة الوجه / الإصبع';
-    bioOnly.classList.remove('hidden');
-    padWrap.classList.add('hidden');
-    switchBtn.classList.remove('hidden');
-    cancelBtn.classList.add('hidden');
+    bioOnly.classList.remove('hidden'); padWrap.classList.add('hidden');
+    switchBtn.classList.remove('hidden'); cancelBtn.classList.add('hidden');
     scr.classList.remove('hidden');
     setTimeout(() => unlockWithBiometric(true), 200);
     return;
   }
 
-  bioOnly.classList.add('hidden');
-  padWrap.classList.remove('hidden');
-  switchBtn.classList.add('hidden');
-
+  bioOnly.classList.add('hidden'); padWrap.classList.remove('hidden'); switchBtn.classList.add('hidden');
   if (mode === 'unlock') {
-    title.textContent = 'لك وعليك';
-    hint.textContent = 'أدخل الرمز السري للمتابعة';
+    title.textContent = 'لك وعليك'; hint.textContent = 'أدخل الرمز السري للمتابعة';
     bioKey.style.visibility = (state.biometricEnabled && state.biometricCredId) ? 'visible' : 'hidden';
     cancelBtn.classList.add('hidden');
   } else if (mode === 'set1') {
-    title.textContent = 'تعيين رمز سري جديد';
-    hint.textContent = 'أدخل 4 أرقام لحماية تطبيقك';
-    bioKey.style.visibility = 'hidden';
-    cancelBtn.classList.remove('hidden');
+    title.textContent = 'تعيين رمز سري جديد'; hint.textContent = 'أدخل 4 أرقام لحماية تطبيقك';
+    bioKey.style.visibility = 'hidden'; cancelBtn.classList.remove('hidden');
   } else if (mode === 'verify_disable') {
-    title.textContent = 'إلغاء القفل';
-    hint.textContent = 'أدخل الرمز السري الحالي للتأكيد';
-    bioKey.style.visibility = 'hidden';
-    cancelBtn.classList.remove('hidden');
+    title.textContent = 'إلغاء القفل'; hint.textContent = 'أدخل الرمز السري الحالي للتأكيد';
+    bioKey.style.visibility = 'hidden'; cancelBtn.classList.remove('hidden');
   }
-  updatePinDots();
-  scr.classList.remove('hidden');
+  updatePinDots(); scr.classList.remove('hidden');
 }
 
 window.showPinPadManually = () => {
@@ -1337,24 +1608,17 @@ window.showPinPadManually = () => {
   document.getElementById('pinHint').textContent = 'أدخل الرمز السري للمتابعة';
   updatePinDots();
 };
-
-window.cancelPinFlow = () => {
-  pinBuffer = '';
-  pinTempFirst = '';
-  document.getElementById('pinScreen').classList.add('hidden');
-};
+window.cancelPinFlow = () => { pinBuffer = ''; pinTempFirst = ''; document.getElementById('pinScreen').classList.add('hidden'); };
 
 function triggerPinError(msg) {
   if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
   const dotsWrap = document.getElementById('pinDots');
   document.querySelectorAll('#pinDots .pin-dot').forEach(el => el.classList.add('error'));
-  dotsWrap.classList.add('shake');
-  document.getElementById('pinHint').textContent = msg;
+  dotsWrap.classList.add('shake'); document.getElementById('pinHint').textContent = msg;
   setTimeout(() => {
     dotsWrap.classList.remove('shake');
     document.querySelectorAll('#pinDots .pin-dot').forEach(el => el.classList.remove('error'));
-    pinBuffer = '';
-    updatePinDots();
+    pinBuffer = ''; updatePinDots();
   }, 420);
 }
 
@@ -1365,33 +1629,24 @@ window.pinPress = async (d) => {
   }
   if (pinBuffer.length >= 4) return;
   if (navigator.vibrate) navigator.vibrate(12);
-  pinBuffer += d;
-  updatePinDots();
-
+  pinBuffer += d; updatePinDots();
   if (pinBuffer.length < 4) return;
   const entered = pinBuffer;
 
   if (pinMode === 'set1') {
-    pinTempFirst = entered;
-    pinMode = 'set2';
+    pinTempFirst = entered; pinMode = 'set2';
     setTimeout(() => {
-      pinBuffer = '';
-      updatePinDots();
+      pinBuffer = ''; updatePinDots();
       document.getElementById('pinTitle').textContent = 'تأكيد الرمز السري';
       document.getElementById('pinHint').textContent = 'أعد إدخال نفس الـ 4 أرقام';
     }, 180);
     return;
   }
-
   if (pinMode === 'set2') {
     if (entered === pinTempFirst) {
-      state.pinCode = '';
-      state.pinHash = await hashPin(entered, state.deviceId);
-      await saveState();
-      document.getElementById('pinScreen').classList.add('hidden');
-      pinBuffer = ''; pinTempFirst = '';
-      showToast('تم تفعيل القفل بنجاح 🔒');
-      openOtherSettings();
+      state.pinCode = ''; state.pinHash = await hashPin(entered, state.deviceId);
+      await saveState(); document.getElementById('pinScreen').classList.add('hidden');
+      pinBuffer = ''; pinTempFirst = ''; showToast('تم تفعيل القفل بنجاح 🔒'); openOtherSettings();
     } else {
       pinMode = 'set1'; pinTempFirst = '';
       document.getElementById('pinTitle').textContent = 'تعيين رمز سري جديد';
@@ -1404,54 +1659,28 @@ window.pinPress = async (d) => {
   if (pinMode === 'verify_disable') {
     if (matched) {
       state.pinCode = ''; state.pinHash = ''; state.biometricEnabled = false; state.biometricCredId = '';
-      await saveState();
-      document.getElementById('pinScreen').classList.add('hidden');
-      pinBuffer = '';
-      showToast('تم إلغاء القفل والبصمة');
-      openOtherSettings();
-    } else {
-      triggerPinError('الرمز الحالي غير صحيح');
-    }
+      await saveState(); document.getElementById('pinScreen').classList.add('hidden');
+      pinBuffer = ''; showToast('تم إلغاء القفل والبصمة'); openOtherSettings();
+    } else triggerPinError('الرمز الحالي غير صحيح');
     return;
   }
 
   if (matched) {
-    pinFailCount = 0;
-    document.getElementById('pinBadgeIcon').textContent = '🔓';
-    setTimeout(() => {
-      document.getElementById('pinScreen').classList.add('hidden');
-      pinBuffer = ''; updatePinDots();
-    }, 140);
+    pinFailCount = 0; document.getElementById('pinBadgeIcon').textContent = '🔓';
+    setTimeout(() => { document.getElementById('pinScreen').classList.add('hidden'); pinBuffer = ''; updatePinDots(); }, 140);
   } else {
     pinFailCount++;
-    if (pinFailCount >= 5) {
-      pinLockUntil = Date.now() + 30000; pinFailCount = 0;
-      triggerPinError('محاولات خاطئة، انتظر 30 ثانية');
-    } else {
-      triggerPinError(`الرمز غير صحيح (${pinFailCount}/5)`);
-    }
+    if (pinFailCount >= 5) { pinLockUntil = Date.now() + 30000; pinFailCount = 0; triggerPinError('محاولات خاطئة، انتظر 30 ثانية'); }
+    else triggerPinError(`الرمز غير صحيح (${pinFailCount}/5)`);
   }
 };
 
-window.pinDel = () => {
-  if (navigator.vibrate) navigator.vibrate(10);
-  pinBuffer = pinBuffer.slice(0, -1);
-  updatePinDots();
-};
-function updatePinDots() {
-  document.querySelectorAll('#pinDots .pin-dot').forEach((el, i) => el.classList.toggle('filled', i < pinBuffer.length));
-}
-
-window.configurePin = () => {
-  if (state.pinHash) openPinLock('verify_disable');
-  else openPinLock('set1');
-};
+window.pinDel = () => { if (navigator.vibrate) navigator.vibrate(10); pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); };
+function updatePinDots() { document.querySelectorAll('#pinDots .pin-dot').forEach((el, i) => el.classList.toggle('filled', i < pinBuffer.length)); }
+window.configurePin = () => { if (state.pinHash) openPinLock('verify_disable'); else openPinLock('set1'); };
 
 window.toggleBiometric = async () => {
-  if (state.biometricEnabled) {
-    state.biometricEnabled = false; state.biometricCredId = '';
-    await saveState(); showToast('تم إيقاف البصمة'); openOtherSettings(); return;
-  }
+  if (state.biometricEnabled) { state.biometricEnabled = false; state.biometricCredId = ''; await saveState(); showToast('تم إيقاف البصمة'); openOtherSettings(); return; }
   if (!state.pinHash) { showToast('عيّن رمزاً سرياً أولاً'); openPinLock('set1'); return; }
   if (!window.PublicKeyCredential || !navigator.credentials) return showToast('جهازك لا يدعم البصمة في المتصفح');
   try {
@@ -1465,11 +1694,7 @@ window.toggleBiometric = async () => {
         timeout: 60000
       }
     });
-    if (cred && cred.rawId) {
-      state.biometricCredId = bufToB64(cred.rawId);
-      state.biometricEnabled = true;
-      await saveState(); showToast('تم تفعيل البصمة بنجاح 👆'); openOtherSettings();
-    }
+    if (cred && cred.rawId) { state.biometricCredId = bufToB64(cred.rawId); state.biometricEnabled = true; await saveState(); showToast('تم تفعيل البصمة بنجاح 👆'); openOtherSettings(); }
   } catch (e) { showToast('تعذر تفعيل البصمة، جرّب مرة أخرى'); }
 };
 
@@ -1478,18 +1703,12 @@ window.unlockWithBiometric = async (silent = false) => {
   try {
     const assertion = await navigator.credentials.get({
       publicKey: {
-        challenge: crypto.getRandomValues(new Uint8Array(32)),
-        rpId: location.hostname,
+        challenge: crypto.getRandomValues(new Uint8Array(32)), rpId: location.hostname,
         allowCredentials: [{ id: b64ToBuf(state.biometricCredId), type: 'public-key', transports: ['internal'] }],
         userVerification: 'required', timeout: 60000
       }
     });
-    if (assertion) {
-      pinFailCount = 0;
-      document.getElementById('pinBadgeIcon').textContent = '🔓';
-      document.getElementById('pinScreen').classList.add('hidden');
-      pinBuffer = ''; updatePinDots();
-    }
+    if (assertion) { pinFailCount = 0; document.getElementById('pinBadgeIcon').textContent = '🔓'; document.getElementById('pinScreen').classList.add('hidden'); pinBuffer = ''; updatePinDots(); }
   } catch (e) { if (!silent) showToast('اضغط «الدخول بالرمز السري» بالأسفل'); }
 };
 
@@ -1506,6 +1725,7 @@ window.syncCloudStatus = async (notify = false) => {
       state.subStatus = ['free', 'pending', 'approved', 'rejected'].includes(d.status) ? d.status : 'free';
       state.expiresAt = typeof d.expiresAt === 'number' ? d.expiresAt : null;
       if (typeof d.txCount === 'number' && d.txCount > (state.lifetimeTxCount || 0)) state.lifetimeTxCount = d.txCount;
+      if (typeof d.aiUsedCount === 'number' && d.aiUsedCount > (state.aiUsedCount || 0)) state.aiUsedCount = d.aiUsedCount;
       if (d.name) state.userName = String(d.name).slice(0, 80);
       if (d.phone) state.userPhone = String(d.phone).slice(0, 25);
     } else { cloudDocExists = false; }
@@ -1536,7 +1756,7 @@ function getAccStats(accId) {
 
 window.handleImageFile = (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file || !file.type.startsWith('image/')) return;
-  compressImg(file, 1400, 0.8, (dataUrl) => { tempImageData = dataUrl; updatePreviewUI(); showToast('تم إرفاق صورة الفاتورة'); });
+  compressImg(file, 1400, 0.82, (dataUrl) => { tempImageData = dataUrl; updatePreviewUI(); showToast('تم إرفاق صورة الفاتورة'); });
 };
 window.handleLogoFile = (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file || !file.type.startsWith('image/')) return;
@@ -1558,8 +1778,19 @@ function compressImg(file, maxW, quality, cb) {
 }
 function updatePreviewUI() {
   const box = document.getElementById('imgPreviewBox'); if (!box) return;
-  box.innerHTML = isSafeImg(tempImageData)
-    ? `<img src="${tempImageData}" class="img-preview" onclick="viewTempPhoto()" /><div class="row2" style="margin-top:6px;"><button class="btn-sec" onclick="viewTempPhoto()">🔍 تكبير</button><button class="btn-sec" style="color:var(--red);" onclick="removeTempImg()">🗑️ حذف</button></div>` : '';
+  if (!isSafeImg(tempImageData)) { box.innerHTML = ''; return; }
+  const canScan = canUseAiScan();
+  const rem = getAiRemaining();
+  const aiLabel = isSubscriptionActive()
+    ? '✨ قراءة الفاتورة ذكياً وتحويلها لجدول'
+    : (canScan ? `✨ قراءة الفاتورة ذكياً (متبقي ${rem} مجانية)` : '🔒 انتهت المحاولات المجانية — اشترك للفتح');
+  box.innerHTML = `
+    <img src="${tempImageData}" class="img-preview" onclick="viewTempPhoto()" />
+    <button type="button" id="aiScanBtn" class="ai-scan-btn ${canScan ? '' : 'locked'}" onclick="scanInvoiceWithAI()">${aiLabel}</button>
+    <div class="row2" style="margin-top:6px;">
+      <button type="button" class="btn-sec" onclick="viewTempPhoto()">🔍 تكبير</button>
+      <button type="button" class="btn-sec" style="color:var(--red);" onclick="removeTempImg()">🗑️ حذف</button>
+    </div>`;
 }
 window.removeTempImg = () => { tempImageData = null; updatePreviewUI(); };
 
@@ -1580,8 +1811,7 @@ function updateBellBadge() {
 window.cycleSortMode = async () => {
   const order = ['recent', 'balance', 'name'];
   state.sortMode = order[(order.indexOf(state.sortMode) + 1) % order.length];
-  await saveState();
-  renderHome();
+  await saveState(); renderHome();
   const labels = { recent: 'الترتيب: الأحدث حركة 🕒', balance: 'الترتيب: الأعلى رصيداً 💰', name: 'الترتيب: أبجدياً أ-ي' };
   showToast(labels[state.sortMode]);
 };
@@ -1592,8 +1822,7 @@ window.renderHome = () => {
   const sBtn = document.getElementById('sortChipBtn');
   if (sBtn) sBtn.textContent = sortLabels[state.sortMode] || '🕒 الأحدث';
 
-  updateBellBadge();
-  renderTrialBanner();
+  updateBellBadge(); renderTrialBanner();
 
   let badgeTxt = '';
   if (isSubscriptionActive()) badgeTxt = state.expiresAt ? `مفعل حتى ${new Date(state.expiresAt).toISOString().slice(0,10)} ✅` : `اشتراك دائم ✅`;
@@ -1618,7 +1847,6 @@ window.renderHome = () => {
   });
 
   if (state.hideZeroAccounts && !q) rows = rows.filter(r => r.bal !== 0);
-
   if (state.sortMode === 'name') rows.sort((a, b) => a.acc.name.localeCompare(b.acc.name, 'ar'));
   else if (state.sortMode === 'balance') rows.sort((a, b) => Math.abs(b.bal) - Math.abs(a.bal));
   else rows.sort((a, b) => b.sortTime - a.sortTime);
@@ -1851,11 +2079,12 @@ window.renderStatement = () => {
   const tbody = document.getElementById('stmtBody');
   tbody.innerHTML = sorted.length ? sorted.map(t => {
     const tid = safeId(t.id); const [d, tm] = String(t.date || '').split('T');
-    const photoBtn = isSafeImg(t.image) ? `<button class="photo-badge no-print" onclick="event.stopPropagation();viewPhoto('${tid}')">🖼️</button>` : '';
+    const photoBtn = isSafeImg(t.image) ? `<button class="photo-badge no-print" onclick="event.stopPropagation();viewPhoto('${tid}')" title="صورة الفاتورة">🖼️</button>` : '';
+    const invBtn = (Array.isArray(t.invoiceItems) && t.invoiceItems.length) ? `<button class="photo-badge no-print" onclick="event.stopPropagation();viewDigitalInvoice('${tid}')" title="الفاتورة الإلكترونية">🧾</button>` : '';
     return `<tr onclick="openEditTxModal('${tid}')" style="cursor:pointer;">
       <td>${escapeHtml(d)}<span class="date-sub">${escapeHtml((tm || '').slice(0,5))}</span></td>
       <td style="font-weight:800;color:${t.type === 'credit' ? 'var(--green)' : 'var(--red)'};">${fmt(t.amountMinor)}</td>
-      <td class="note-col">${escapeHtml(t.note || '-')} ${photoBtn}</td>
+      <td class="note-col">${escapeHtml(t.note || '-')} ${photoBtn}${invBtn}</td>
       <td style="font-weight:800;direction:ltr;">${fmt(t.running)} <span class="${t.running >= 0 ? 'tri-up' : 'tri-down'}">${t.running >= 0 ? '▲' : '▼'}</span></td>
     </tr>`;
   }).join('') : `<tr><td colspan="4" style="padding:30px;color:var(--muted);">لا توجد عمليات</td></tr>`;
@@ -1866,6 +2095,7 @@ window.renderStatement = () => {
 
 window.openDocPreview = (mode = 'image') => {
   const data = getStatementData(); if (!data) return;
+  currentDocType = 'statement'; currentInvoiceTxId = null;
   document.getElementById('docPreviewTitle').textContent = `${data.acc.name} (${getCurrName(data.acc.curr)})`;
   document.getElementById('docPaperContent').innerHTML = buildOfficialStatementHTML(false);
   document.getElementById('printSheet').innerHTML = buildOfficialStatementHTML(false);
@@ -1878,29 +2108,29 @@ window.switchDocMode = (mode) => {
   currentDocMode = mode;
   ['Image','Word','Excel','Pdf'].forEach(m => document.getElementById('tab'+m).className = 'doc-tab' + (mode === m.toLowerCase() ? ' active-' + mode : ''));
   const btn = document.getElementById('docSendBtn'), lbl = document.getElementById('docSendLabel');
-  if (mode === 'image') { btn.style.background = '#0A192F'; lbl.textContent = '📤 مشاركة الكشف (واتساب / بلوتوث)'; }
+  if (mode === 'image') { btn.style.background = '#0A192F'; lbl.textContent = currentDocType === 'invoice' ? '📤 مشاركة الفاتورة كصورة' : '📤 مشاركة الكشف (واتساب / بلوتوث)'; }
   else if (mode === 'word') { btn.style.background = '#2b579a'; lbl.textContent = '📘 إرسال ملف وورد'; }
   else if (mode === 'excel') { btn.style.background = '#1d6f42'; lbl.textContent = '📗 إرسال ملف إكسل'; }
   else { btn.style.background = '#d93025'; lbl.textContent = '📄 طباعة / حفظ PDF'; }
 };
 window.sendCurrentDoc = async () => {
-  if (currentDocMode === 'image') await shareStatementImage();
+  if (currentDocMode === 'image') await shareCurrentDocImage();
   else if (currentDocMode === 'word') await exportWord();
   else if (currentDocMode === 'excel') await exportExcel();
   else printStatement();
 };
-window.shareStatementImage = async () => {
-  const file = await buildStatementPngFile(); if (!file) return showToast('تعذر تجهيز صورة الكشف');
-  const data = getStatementData();
+window.shareCurrentDocImage = async () => {
+  const file = currentDocType === 'invoice' ? await buildDigitalInvoicePngFile(currentInvoiceTxId) : await buildStatementPngFile();
+  if (!file) return showToast('تعذر تجهيز الصورة');
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: file.name, text: `كشف حساب: ${data.acc.name}\nالرصيد: ${fmtRaw(data.running)} ${getCurrName(data.acc.curr)}` });
+      await navigator.share({ files: [file], title: file.name });
       return;
     }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   const url = URL.createObjectURL(file); const a = document.createElement('a'); a.href = url; a.download = file.name;
   document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 3000);
-  showToast('تم حفظ صورة الكشف الرسمية ✅');
+  showToast('تم حفظ الصورة الرسمية ✅');
 };
 window.directWaToCustomer = () => {
   const data = getStatementData(); if (!data) return;
@@ -1910,16 +2140,23 @@ window.directWaToCustomer = () => {
   window.open(`https://wa.me/${phone}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
 };
 window.exportWord = async () => {
+  const bodyHtml = currentDocType === 'invoice' ? buildDigitalInvoiceHTML(currentInvoiceTxId, false) : buildOfficialStatementHTML(false);
   const data = getStatementData(); if (!data) return;
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="rtl" lang="ar"><head><meta charset="utf-8" /></head><body>${buildOfficialStatementHTML(false)}</body></html>`;
-  await shareOrDownloadFile('\uFEFF' + html, `كشف_حساب_${data.acc.name.replace(/[\\/:*?"<>|]/g, '_')}.doc`, 'application/msword');
+  const prefix = currentDocType === 'invoice' ? 'فاتورة' : 'كشف_حساب';
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="rtl" lang="ar"><head><meta charset="utf-8" /></head><body>${bodyHtml}</body></html>`;
+  await shareOrDownloadFile('\uFEFF' + html, `${prefix}_${data.acc.name.replace(/[\\/:*?"<>|]/g, '_')}.doc`, 'application/msword');
 };
 window.exportExcel = async () => {
+  const bodyHtml = currentDocType === 'invoice' ? buildDigitalInvoiceHTML(currentInvoiceTxId, true) : buildOfficialStatementHTML(true);
   const data = getStatementData(); if (!data) return;
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" dir="rtl"><head><meta charset="utf-8" /></head><body>${buildOfficialStatementHTML(true)}</body></html>`;
-  await shareOrDownloadFile('\uFEFF' + html, `كشف_حساب_${data.acc.name.replace(/[\\/:*?"<>|]/g, '_')}.xls`, 'application/vnd.ms-excel');
+  const prefix = currentDocType === 'invoice' ? 'فاتورة' : 'كشف_حساب';
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" dir="rtl"><head><meta charset="utf-8" /></head><body>${bodyHtml}</body></html>`;
+  await shareOrDownloadFile('\uFEFF' + html, `${prefix}_${data.acc.name.replace(/[\\/:*?"<>|]/g, '_')}.xls`, 'application/vnd.ms-excel');
 };
-window.printStatement = () => { document.getElementById('printSheet').innerHTML = buildOfficialStatementHTML(false); window.print(); };
+window.printStatement = () => {
+  document.getElementById('printSheet').innerHTML = currentDocType === 'invoice' ? buildDigitalInvoiceHTML(currentInvoiceTxId, false) : buildOfficialStatementHTML(false);
+  window.print();
+};
 
 window.openAccountActionsModal = () => {
   const acc = state.accounts.find(a => a.id === currentAccId); if (!acc) return;
@@ -2037,7 +2274,7 @@ window.saveAccountEdit = async () => {
 
 window.openAddTxModal = (preAccId = null) => {
   if (!isWriteAllowed()) return;
-  tempImageData = null;
+  tempImageData = null; tempInvoiceItems = [];
   const targetId = preAccId || currentAccId;
   const acc = targetId ? state.accounts.find(a => a.id === targetId) : null;
   const now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -2057,18 +2294,20 @@ window.openAddTxModal = (preAccId = null) => {
     </div>
     <div class="field"><label>التفاصيل (البيان)</label><input id="txNote" placeholder="مثال: فاتورة، حوالة، سند..." /></div>
     <div class="field">
-      <label>صورة الفاتورة (اختياري)</label>
+      <label>صورة الفاتورة والقراءة الذكية (اختياري)</label>
       <div class="row2">
         <label for="camInput" class="btn-sec" style="text-align:center;display:block;margin:0;">📷 الكاميرا</label>
         <label for="galInput" class="btn-sec" style="text-align:center;display:block;margin:0;">🖼️ الاستوديو</label>
       </div>
       <div id="imgPreviewBox"></div>
+      <div id="invoiceTableBox"></div>
     </div>
     <div class="row2" style="margin-top:14px;">
       <button class="btn-primary" style="background:var(--green);" onclick="saveTx('credit')">له ▲</button>
       <button class="btn-primary" style="background:var(--red);" onclick="saveTx('debit')">عليه ▼</button>
     </div>
   `);
+  renderInvoiceEditor();
 };
 
 window.saveTx = async (type) => {
@@ -2103,20 +2342,23 @@ window.saveTx = async (type) => {
     }
   }
 
+  const cleanInv = tempInvoiceItems.filter(it => it && (it.name || it.price > 0)).map(it => ({
+    name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0)
+  }));
+
   state.transactions.push({
     id: 'tx_' + Date.now() + '_' + Math.floor(Math.random()*999),
     accId: acc.id, amountMinor, type: type === 'credit' ? 'credit' : 'debit', note, date,
-    image: isSafeImg(tempImageData) ? tempImageData : null, deleted: false
+    image: isSafeImg(tempImageData) ? tempImageData : null,
+    invoiceItems: cleanInv.length ? cleanInv : null,
+    deleted: false
   });
   state.lifetimeTxCount = Math.max((state.lifetimeTxCount || 0) + 1, state.transactions.length);
-  hasUnsavedBackup = true; tempImageData = null;
+  hasUnsavedBackup = true; tempImageData = null; tempInvoiceItems = [];
 
-  await saveState();
-  scheduleGDriveAutoBackup();
-  navBack();
+  await saveState(); scheduleGDriveAutoBackup(); navBack();
   if (currentAccId) renderStatement(); else renderHome();
-  showToast('تم حفظ العملية بنجاح ✅');
-  reportDeviceUsage(true);
+  showToast('تم حفظ العملية بنجاح ✅'); reportDeviceUsage(true);
 
   if (!isSubscriptionActive()) {
     const rem = getRemainingFreeTx();
@@ -2136,7 +2378,9 @@ window.saveTx = async (type) => {
 window.openEditTxModal = (txId) => {
   if (!isWriteAllowed()) return;
   const tx = state.transactions.find(t => t.id === txId); if (!tx) return;
-  const tid = safeId(tx.id); tempImageData = isSafeImg(tx.image) ? tx.image : null;
+  const tid = safeId(tx.id);
+  tempImageData = isSafeImg(tx.image) ? tx.image : null;
+  tempInvoiceItems = Array.isArray(tx.invoiceItems) ? tx.invoiceItems.map(it => ({ ...it })) : [];
   showModal(`
     <h2>تعديل / حذف العملية <button class="icon-btn" onclick="navBack()">✕</button></h2>
     <div class="row2">
@@ -2146,19 +2390,20 @@ window.openEditTxModal = (txId) => {
     <div class="field"><label>التاريخ والوقت</label><input id="edDate" type="datetime-local" value="${escapeHtml(tx.date)}" /></div>
     <div class="field"><label>التفاصيل</label><input id="edNote" value="${escapeHtml(tx.note || '')}" /></div>
     <div class="field">
-      <label>صورة الفاتورة</label>
+      <label>صورة الفاتورة والقراءة الذكية</label>
       <div class="row2">
         <label for="camInput" class="btn-sec" style="text-align:center;display:block;margin:0;">📷 الكاميرا</label>
         <label for="galInput" class="btn-sec" style="text-align:center;display:block;margin:0;">🖼️ الاستوديو</label>
       </div>
       <div id="imgPreviewBox"></div>
+      <div id="invoiceTableBox"></div>
     </div>
     <div class="row2" style="margin-top:14px;">
       <button class="btn-primary" onclick="updateTx('${tid}')">حفظ التعديل</button>
       <button class="btn-danger" onclick="softDeleteTx('${tid}')">نقل للمحذوفات</button>
     </div>
   `);
-  updatePreviewUI();
+  updatePreviewUI(); renderInvoiceEditor();
 };
 window.updateTx = async (txId) => {
   if (!isWriteAllowed()) return;
@@ -2167,7 +2412,12 @@ window.updateTx = async (txId) => {
   if (!tx || !amount || amount <= 0 || !isFinite(amount)) return showToast('أدخل مبلغاً صحيحاً');
   tx.amountMinor = toMinor(amount); tx.type = document.getElementById('edType').value === 'credit' ? 'credit' : 'debit';
   tx.date = document.getElementById('edDate').value; tx.note = document.getElementById('edNote').value.trim().slice(0, 300);
-  tx.image = isSafeImg(tempImageData) ? tempImageData : null; tempImageData = null;
+  tx.image = isSafeImg(tempImageData) ? tempImageData : null;
+  const cleanInv = tempInvoiceItems.filter(it => it && (it.name || it.price > 0)).map(it => ({
+    name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0)
+  }));
+  tx.invoiceItems = cleanInv.length ? cleanInv : null;
+  tempImageData = null; tempInvoiceItems = [];
   const acc = state.accounts.find(a => a.id === tx.accId); if (acc) acc.updatedAt = Date.now();
   hasUnsavedBackup = true; await saveState(); scheduleGDriveAutoBackup(); navBack(); renderStatement(); showToast('تم التحديث ✅');
 };
@@ -2199,7 +2449,7 @@ window.closeAccountBalance = async () => {
   if (!confirm(`تصفية وأرشفة عمليات (${acc.name}) في رصيد واحد (${fmt(s.bal)})؟`)) return;
   state.transactions.forEach(t => { if (t.accId === acc.id && !t.deleted) t.deleted = true; });
   if (s.bal !== 0) {
-    state.transactions.push({ id: 'tx_close_' + Date.now(), accId: acc.id, amountMinor: Math.abs(s.bal), type: s.bal > 0 ? 'credit' : 'debit', note: 'رصيد مرحّل (إغلاق حساب)', date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16), image: null, deleted: false });
+    state.transactions.push({ id: 'tx_close_' + Date.now(), accId: acc.id, amountMinor: Math.abs(s.bal), type: s.bal > 0 ? 'credit' : 'debit', note: 'رصيد مرحّل (إغلاق حساب)', date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16), image: null, invoiceItems: null, deleted: false });
     state.lifetimeTxCount = Math.max((state.lifetimeTxCount || 0) + 1, state.transactions.length);
   }
   acc.updatedAt = Date.now(); hasUnsavedBackup = true;
@@ -2346,7 +2596,9 @@ async function applyRestoredData(data) {
     id: safeId(t.id) || ('tx_' + Date.now() + '_' + Math.floor(Math.random()*999)),
     accId: safeId(t.accId), amountMinor: Math.max(0, Math.round(t.amountMinor)),
     type: t.type === 'credit' ? 'credit' : 'debit', note: String(t.note || '').slice(0, 300),
-    date: String(t.date || '').slice(0, 20), image: isSafeImg(t.image) ? t.image : null, deleted: Boolean(t.deleted)
+    date: String(t.date || '').slice(0, 20), image: isSafeImg(t.image) ? t.image : null,
+    invoiceItems: Array.isArray(t.invoiceItems) ? t.invoiceItems.slice(0, 60).map(it => ({ name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0) })) : null,
+    deleted: Boolean(t.deleted)
   }));
   state.lifetimeTxCount = Math.max(state.lifetimeTxCount || 0, state.transactions.length);
   if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories.filter(c => c && c.id && c.name).map(c => ({ id: safeId(c.id), name: String(c.name).slice(0, 40) }));
@@ -2469,7 +2721,7 @@ window.submitSubRequest = async () => {
   const btn = document.getElementById('reqBtn'); btn.disabled = true; btn.textContent = 'جاري الإرسال...';
   try {
     const f = await ensureFirebase(10000); if (!f) throw new Error();
-    await f.setDoc(f.doc(f.db, 'devices', state.deviceId), { deviceId: state.deviceId, name, phone, status: 'pending', expiresAt: null, txCount: getUsedTxCount(), platform: detectPlatform(), appVersion: APP_VERSION, requestedAt: f.serverTimestamp(), updatedAt: f.serverTimestamp(), lastSeenAt: f.serverTimestamp() }, { merge: true });
+    await f.setDoc(f.doc(f.db, 'devices', state.deviceId), { deviceId: state.deviceId, name, phone, status: 'pending', expiresAt: null, txCount: getUsedTxCount(), aiUsedCount: state.aiUsedCount || 0, platform: detectPlatform(), appVersion: APP_VERSION, requestedAt: f.serverTimestamp(), updatedAt: f.serverTimestamp(), lastSeenAt: f.serverTimestamp() }, { merge: true });
     cloudDocExists = true; state.userName = name; state.userPhone = phone; state.subStatus = 'pending'; state.expiresAt = null;
     await saveState(); renderHome(); openActivationModal(false); showToast('تم إرسال الطلب ✅');
   } catch { showToast('تعذر الإرسال، حاول مجدداً'); btn.disabled = false; btn.textContent = 'إرسال طلب التفعيل'; }
@@ -2479,7 +2731,7 @@ window.openAbout = () => {
   closeDrawerUI();
   showModal(`
     <h2>حول «لك وعليك» <button class="icon-btn" onclick="navBack()">✕</button></h2>
-    <div class="status-box"><div style="font-size:18px;font-weight:800;color:var(--primary);">تطبيق لك وعليك</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">الإصدار ${APP_VERSION} • نسخ سحابي Google Drive</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">تطوير وإدارة: سلمان اليافعي</div></div>
+    <div class="status-box"><div style="font-size:18px;font-weight:800;color:var(--primary);">تطبيق لك وعليك</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">الإصدار ${APP_VERSION} • الفاتورة الذكية + Google Drive</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">تطوير وإدارة: سلمان اليافعي</div></div>
   `);
 };
 window.contactSupport = () => { closeDrawerUI(); window.open(`https://wa.me/${normalizeWaPhone(state.supportPhone)}`, '_blank', 'noopener,noreferrer'); };
