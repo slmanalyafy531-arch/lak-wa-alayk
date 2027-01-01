@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.gstatic.com; object-src 'none'; base-uri 'self';" />
-  <title>لوحة إدارة لك وعليك</title>
+  <title>لوحة إدارة لك وعليك — Pro</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,94 +14,120 @@
   <link rel="apple-touch-icon" href="./D0E29A03-DAD3-4AD6-8247-F2032EAB8E8B.jpeg" />
   <style>
     :root {
-      --navy: #0A192F; --blue: #2563EB; --bg: #f1f5f9; --card: #ffffff;
+      --navy: #0A192F; --navy2: #112240; --blue: #2563EB; --bg: #f1f5f9; --card: #ffffff;
       --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
-      --green: #16a34a; --amber: #d97706; --red: #dc2626;
+      --green: #16a34a; --amber: #d97706; --red: #dc2626; --purple: #7c3aed;
       --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column; }
-    button, input, select { font-family: inherit; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, textarea, select { font-family: inherit; -webkit-user-select: text; user-select: text; }
+    button { font-family: inherit; }
     .hidden { display: none !important; }
 
-    /* الشريط العلوي */
-    .topbar { background: var(--navy); color: #fff; padding: calc(12px + var(--safe-top)) 14px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 10px rgba(0,0,0,0.18); }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; border: 1px solid rgba(255,255,255,0.2); }
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; }
-    .brand small { display: block; font-size: 11px; color: #94a3b8; }
-    .top-actions { display: flex; gap: 6px; }
-    .top-btn { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 9px; padding: 7px 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .top-btn:active { background: rgba(255,255,255,0.28); }
+    /* الشريط العلوي الفخم */
+    .topbar {
+      background: linear-gradient(145deg, var(--navy) 0%, #102a54 70%, #1d4ed8 100%);
+      color: #fff; padding: calc(12px + var(--safe-top)) 14px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      position: sticky; top: 0; z-index: 30; box-shadow: 0 4px 16px rgba(10,25,47,0.22);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.25); flex-shrink: 0; }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; white-space: nowrap; }
+    .brand small { display: block; font-size: 11px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw; }
+    .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .top-btn { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 7px 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .top-btn:active { background: rgba(255,255,255,0.28); transform: scale(0.95); }
 
-    /* شريط انقطاع الإنترنت */
     .offline-bar { background: #fef2f2; color: #b91c1c; border-bottom: 1px solid #fecaca; padding: 9px 14px; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .offline-bar button { background: #dc2626; color: #fff; border: none; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    /* شاشة تسجيل الدخول */
+    /* شاشة الدخول */
     .login-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .login-card { background: var(--card); width: 100%; max-width: 400px; border-radius: 18px; padding: 24px 20px; box-shadow: 0 10px 30px rgba(10,25,47,0.1); border: 1px solid var(--border); }
+    .login-card { background: var(--card); width: 100%; max-width: 400px; border-radius: 20px; padding: 26px 20px; box-shadow: 0 12px 32px rgba(10,25,47,0.12); border: 1px solid var(--border); }
     .login-head { text-align: center; margin-bottom: 18px; }
-    .login-head img { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; margin-bottom: 8px; border: 2px solid var(--navy); }
+    .login-head img { width: 66px; height: 66px; border-radius: 16px; object-fit: cover; margin-bottom: 8px; border: 2px solid var(--navy); }
     .login-head h2 { margin: 0; font-size: 19px; color: var(--navy); }
-    .login-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .login-head p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
     .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
-    .field input { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); background: #f8fafc; font-size: 15px; outline: none; }
-    .field input:focus { border-color: var(--blue); background: #fff; }
-    .btn-primary { width: 100%; background: var(--blue); color: #fff; border: none; border-radius: 11px; padding: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field textarea { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); background: #f8fafc; font-size: 14.5px; outline: none; }
+    .field input:focus, .field textarea:focus { border-color: var(--blue); background: #fff; }
+    .btn-primary { width: 100%; background: linear-gradient(135deg, var(--blue), #1d4ed8); color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
     .btn-primary:disabled { opacity: 0.6; cursor: default; }
     .err-msg { color: var(--red); font-size: 13px; font-weight: 700; text-align: center; margin-top: 10px; min-height: 18px; }
 
-    /* محتوى لوحة الإدارة */
-    .container { max-width: 960px; width: 100%; margin: 0 auto; padding: 14px 12px calc(24px + var(--safe-bottom)); }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-    @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
-    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
-    .stat-num { font-size: 22px; font-weight: 800; color: var(--navy); }
-    .stat-lbl { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    /* لوحة التحكم */
+    .container { max-width: 980px; width: 100%; margin: 0 auto; padding: 14px 12px calc(28px + var(--safe-bottom)); }
+    .stats-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 760px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
+    .stat-card:active { transform: scale(0.97); }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--navy); }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
 
-    /* شريط البحث والفلاتر */
-    .controls-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    /* البحث والترتيب والفلاتر */
+    .controls-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
     .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .search-row input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; font-size: 14px; outline: none; }
+    .search-row input { flex: 1; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: #f8fafc; font-size: 14px; outline: none; }
+    .sort-sel { padding: 8px 10px; border-radius: 11px; border: 1px solid var(--border); background: #f8fafc; font-size: 12.5px; font-weight: 700; color: var(--navy); outline: none; }
     .filter-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-    .ftab { flex-shrink: 0; border: 1px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 99px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .ftab { flex-shrink: 0; border: 1px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 99px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .ftab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-    /* بطاقة الجهاز */
-    .dev-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+    /* بطاقة الجهاز المتقدمة */
+    .dev-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px; box-shadow: 0 3px 10px rgba(15,23,42,0.04); }
     .dev-card.st-pending { border-right: 4px solid var(--amber); }
     .dev-card.st-approved { border-right: 4px solid var(--green); }
+    .dev-card.st-expiring { border-right: 4px solid var(--purple); }
     .dev-card.st-rejected { border-right: 4px solid var(--red); }
     .dev-card.st-near { border-right: 4px solid var(--blue); }
 
-    .dev-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
-    .dev-name { font-size: 16px; font-weight: 800; color: var(--navy); }
-    .dev-meta { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.6; }
-    .badge { display: inline-block; padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+    .dev-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .dev-name { font-size: 16px; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .id-chip { display: inline-flex; align-items: center; gap: 4px; background: #f1f5f9; border: 1px solid var(--border); border-radius: 7px; padding: 2px 7px; font-size: 11.5px; font-weight: 800; color: var(--navy); cursor: pointer; direction: ltr; }
+    .id-chip:active { background: #e2e8f0; }
+
+    .badge { display: inline-block; padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; white-space: nowrap; }
     .b-pending { background: #fef3c7; color: #92400e; }
     .b-approved { background: #dcfce7; color: #166534; }
+    .b-expiring { background: #f3e8ff; color: #6b21a8; }
     .b-free { background: #e0f2fe; color: #075985; }
     .b-rejected { background: #fee2e2; color: #991b1b; }
 
+    /* شبكة معلومات الجهاز */
+    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px; font-size: 12px; color: var(--muted); }
+    .info-item b { color: var(--text); }
+    .ver-old { color: var(--amber); font-weight: 800; }
+
+    /* شريط الاستهلاك */
+    .prog-wrap { margin-top: 9px; }
+    .prog-top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .prog-bar { height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+
+    .admin-note-box { margin-top: 8px; padding: 7px 10px; border-radius: 9px; background: #fffbeb; border: 1px dashed #fcd34d; color: #92400e; font-size: 12px; font-weight: 600; }
+
     .dev-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
     .act-btn { border: none; border-radius: 9px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .act-btn:active { opacity: 0.85; transform: scale(0.97); }
     .act-month { background: #0284c7; }
     .act-year { background: #16a34a; }
     .act-life { background: #0A192F; }
+    .act-custom { background: #4f46e5; }
+    .act-note { background: #d97706; }
     .act-stop { background: #dc2626; }
     .act-wa { background: #25d366; }
+    .act-call { background: #2563EB; }
     .act-del { background: #64748b; }
 
-    /* نافذة الإعدادات */
-    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .overlay { position: fixed; inset: 0; background: rgba(2,6,23,0.55); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px); }
     .overlay.show { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 420px; border-radius: 16px; padding: 18px; }
-    .modal h3 { margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
-
+    .modal { background: #fff; width: 100%; max-width: 430px; border-radius: 18px; padding: 18px; }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; color: var(--navy); }
     .empty-state { text-align: center; padding: 40px 16px; color: var(--muted); font-size: 14px; background: var(--card); border-radius: 14px; border: 1px solid var(--border); }
-    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 700; z-index: 100; display: none; max-width: 90vw; text-align: center; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 700; z-index: 100; display: none; max-width: 90vw; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.28); }
   </style>
 </head>
 <body>
@@ -110,7 +136,7 @@
     <div class="brand">
       <img src="./D0E29A03-DAD3-4AD6-8247-F2032EAB8E8B.jpeg" alt="لك وعليك" onerror="this.style.display='none'" />
       <div>
-        <h1>لوحة إدارة لك وعليك</h1>
+        <h1>إدارة لك وعليك <span style="font-size:11px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">Pro</span></h1>
         <small id="adminEmailLabel">بوابة المدير الآمنة</small>
       </div>
     </div>
@@ -127,13 +153,13 @@
     <button onclick="retryConnect()">إعادة المحاولة</button>
   </div>
 
-  <!-- شاشة تسجيل الدخول المحمية بـ Firebase Auth -->
+  <!-- شاشة تسجيل الدخول -->
   <div id="loginView" class="login-wrap">
     <div class="login-card">
       <div class="login-head">
         <img src="./D0E29A03-DAD3-4AD6-8247-F2032EAB8E8B.jpeg" alt="لك وعليك" onerror="this.style.display='none'" />
         <h2>تسجيل دخول المدير</h2>
-        <p>محمي عبر Firebase Authentication</p>
+        <p>محمي بالكامل عبر Firebase Authentication</p>
       </div>
       <div class="field">
         <label>البريد الإلكتروني للمدير</label>
@@ -151,20 +177,30 @@
   <!-- لوحة التحكم الرئيسية -->
   <div id="dashView" class="container hidden">
     <div class="stats-grid">
-      <div class="stat-card"><div class="stat-num" id="stTotal">0</div><div class="stat-lbl">إجمالي الأجهزة</div></div>
-      <div class="stat-card"><div class="stat-num" style="color:var(--amber);" id="stPending">0</div><div class="stat-lbl">طلبات معلّقة</div></div>
-      <div class="stat-card"><div class="stat-num" style="color:var(--green);" id="stApproved">0</div><div class="stat-lbl">مشتركون نشطون</div></div>
-      <div class="stat-card"><div class="stat-num" style="color:var(--blue);" id="stNear">0</div><div class="stat-lbl">قريب من 200</div></div>
+      <div class="stat-card" onclick="quickFilter('all')"><div class="stat-num" id="stTotal">0</div><div class="stat-lbl">إجمالي الأجهزة</div></div>
+      <div class="stat-card" onclick="quickFilter('today')"><div class="stat-num" style="color:var(--blue);" id="stToday">0</div><div class="stat-lbl">نشط اليوم (24س)</div></div>
+      <div class="stat-card" onclick="quickFilter('pending')"><div class="stat-num" style="color:var(--amber);" id="stPending">0</div><div class="stat-lbl">طلبات معلّقة</div></div>
+      <div class="stat-card" onclick="quickFilter('approved')"><div class="stat-num" style="color:var(--green);" id="stApproved">0</div><div class="stat-lbl">مشترك نشط</div></div>
+      <div class="stat-card" onclick="quickFilter('expiring')"><div class="stat-num" style="color:var(--purple);" id="stExpiring">0</div><div class="stat-lbl">ينتهي قريباً</div></div>
+      <div class="stat-card" onclick="quickFilter('near')"><div class="stat-num" style="color:var(--red);" id="stNear">0</div><div class="stat-lbl">قريب من 200</div></div>
     </div>
 
     <div class="controls-box">
       <div class="search-row">
-        <input id="searchInput" type="search" placeholder="ابحث بالاسم، رقم الجوال، أو معرف الجهاز LW-..." oninput="renderDevices()" />
+        <input id="searchInput" type="search" placeholder="ابحث بالاسم، الجوال، المعرف LW-، أو الملاحظة..." oninput="renderDevices()" />
+        <select id="sortSelect" class="sort-sel" onchange="renderDevices()">
+          <option value="priority">⭐ الأولوية</option>
+          <option value="lastSeen">🕒 الأحدث ظهوراً</option>
+          <option value="txDesc">🔥 الأكثر عمليات</option>
+          <option value="expAsc">⏳ الأقرب للانتهاء</option>
+        </select>
       </div>
       <div class="filter-tabs" id="filterTabs">
         <button class="ftab active" data-f="all" onclick="setFilter('all', this)">الكل</button>
         <button class="ftab" data-f="pending" onclick="setFilter('pending', this)">⏳ معلّق</button>
+        <button class="ftab" data-f="expiring" onclick="setFilter('expiring', this)">⏰ ينتهي قريباً</button>
         <button class="ftab" data-f="near" onclick="setFilter('near', this)">🔥 قريب من 200</button>
+        <button class="ftab" data-f="today" onclick="setFilter('today', this)">⚡ نشط اليوم</button>
         <button class="ftab" data-f="approved" onclick="setFilter('approved', this)">✅ مفعّل</button>
         <button class="ftab" data-f="free" onclick="setFilter('free', this)">🆓 مجاني</button>
         <button class="ftab" data-f="expired" onclick="setFilter('expired', this)">🚫 منتهي / موقوف</button>
@@ -186,9 +222,23 @@
     </div>
   </div>
 
+  <!-- نافذة ملاحظة المدير السرية -->
+  <div id="noteModal" class="overlay" onclick="if(event.target===this) closeNoteModal()">
+    <div class="modal">
+      <h3>📝 ملاحظة المدير السرية <button onclick="closeNoteModal()" style="border:none;background:none;font-size:20px;cursor:pointer;">✕</button></h3>
+      <div id="noteTargetLabel" style="font-size:13px;color:var(--muted);margin-bottom:8px;"></div>
+      <div class="field">
+        <label>تفاصيل الدفع / رقم الحوالة / ملاحظات خاصة (لا تظهر للعميل)</label>
+        <textarea id="adminNoteInput" rows="4" placeholder="مثال: دفع اشتراك سنوي عبر الكريمي - سند رقم 4521"></textarea>
+      </div>
+      <button id="saveNoteBtn" class="btn-primary" onclick="saveAdminNote()">حفظ الملاحظة</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
 <script>
+const LATEST_APP_VER = '7.1.0';
 const firebaseConfig = {
   apiKey: "AIzaSyBuYqkoNWF61R9imYac2oEIvLwUH7Evi90",
   authDomain: "lak-wa-alayk.firebaseapp.com",
@@ -198,11 +248,11 @@ const firebaseConfig = {
   appId: "1:979214318565:web:fbe586cb84db3abc7d8d0c"
 };
 
-let fb = null;
-let fbPromise = null;
+let fb = null, fbPromise = null;
 let devices = [];
 let currentFilter = 'all';
 let supportPhone = '967777003621';
+let noteTargetId = '';
 
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"'`]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[m]));
@@ -226,7 +276,6 @@ function updateOnlineUI() {
 window.addEventListener('online', () => { updateOnlineUI(); retryConnect(); });
 window.addEventListener('offline', updateOnlineUI);
 
-// تحميل Firebase في الخلفية مع مهلة زمنية لعدم تعليق الصفحة أبداً
 async function ensureFirebase(timeoutMs = 9000) {
   if (fb) return fb;
   if (!navigator.onLine) return null;
@@ -240,9 +289,7 @@ async function ensureFirebase(timeoutMs = 9000) {
           import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
         ]);
         const app = initializeApp(firebaseConfig);
-        const auth = authMod.getAuth(app);
-        const db = fsMod.getFirestore(app);
-        return { app, auth, db, authMod, fsMod };
+        return { app, auth: authMod.getAuth(app), db: fsMod.getFirestore(app), authMod, fsMod };
       })();
       const timer = new Promise((r) => setTimeout(() => r(null), timeoutMs));
       const res = await Promise.race([task, timer]);
@@ -265,11 +312,8 @@ async function ensureFirebase(timeoutMs = 9000) {
         });
       }
       return fb;
-    } catch (e) {
-      return null;
-    } finally {
-      fbPromise = null;
-    }
+    } catch { return null; }
+    finally { fbPromise = null; }
   })();
   return fbPromise;
 }
@@ -277,12 +321,8 @@ async function ensureFirebase(timeoutMs = 9000) {
 window.retryConnect = async () => {
   updateOnlineUI();
   const f = await ensureFirebase(10000);
-  if (f && f.auth.currentUser) {
-    loadDevices();
-    showToast('تم الاتصال بنجاح ✅');
-  } else if (!navigator.onLine) {
-    showToast('تأكد من تشغيل الإنترنت أولاً');
-  }
+  if (f && f.auth.currentUser) { loadDevices(); showToast('تم الاتصال بنجاح ✅'); }
+  else if (!navigator.onLine) showToast('تأكد من تشغيل الإنترنت أولاً');
 };
 
 window.doLogin = async () => {
@@ -291,21 +331,15 @@ window.doLogin = async () => {
   const errEl = document.getElementById('loginErr');
   const btn = document.getElementById('loginBtn');
   errEl.textContent = '';
-
   if (!email || !pass) { errEl.textContent = 'أدخل البريد الإلكتروني وكلمة المرور'; return; }
   if (!navigator.onLine) { errEl.textContent = 'لا يوجد اتصال بالإنترنت'; return; }
-
   btn.disabled = true; btn.textContent = 'جاري التحقق...';
   const f = await ensureFirebase(12000);
-  if (!f) {
-    errEl.textContent = 'الشبكة بطيئة جداً، أعد المحاولة';
-    btn.disabled = false; btn.textContent = 'دخول آمن 🔐';
-    return;
-  }
+  if (!f) { errEl.textContent = 'الشبكة بطيئة جداً، أعد المحاولة'; btn.disabled = false; btn.textContent = 'دخول آمن 🔐'; return; }
   try {
     await f.authMod.signInWithEmailAndPassword(f.auth, email, pass);
     document.getElementById('loginPass').value = '';
-  } catch (e) {
+  } catch {
     errEl.textContent = 'بيانات الدخول غير صحيحة أو الحساب غير مفعّل في Firebase Auth';
   } finally {
     btn.disabled = false; btn.textContent = 'دخول آمن 🔐';
@@ -323,9 +357,7 @@ async function loadAppSettings() {
   if (!fb) return;
   try {
     const snap = await fb.fsMod.getDoc(fb.fsMod.doc(fb.db, 'settings', 'app'));
-    if (snap.exists() && snap.data().supportPhone) {
-      supportPhone = String(snap.data().supportPhone).replace(/\D/g, '');
-    }
+    if (snap.exists() && snap.data().supportPhone) supportPhone = String(snap.data().supportPhone).replace(/\D/g, '');
   } catch {}
 }
 
@@ -342,98 +374,115 @@ window.saveSupportPhone = async () => {
   const btn = document.getElementById('saveSetBtn');
   btn.disabled = true; btn.textContent = 'جاري الحفظ...';
   try {
-    await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, 'settings', 'app'), {
-      supportPhone: val, updatedAt: fb.fsMod.serverTimestamp()
-    }, { merge: true });
-    supportPhone = val;
-    closeSettingsModal();
-    showToast('تم تحديث رقم الدعم بنجاح ✅');
-  } catch {
-    showToast('رفضت القواعد التعديل — تأكد من بريد المدير في Firestore Rules');
-  } finally {
-    btn.disabled = false; btn.textContent = 'حفظ الرقم وتعميمه';
-  }
+    await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, 'settings', 'app'), { supportPhone: val, updatedAt: fb.fsMod.serverTimestamp() }, { merge: true });
+    supportPhone = val; closeSettingsModal(); showToast('تم تحديث رقم الدعم بنجاح ✅');
+  } catch { showToast('رفضت القواعد التعديل — تحقق من Firestore Rules'); }
+  finally { btn.disabled = false; btn.textContent = 'حفظ الرقم وتعميمه'; }
 };
 
 window.loadDevices = async () => {
   const listEl = document.getElementById('devicesList');
-  if (!navigator.onLine) {
-    listEl.innerHTML = '<div class="empty-state">لا يوجد اتصال بالإنترنت لعرض الأجهزة.</div>';
-    return;
-  }
+  if (!navigator.onLine) { listEl.innerHTML = '<div class="empty-state">لا يوجد اتصال بالإنترنت لعرض الأجهزة.</div>'; return; }
   const f = await ensureFirebase(10000);
-  if (!f) {
-    listEl.innerHTML = '<div class="empty-state">تعذر الاتصال بسيرفر Firebase، اضغط 🔄 للمحاولة مجدداً.</div>';
-    return;
-  }
-  listEl.innerHTML = '<div class="empty-state">جاري تحميل قائمة الأجهزة...</div>';
+  if (!f) { listEl.innerHTML = '<div class="empty-state">تعذر الاتصال بسيرفر Firebase، اضغط 🔄 للمحاولة مجدداً.</div>'; return; }
+  listEl.innerHTML = '<div class="empty-state">جاري تحليل بيانات الأجهزة...</div>';
   try {
     const snap = await f.fsMod.getDocs(f.fsMod.collection(f.db, 'devices'));
     devices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    devices.sort((a, b) => {
-      const order = { pending: 0, approved: 1, free: 2, rejected: 3 };
-      const diff = (order[a.status] ?? 4) - (order[b.status] ?? 4);
-      if (diff !== 0) return diff;
-      const ta = a.lastSeenAt?.toMillis ? a.lastSeenAt.toMillis() : 0;
-      const tb = b.lastSeenAt?.toMillis ? b.lastSeenAt.toMillis() : 0;
-      return tb - ta;
-    });
     updateStats();
     renderDevices();
-  } catch (e) {
+  } catch {
     listEl.innerHTML = '<div class="empty-state" style="color:var(--red);">تعذر قراءة الأجهزة! تأكد أن بريدك الإلكتروني مطابق للبريد المكتوب في Firestore Rules.</div>';
   }
 };
 
-function isDeviceActive(d) {
-  if (d.status !== 'approved') return false;
-  if (d.expiresAt && Date.now() >= d.expiresAt) return false;
-  return true;
+function getMs(ts) { return ts && ts.toMillis ? ts.toMillis() : 0; }
+function isDeviceActive(d) { return d.status === 'approved' && (!d.expiresAt || Date.now() < d.expiresAt); }
+function isDeviceExpired(d) { return d.status === 'approved' && d.expiresAt && Date.now() >= d.expiresAt; }
+function isExpiringSoon(d) {
+  if (!isDeviceActive(d) || !d.expiresAt) return false;
+  const daysLeft = (d.expiresAt - Date.now()) / (24 * 60 * 60 * 1000);
+  return daysLeft >= 0 && daysLeft <= 7;
 }
-function isDeviceExpired(d) {
-  return d.status === 'approved' && d.expiresAt && Date.now() >= d.expiresAt;
+function isNearLimit(d) { return !isDeviceActive(d) && d.status !== 'rejected' && (d.txCount || 0) >= 180; }
+function isActiveToday(d) { return (Date.now() - getMs(d.lastSeenAt)) <= (24 * 60 * 60 * 1000); }
+
+function daysLeftText(ms) {
+  if (!ms) return 'دائم ⭐';
+  const diff = Math.ceil((ms - Date.now()) / (24 * 60 * 60 * 1000));
+  if (diff <= 0) return 'منتهي';
+  return `متبقي ${diff} يوم`;
 }
-function isNearLimit(d) {
-  return !isDeviceActive(d) && d.status !== 'rejected' && (d.txCount || 0) >= 180;
+function timeAgo(ts) {
+  const ms = getMs(ts);
+  if (!ms) return 'غير معروف';
+  const mins = Math.floor((Date.now() - ms) / 60000);
+  if (mins < 2) return 'الآن 🟢';
+  if (mins < 60) return `منذ ${mins} د`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `منذ ${hrs} س`;
+  const days = Math.floor(hrs / 24);
+  return `منذ ${days} يوم`;
+}
+function fmtDateMs(ms) { return ms ? new Date(ms).toISOString().slice(0, 10) : 'دائم'; }
+function platformIcon(p) {
+  if (/iPhone|iPad/i.test(p || '')) return '🍎 ' + p;
+  if (/Android/i.test(p || '')) return '🤖 Android';
+  return '💻 ' + (p || 'غير محدد');
 }
 
 function updateStats() {
   document.getElementById('stTotal').textContent = devices.length;
+  document.getElementById('stToday').textContent = devices.filter(isActiveToday).length;
   document.getElementById('stPending').textContent = devices.filter(d => d.status === 'pending').length;
   document.getElementById('stApproved').textContent = devices.filter(isDeviceActive).length;
+  document.getElementById('stExpiring').textContent = devices.filter(isExpiringSoon).length;
   document.getElementById('stNear').textContent = devices.filter(isNearLimit).length;
 }
 
+window.quickFilter = (f) => {
+  const btn = document.querySelector(`#filterTabs .ftab[data-f="${f}"]`);
+  setFilter(f, btn);
+};
 window.setFilter = (f, btn) => {
   currentFilter = f;
   document.querySelectorAll('#filterTabs .ftab').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   renderDevices();
 };
-
-function fmtDateMs(ms) {
-  if (!ms) return 'دائم';
-  return new Date(ms).toISOString().slice(0, 10);
-}
-function fmtTs(ts) {
-  if (!ts || !ts.toDate) return '-';
-  const d = ts.toDate();
-  return d.toISOString().slice(0, 16).replace('T', ' ');
-}
+window.copyId = (id) => {
+  if (navigator.clipboard) navigator.clipboard.writeText(id).then(() => showToast('تم نسخ معرف الجهاز: ' + id)).catch(() => {});
+};
 
 window.renderDevices = () => {
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  const filtered = devices.filter(d => {
+  const sortMode = document.getElementById('sortSelect').value;
+
+  let filtered = devices.filter(d => {
     if (currentFilter === 'pending' && d.status !== 'pending') return false;
     if (currentFilter === 'approved' && !isDeviceActive(d)) return false;
+    if (currentFilter === 'expiring' && !isExpiringSoon(d)) return false;
+    if (currentFilter === 'today' && !isActiveToday(d)) return false;
     if (currentFilter === 'free' && (d.status !== 'free' && d.status)) return false;
     if (currentFilter === 'near' && !isNearLimit(d)) return false;
     if (currentFilter === 'expired' && !(d.status === 'rejected' || isDeviceExpired(d))) return false;
     if (q) {
-      const hay = `${d.id} ${d.name || ''} ${d.phone || ''} ${d.platform || ''}`.toLowerCase();
+      const hay = `${d.id} ${d.name || ''} ${d.phone || ''} ${d.platform || ''} ${d.adminNote || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (sortMode === 'lastSeen') return getMs(b.lastSeenAt) - getMs(a.lastSeenAt);
+    if (sortMode === 'txDesc') return (b.txCount || 0) - (a.txCount || 0);
+    if (sortMode === 'expAsc') {
+      const ea = a.expiresAt || 9e15, eb = b.expiresAt || 9e15;
+      return ea - eb;
+    }
+    const order = { pending: 0, approved: 1, free: 2, rejected: 3 };
+    const diff = (order[a.status] ?? 4) - (order[b.status] ?? 4);
+    return diff !== 0 ? diff : (getMs(b.lastSeenAt) - getMs(a.lastSeenAt));
   });
 
   const listEl = document.getElementById('devicesList');
@@ -445,45 +494,80 @@ window.renderDevices = () => {
   listEl.innerHTML = filtered.map(d => {
     const active = isDeviceActive(d);
     const expired = isDeviceExpired(d);
+    const expiring = isExpiringSoon(d);
     const near = isNearLimit(d);
+    const tx = d.txCount || 0;
+    const pct = Math.min(100, Math.round((tx / 200) * 100));
+    const barColor = active ? 'var(--green)' : (tx >= 180 ? 'var(--red)' : (tx >= 120 ? 'var(--amber)' : 'var(--blue)'));
 
-    let badge = '<span class="badge b-free">مجاني</span>';
+    let badge = '<span class="badge b-free">🆓 مجاني</span>';
     let cardCls = near ? 'st-near' : '';
-    if (d.status === 'pending') { badge = '<span class="badge b-pending">⏳ قيد المراجعة</span>'; cardCls = 'st-pending'; }
-    else if (active) { badge = `<span class="badge b-approved">✅ مفعّل (${fmtDateMs(d.expiresAt)})</span>`; cardCls = 'st-approved'; }
+    if (d.status === 'pending') { badge = '<span class="badge b-pending">⏳ طلب تفعيل</span>'; cardCls = 'st-pending'; }
+    else if (expiring) { badge = `<span class="badge b-expiring">⏰ ${daysLeftText(d.expiresAt)}</span>`; cardCls = 'st-expiring'; }
+    else if (active) { badge = `<span class="badge b-approved">✅ ${daysLeftText(d.expiresAt)}</span>`; cardCls = 'st-approved'; }
     else if (expired) { badge = `<span class="badge b-rejected">⚠️ منتهي (${fmtDateMs(d.expiresAt)})</span>`; cardCls = 'st-rejected'; }
     else if (d.status === 'rejected') { badge = '<span class="badge b-rejected">🚫 موقوف</span>'; cardCls = 'st-rejected'; }
 
     const waPhone = normalizeWaPhone(d.phone);
     let waMsg = `السلام عليكم الأخ ${d.name || ''}، معك إدارة تطبيق «لك وعليك».`;
-    if (active) waMsg = `السلام عليكم الأخ ${d.name || ''}، تم تفعيل اشتراكك في تطبيق «لك وعليك» بنجاح (${d.expiresAt ? 'حتى ' + fmtDateMs(d.expiresAt) : 'دائم مدى الحياة'}). افتح التطبيق واضغط تحديث الحالة.`;
-    else if (near) waMsg = `السلام عليكم الأخ ${d.name || ''}، نلاحظ أنك وصلت إلى ${d.txCount || 0} عملية من أصل 200 مجانية في تطبيق «لك وعليك». يسعدنا تجديد اشتراكك لضمان استمرار عملك بدون توقف.`;
+    if (expiring) waMsg = `السلام عليكم الأخ ${d.name || ''}، نذكّرك بأن اشتراكك في تطبيق «لك وعليك» ينتهي بتاريخ ${fmtDateMs(d.expiresAt)} (${daysLeftText(d.expiresAt)}). يسعدنا تجديده لضمان استمرار عملك بدون توقف.`;
+    else if (active) waMsg = `السلام عليكم الأخ ${d.name || ''}، تم تفعيل اشتراكك في تطبيق «لك وعليك» بنجاح (${d.expiresAt ? 'حتى ' + fmtDateMs(d.expiresAt) : 'دائم مدى الحياة'}). افتح التطبيق واضغط تحديث الحالة.`;
+    else if (near) waMsg = `السلام عليكم الأخ ${d.name || ''}، نلاحظ أنك وصلت إلى ${tx} عملية من أصل 200 مجانية في تطبيق «لك وعليك». يسعدنا تفعيل اشتراكك لضمان استمرار عملك.`;
 
     const idSafe = escapeHtml(d.id);
+    const verTxt = d.appVersion ? (d.appVersion === LATEST_APP_VER ? `v${escapeHtml(d.appVersion)} ✅` : `<span class="ver-old">v${escapeHtml(d.appVersion)} (قديم)</span>`) : '-';
+
     return `
       <div class="dev-card ${cardCls}">
         <div class="dev-head">
           <div>
-            <div class="dev-name">${escapeHtml(d.name || 'مستخدم جديد')}</div>
-            <div class="dev-meta">
-              🆔 <b dir="ltr">${idSafe}</b> • 📱 ${escapeHtml(d.platform || '-')} (v${escapeHtml(d.appVersion || '-')})<br>
-              📊 العمليات: <b>${d.txCount || 0} / 200</b> • 🕒 آخر ظهور: <span dir="ltr">${fmtTs(d.lastSeenAt)}</span>
-              ${d.phone ? `<br>📞 <span dir="ltr">${escapeHtml(d.phone)}</span>` : ''}
+            <div class="dev-name">
+              <span>${escapeHtml(d.name || 'مستخدم جديد')}</span>
+              <span class="id-chip" onclick="copyId('${idSafe}')" title="نسخ المعرف">📋 ${idSafe}</span>
             </div>
           </div>
           <div>${badge}</div>
         </div>
+
+        <div class="info-grid">
+          <div class="info-item">📱 الجهاز: <b>${escapeHtml(platformIcon(d.platform))}</b></div>
+          <div class="info-item">🚀 الإصدار: <b>${verTxt}</b></div>
+          <div class="info-item">🕒 آخر ظهور: <b>${timeAgo(d.lastSeenAt)}</b></div>
+          <div class="info-item">📞 الجوال: <b dir="ltr">${escapeHtml(d.phone || 'غير مسجّل')}</b></div>
+        </div>
+
+        <div class="prog-wrap">
+          <div class="prog-top">
+            <span>استهلاك العمليات: <b>${tx}</b> ${active ? '(مفتوح بلا حدود)' : '/ 200 مجانية'}</span>
+            <span>${active ? 'مشترك' : pct + '%'}</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${active ? 100 : pct}%;background:${barColor};"></div></div>
+        </div>
+
+        ${d.adminNote ? `<div class="admin-note-box">📝 ملاحظتك: ${escapeHtml(d.adminNote)}</div>` : ''}
+
         <div class="dev-actions">
           <button class="act-btn act-month" onclick="activateDevice('${idSafe}', 30)">+30 يوم</button>
           <button class="act-btn act-year" onclick="activateDevice('${idSafe}', 365)">+سنة</button>
           <button class="act-btn act-life" onclick="activateDevice('${idSafe}', 0)">دائم ⭐</button>
+          <button class="act-btn act-custom" onclick="activateCustomDays('${idSafe}')">+مخصص</button>
+          <button class="act-btn act-note" onclick="openNoteModal('${idSafe}')">📝 ملاحظة</button>
           <button class="act-btn act-stop" onclick="rejectDevice('${idSafe}')">إيقاف</button>
           ${waPhone ? `<a class="act-btn act-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}">💬 واتساب</a>` : ''}
+          ${d.phone ? `<a class="act-btn act-call" href="tel:${escapeHtml(String(d.phone).replace(/\s+/g,''))}">📞</a>` : ''}
           <button class="act-btn act-del" onclick="deleteDevice('${idSafe}')">🗑️</button>
         </div>
       </div>
     `;
   }).join('');
+};
+
+window.activateCustomDays = (id) => {
+  const val = prompt('أدخل عدد أيام التفعيل (مثال: 90 لثلاثة أشهر أو 180 لستة أشهر):', '90');
+  if (val === null) return;
+  const days = parseInt(val, 10);
+  if (!days || days <= 0) return showToast('أدخل رقم أيام صحيحاً');
+  activateDevice(id, days);
 };
 
 window.activateDevice = async (id, days) => {
@@ -498,6 +582,31 @@ window.activateDevice = async (id, days) => {
     showToast('تم التفعيل بنجاح ✅');
     loadDevices();
   } catch { showToast('تعذر التفعيل — تحقق من الصلاحيات'); }
+};
+
+window.openNoteModal = (id) => {
+  const dev = devices.find(x => x.id === id);
+  noteTargetId = id;
+  document.getElementById('noteTargetLabel').textContent = `الجهاز: ${dev ? (dev.name || id) : id} (${id})`;
+  document.getElementById('adminNoteInput').value = (dev && dev.adminNote) ? dev.adminNote : '';
+  document.getElementById('noteModal').classList.add('show');
+};
+window.closeNoteModal = () => document.getElementById('noteModal').classList.remove('show');
+
+window.saveAdminNote = async () => {
+  if (!fb || !noteTargetId) return;
+  const note = document.getElementById('adminNoteInput').value.trim().slice(0, 300);
+  const btn = document.getElementById('saveNoteBtn');
+  btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+  try {
+    await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, 'devices', noteTargetId), {
+      adminNote: note, updatedAt: fb.fsMod.serverTimestamp()
+    }, { merge: true });
+    closeNoteModal();
+    showToast('تم حفظ الملاحظة ✅');
+    loadDevices();
+  } catch { showToast('تعذر حفظ الملاحظة'); }
+  finally { btn.disabled = false; btn.textContent = 'حفظ الملاحظة'; }
 };
 
 window.rejectDevice = async (id) => {
@@ -534,12 +643,13 @@ window.exportExcelAdmin = () => {
       <td>${d.expiresAt ? fmtDateMs(d.expiresAt) : (d.status === 'approved' ? 'دائم' : '-')}</td>
       <td>${escapeHtml(d.platform || '-')}</td>
       <td>${escapeHtml(d.appVersion || '-')}</td>
+      <td>${escapeHtml(d.adminNote || '-')}</td>
     </tr>
   `).join('');
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" dir="rtl"><head><meta charset="utf-8" /></head><body>
     <table border="1">
       <tr style="background:#0A192F;color:#fff;font-weight:bold;">
-        <th>معرف الجهاز</th><th>الاسم</th><th>الجوال</th><th>الحالة</th><th>العمليات</th><th>الانتهاء</th><th>الجهاز</th><th>الإصدار</th>
+        <th>معرف الجهاز</th><th>الاسم</th><th>الجوال</th><th>الحالة</th><th>العمليات</th><th>الانتهاء</th><th>الجهاز</th><th>الإصدار</th><th>ملاحظة المدير</th>
       </tr>${rows}
     </table></body></html>`;
   const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel' });
