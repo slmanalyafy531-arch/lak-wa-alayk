@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lak-wa-alayk-v29';
+const CACHE_NAME = 'lak-wa-alayk-v30';
 const CORE_ASSETS = [
   './',
   './index.html',
