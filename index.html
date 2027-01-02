@@ -250,7 +250,8 @@
     .pv-top { padding: calc(10px + var(--safe-top)) 14px 10px; background: rgba(10,25,47,0.95); display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 10; }
     .pv-title { font-size: 14px; font-weight: 700; flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pv-stage { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; background: #050505; }
-    .pv-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center center; will-change: transform; user-select: none; -webkit-user-drag: none; }
+    .pv-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center center; will-change: transform; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; -webkit-user-drag: none; }
+    .pv-stage.select-mode { touch-action: pan-x pan-y; }
     .pv-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(10,25,47,0.75); color: #fff; font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 12; }
     .pv-nav.prev { right: 10px; }
     .pv-nav.next { left: 10px; }
@@ -500,6 +501,8 @@
       <button class="pv-btn" onclick="zoomPhoto(0.5)">🔍 تقريب ＋</button>
       <button class="pv-btn" onclick="zoomPhoto(-0.5)">🔍 تبعيد －</button>
       <button class="pv-btn" id="pvZoomPct" onclick="resetPhotoZoom()">↺ 100%</button>
+      <button class="pv-btn" id="pvScanToggleBtn" onclick="togglePhotoScanInViewer()">✨ مسح ضوئي</button>
+      <button class="pv-btn" id="pvSelectTextBtn" onclick="togglePhotoSelectMode()">📝 تحديد ونسخ</button>
     </div>
   </div>
 
@@ -613,7 +616,7 @@ async function ensureFirebase(timeoutMs = 7000) {
   return fbLoading;
 }
 
-const APP_VERSION = '7.7.0';
+const APP_VERSION = '7.8.0';
 const APP_URL = 'https://slmanalyafy531-arch.github.io/lak-wa-alayk/';
 const OLD_LS_KEY = 'lak_wa_alayk_db_v1';
 const FREE_LIMIT = 200;
@@ -1458,7 +1461,16 @@ window.viewPurchasePhoto = (purId) => {
   pvIndex = 0;
   renderPhotoViewerCurrent(); document.getElementById('photoViewer').classList.remove('hidden'); pushNavLayer('photo');
 };
-function closePhotoViewerUI() { document.getElementById('photoViewer').classList.add('hidden'); resetPhotoZoom(); }
+function closePhotoViewerUI() {
+  document.getElementById('photoViewer').classList.add('hidden');
+  resetPhotoZoom();
+  const stage = document.getElementById('pvStage');
+  if (stage) stage.classList.remove('select-mode');
+  const sBtn = document.getElementById('pvSelectTextBtn');
+  if (sBtn) { sBtn.style.background = ''; sBtn.textContent = '📝 تحديد ونسخ'; }
+  const scBtn = document.getElementById('pvScanToggleBtn');
+  if (scBtn) scBtn.textContent = '✨ مسح ضوئي';
+}
 window.shareCurrentPhoto = async () => {
   const item = pvList[pvIndex]; if (!item || !isSafeImg(item.image)) return;
   try {
@@ -1473,9 +1485,57 @@ window.shareCurrentPhoto = async () => {
   } catch (e) { if (e && e.name !== 'AbortError') showToast('تعذر مشاركة الصورة'); }
 };
 
+window.togglePhotoScanInViewer = async () => {
+  const item = pvList[pvIndex];
+  if (!item || !isSafeImg(item.image)) return;
+  if (!item._origImage) item._origImage = item.image;
+  const btn = document.getElementById('pvScanToggleBtn');
+  if (item._isScanned) {
+    item.image = item._origImage;
+    item._isScanned = false;
+    document.getElementById('pvImg').src = item.image;
+    if (btn) btn.textContent = '✨ مسح ضوئي';
+    showToast('تم عرض الصورة الأصلية');
+  } else {
+    showToast('⏳ جاري تحسين وضوح الفاتورة...');
+    const enhanced = await processDocCanvas(item._origImage, 'scan', 0, 2200);
+    item.image = enhanced;
+    item._isScanned = true;
+    document.getElementById('pvImg').src = enhanced;
+    if (btn) btn.textContent = '🖼️ عرض الأصلية';
+    showToast('تم تفعيل الماسح الضوئي ✨ (يمكنك المشاركة الآن)');
+  }
+};
+
+window.openDraftPhotoForCopy = (context = 'tx') => {
+  const img = context === 'purchase' ? tempPurchaseImage : tempImageData;
+  if (!isSafeImg(img)) return showToast('أرفق صورة الفاتورة أولاً');
+  pvList = [{ image: img, accId: currentAccId, caption: 'اضغط مطولاً على أي نص داخل الفاتورة لتحديده ونسخه 📋' }];
+  pvIndex = 0;
+  renderPhotoViewerCurrent();
+  document.getElementById('photoViewer').classList.remove('hidden');
+  pushNavLayer('photo');
+  const stage = document.getElementById('pvStage');
+  if (stage && !stage.classList.contains('select-mode')) togglePhotoSelectMode();
+};
+
+window.togglePhotoSelectMode = () => {
+  const stage = document.getElementById('pvStage');
+  const btn = document.getElementById('pvSelectTextBtn');
+  if (!stage) return;
+  const active = stage.classList.toggle('select-mode');
+  if (active) {
+    resetPhotoZoom();
+    if (btn) { btn.style.background = '#059669'; btn.textContent = '✅ وضع النسخ مفعّل'; }
+    showToast('اضغط مطولاً على أي نص داخل الفاتورة لتحديده ونسخه 📋');
+  } else {
+    if (btn) { btn.style.background = ''; btn.textContent = '📝 تحديد ونسخ'; }
+  }
+};
 function initPhotoViewerGestures() {
   const stage = document.getElementById('pvStage'); if (!stage) return;
   stage.addEventListener('touchstart', (e) => {
+    if (stage.classList.contains('select-mode')) return;
     if (e.target.closest('button')) return;
     if (e.touches.length === 2) {
       pvDragging = false;
@@ -2311,6 +2371,7 @@ window.openAiFallbackSheet = (context, errMsg) => {
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;">
       <button type="button" class="btn-primary" style="background:#059669;" onclick="openOfflineTextParseModal('${context}')">📋 لصق نص الفاتورة (فوري 100% بدون نت)</button>
+      <button type="button" class="btn-primary" style="background:#7c3aed;" onclick="openDraftPhotoForCopy('${context}')">📝 فتح الصورة وتحديد النص للنسخ</button>
       <button type="button" class="btn-primary" onclick="openGeminiKeySettings('${context}')">🔑 ربط مفتاح Gemini المجاني (يشتغل مباشرة)</button>
       <button type="button" class="btn-sec" onclick="restoreAfterTextParse(); setTimeout(() => scanInvoiceWithAI('${context}'), 150);">🔄 إعادة المحاولة الآن</button>
     </div>
@@ -2361,7 +2422,6 @@ window.scanInvoiceWithAI = async (context = 'tx') => {
       if (context === 'purchase') updatePurchasePreviewUI(); else updatePreviewUI();
       return;
     }
-
     const parsed = data.items.map(it => ({
       name: String(it.name || 'صنف').trim().slice(0, 80),
       qty: Math.max(0.01, parseLocalizedNum(it.qty) || 1),
@@ -2746,6 +2806,7 @@ window.deleteCostCatalogItem = async (key) => {
   hasUnsavedBackup = true; await saveState(); scheduleGDriveAutoBackup();
   openPurchasesModal('catalog'); showToast('تم الحذف من المخزون ودليل التكلفة');
 };
+
 function getInvoiceData(txId) {
   const tx = state.transactions.find(t => t.id === txId);
   if (!tx || !Array.isArray(tx.invoiceItems) || !tx.invoiceItems.length) return null;
@@ -3115,7 +3176,7 @@ function renderDocFilterBar(context) {
     </div>`;
 }
 
-function processDocCanvas(rawDataUrl, filter = 'orig', rot = 0, maxDim = 2000) {
+function processDocCanvas(rawDataUrl, filter = 'orig', rot = 0, maxDim = 2200) {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
@@ -3137,54 +3198,118 @@ function processDocCanvas(rawDataUrl, filter = 'orig', rot = 0, maxDim = 2000) {
         ctx.rotate((rot * Math.PI) / 180);
         ctx.drawImage(img, -sw / 2, -sh / 2, sw, sh);
         ctx.restore();
-
         if (filter === 'scan' || filter === 'bw' || filter === 'sharp') {
           const w = c.width, h = c.height;
           const imgData = ctx.getImageData(0, 0, w, h);
           const d = imgData.data;
 
           if (filter === 'scan' || filter === 'bw') {
-            const bgW = Math.max(16, Math.round(w / 16));
-            const bgH = Math.max(16, Math.round(h / 16));
+            const bgW = Math.max(32, Math.min(64, Math.round(w / 24)));
+            const bgH = Math.max(32, Math.min(64, Math.round(h / 24)));
             const bgC = document.createElement('canvas');
             bgC.width = bgW; bgC.height = bgH;
-            const bgCtx = bgC.getContext('2d');
+            const bgCtx = bgC.getContext('2d', { willReadFrequently: true });
             bgCtx.drawImage(c, 0, 0, bgW, bgH);
-            const bgD = bgCtx.getImageData(0, 0, bgW, bgH).data;
+            const rawBg = bgCtx.getImageData(0, 0, bgW, bgH);
+            const srcData = rawBg.data;
 
-            for (let y = 0; y < h; y++) {
-              const by = Math.min(bgH - 1, Math.floor((y * bgH) / h));
-              for (let x = 0; x < w; x++) {
-                const bx = Math.min(bgW - 1, Math.floor((x * bgW) / w));
-                const idx = (y * w + x) * 4;
-                const bIdx = (by * bgW + bx) * 4;
-                const lum = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
-                const bgLum = Math.max(60, 0.299 * bgD[bIdx] + 0.587 * bgD[bIdx + 1] + 0.114 * bgD[bIdx + 2]);
-                const ratio = (lum / bgLum) * 255;
-
-                if (filter === 'bw') {
-                  const v = ratio > 195 ? 255 : (ratio < 145 ? 0 : Math.round((ratio - 145) * 5.1));
-                  d[idx] = d[idx + 1] = d[idx + 2] = v;
-                } else {
-                  let v = (ratio - 115) * 2.15;
-                  v = Math.max(0, Math.min(255, v));
-                  d[idx] = Math.min(255, Math.max(0, Math.round(v * 0.98 + (d[idx] - lum) * 0.45)));
-                  d[idx + 1] = Math.min(255, Math.max(0, Math.round(v * 0.99 + (d[idx + 1] - lum) * 0.45)));
-                  d[idx + 2] = Math.min(255, Math.max(0, Math.round(v + (d[idx + 2] - lum) * 0.45)));
+            const dil = new Uint8ClampedArray(srcData.length);
+            for (let y = 0; y < bgH; y++) {
+              for (let x = 0; x < bgW; x++) {
+                let mr = 0, mg = 0, mb = 0;
+                for (let dy = -2; dy <= 2; dy++) {
+                  const ny = Math.max(0, Math.min(bgH - 1, y + dy));
+                  for (let dx = -2; dx <= 2; dx++) {
+                    const nx = Math.max(0, Math.min(bgW - 1, x + dx));
+                    const k = (ny * bgW + nx) * 4;
+                    if (srcData[k] > mr) mr = srcData[k];
+                    if (srcData[k + 1] > mg) mg = srcData[k + 1];
+                    if (srcData[k + 2] > mb) mb = srcData[k + 2];
+                  }
                 }
+                const idx = (y * bgW + x) * 4;
+                dil[idx] = mr; dil[idx + 1] = mg; dil[idx + 2] = mb; dil[idx + 3] = 255;
               }
             }
-          } else if (filter === 'sharp') {
+
+            const blur = new Uint8ClampedArray(srcData.length);
+            for (let y = 0; y < bgH; y++) {
+              for (let x = 0; x < bgW; x++) {
+                let sr = 0, sg = 0, sb = 0, cnt = 0;
+                for (let dy = -1; dy <= 1; dy++) {
+                  const ny = Math.max(0, Math.min(bgH - 1, y + dy));
+                  for (let dx = -1; dx <= 1; dx++) {
+                    const nx = Math.max(0, Math.min(bgW - 1, x + dx));
+                    const k = (ny * bgW + nx) * 4;
+                    sr += dil[k]; sg += dil[k + 1]; sb += dil[k + 2]; cnt++;
+                  }
+                }
+                const idx = (y * bgW + x) * 4;
+                blur[idx] = Math.max(90, sr / cnt);
+                blur[idx + 1] = Math.max(90, sg / cnt);
+                blur[idx + 2] = Math.max(90, sb / cnt);
+                blur[idx + 3] = 255;
+              }
+            }
+            rawBg.data.set(blur);
+            bgCtx.putImageData(rawBg, 0, 0);
+
+            const fullBgC = document.createElement('canvas');
+            fullBgC.width = w; fullBgC.height = h;
+            const fullBgCtx = fullBgC.getContext('2d', { willReadFrequently: true });
+            fullBgCtx.imageSmoothingEnabled = true;
+            fullBgCtx.imageSmoothingQuality = 'high';
+            fullBgCtx.drawImage(bgC, 0, 0, w, h);
+            const bgD = fullBgCtx.getImageData(0, 0, w, h).data;
+
+            for (let i = 0; i < d.length; i += 4) {
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+              const br = Math.max(80, bgD[i]), bg = Math.max(80, bgD[i + 1]), bb = Math.max(80, bgD[i + 2]);
+              let nr = r / br, ng = g / bg, nb = b / bb;
+
+              if (filter === 'bw') {
+                const nLum = 0.299 * nr + 0.587 * ng + 0.114 * nb;
+                let v;
+                if (nLum >= 0.90) v = 255;
+                else if (nLum <= 0.62) v = 0;
+                else v = Math.round(((nLum - 0.62) / 0.28) * 255);
+                d[i] = d[i + 1] = d[i + 2] = v;
+              } else {
+                const wp = 0.935;
+                nr = Math.min(1, Math.max(0, nr / wp));
+                ng = Math.min(1, Math.max(0, ng / wp));
+                nb = Math.min(1, Math.max(0, nb / wp));
+                const nLum = 0.299 * nr + 0.587 * ng + 0.114 * nb;
+                const inkDark = nLum < 0.88
+                  ? Math.pow(nLum / 0.88, 1.85) * 0.88
+                  : Math.min(1, 0.88 + (nLum - 0.88) * 1.15);
+                const mul = nLum > 0.001 ? inkDark / nLum : 1;
+                let cr = nr * mul, cg = ng * mul, cb = nb * mul;
+                const sat = 1.48;
+                const cl = 0.299 * cr + 0.587 * cg + 0.114 * cb;
+                cr = cl + (cr - cl) * sat;
+                cg = cl + (cg - cl) * sat;
+                cb = cl + (cb - cl) * sat;
+                d[i] = Math.round(Math.max(0, Math.min(255, cr * 255)));
+                d[i + 1] = Math.round(Math.max(0, Math.min(255, cg * 255)));
+                d[i + 2] = Math.round(Math.max(0, Math.min(255, cb * 255)));
+              }
+            }
+          }
+
+          if (filter === 'scan' || filter === 'sharp') {
             const copy = new Uint8ClampedArray(d);
-            const contrast = 1.28;
+            const amt = filter === 'sharp' ? 0.95 : 0.55;
+            const contrast = filter === 'sharp' ? 1.18 : 1.04;
             for (let y = 1; y < h - 1; y++) {
+              const row = y * w;
               for (let x = 1; x < w - 1; x++) {
-                const i = (y * w + x) * 4;
+                const i = (row + x) * 4;
                 for (let ch = 0; ch < 3; ch++) {
                   const center = copy[i + ch];
-                  const neighbors = (copy[i - 4 + ch] + copy[i + 4 + ch] + copy[i - w * 4 + ch] + copy[i + w * 4 + ch]) * 0.25;
-                  let v = center + (center - neighbors) * 0.85;
-                  v = (v - 128) * contrast + 132;
+                  const avg = (copy[i - 4 + ch] + copy[i + 4 + ch] + copy[i - w * 4 + ch] + copy[i + w * 4 + ch]) * 0.25;
+                  let v = center + (center - avg) * amt;
+                  if (filter === 'sharp') v = (v - 128) * contrast + 130;
                   d[i + ch] = Math.max(0, Math.min(255, v));
                 }
               }
@@ -3192,7 +3317,7 @@ function processDocCanvas(rawDataUrl, filter = 'orig', rot = 0, maxDim = 2000) {
           }
           ctx.putImageData(imgData, 0, 0);
         }
-        resolve(c.toDataURL('image/jpeg', filter === 'orig' ? 0.90 : 0.88));
+        resolve(c.toDataURL('image/jpeg', filter === 'orig' ? 0.92 : 0.90));
       } catch { resolve(rawDataUrl); }
     };
     img.onerror = () => resolve(rawDataUrl);
@@ -3236,6 +3361,7 @@ window.handleImageFile = (e) => {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
   if (!file) return;
+  // Support iOS gallery/Files images even when MIME type is empty or HEIC
   const isImgLike = !file.type || file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(file.name || '');
   if (!isImgLike) return showToast('يرجى اختيار ملف صورة صالح');
   showToast('⏳ جاري تجهيز الصورة بدقة عالية...');
@@ -3787,7 +3913,6 @@ window.completeReminder = async (id) => {
   const r = state.reminders.find(x => x.id === id);
   if (r) { r.done = true; hasUnsavedBackup = true; await saveState(); scheduleGDriveAutoBackup(); updateBellBadge(); openRemindersModal(); }
 };
-
 window.openEditAccountModal = () => {
   if (!isWriteAllowed()) return;
   const acc = state.accounts.find(a => a.id === currentAccId); if (!acc) return;
@@ -3835,7 +3960,6 @@ window.openAddTxModal = (preAccId = null) => {
   if (!isWriteAllowed()) return;
   activeImageContext = 'tx';
   tempImageData = null; tempInvoiceItems = []; tempInvoiceHandTotal = null;
-  window._docScanState.tx = { raw: null, filter: 'orig', rot: 0 };
   window._savedTxModalSnapshot = null;
   const targetId = preAccId || currentAccId;
   activeTxAccId = targetId || null;
@@ -3922,7 +4046,6 @@ window.saveTx = async (type) => {
 
   state.lifetimeTxCount = Math.max((state.lifetimeTxCount || 0) + 1, state.transactions.length);
   hasUnsavedBackup = true; tempImageData = null; tempInvoiceItems = []; tempInvoiceHandTotal = null; activeTxAccId = null;
-  window._docScanState.tx = { raw: null, filter: 'orig', rot: 0 };
   window._savedTxModalSnapshot = null;
 
   await saveState(); scheduleGDriveAutoBackup();
@@ -3968,7 +4091,6 @@ window.openEditTxModal = (txId) => {
   window._savedTxModalSnapshot = null;
   const tid = safeId(tx.id);
   tempImageData = isSafeImg(tx.image) ? tx.image : null;
-  window._docScanState.tx = { raw: tempImageData, filter: 'orig', rot: 0 };
   tempInvoiceItems = Array.isArray(tx.invoiceItems) ? tx.invoiceItems.map(it => ({ ...it })) : [];
   showModal(`
     <h2>تعديل / حذف العملية <button class="icon-btn" onclick="navBack()">✕</button></h2>
@@ -4007,7 +4129,6 @@ window.updateTx = async (txId) => {
   }));
   tx.invoiceItems = cleanInv.length ? cleanInv : null;
   tempImageData = null; tempInvoiceItems = []; tempInvoiceHandTotal = null; activeTxAccId = null;
-  window._docScanState.tx = { raw: null, filter: 'orig', rot: 0 };
   window._savedTxModalSnapshot = null;
   const acc = state.accounts.find(a => a.id === tx.accId); if (acc) acc.updatedAt = Date.now();
   hasUnsavedBackup = true; await saveState(); scheduleGDriveAutoBackup(); navBack();
@@ -4200,7 +4321,7 @@ async function applyRestoredData(data) {
     accId: safeId(t.accId), amountMinor: Math.max(0, Math.round(t.amountMinor)),
     type: t.type === 'credit' ? 'credit' : 'debit', note: String(t.note || '').slice(0, 300),
     date: String(t.date || '').slice(0, 20), image: isSafeImg(t.image) ? t.image : null,
-    invoiceItems: Array.isArray(t.invoiceItems) ? t.invoiceItems.map(it => ({ name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0) })) : null,
+    invoiceItems: Array.isArray(t.invoiceItems) ? t.invoiceItems.slice(0, 60).map(it => ({ name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0) })) : null,
     deleted: Boolean(t.deleted)
   }));
   if (Array.isArray(data.purchases)) {
@@ -4211,7 +4332,7 @@ async function applyRestoredData(data) {
       date: String(p.date || '').slice(0, 10),
       note: String(p.note || '').slice(0, 200),
       image: isSafeImg(p.image) ? p.image : null,
-      items: p.items.map(it => ({ name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0), expDate: String(it.expDate || '').trim().slice(0, 10) })),
+      items: p.items.slice(0, 80).map(it => ({ name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0) })),
       totalMinor: Math.max(0, Math.round(Number(p.totalMinor) || 0)),
       createdAt: Number(p.createdAt) || Date.now()
     }));
@@ -4360,7 +4481,7 @@ window.openAbout = () => {
   closeDrawerUI();
   showModal(`
     <h2>حول «لك وعليك» <button class="icon-btn" onclick="navBack()">✕</button></h2>
-    <div class="status-box"><div style="font-size:18px;font-weight:800;color:var(--primary);">تطبيق لك وعليك</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">الإصدار ${APP_VERSION} • الماسح الضوئي + المشتريات والمخزون وتاريخ الانتهاء + Google Drive</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">تطوير وإدارة: سلمان اليافعي</div></div>
+    <div class="status-box"><div style="font-size:18px;font-weight:800;color:var(--primary);">تطبيق لك وعليك</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">الإصدار ${APP_VERSION} • المشتريات والمخزون وكاشف الأرباح + الفاتورة الذكية + Google Drive</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">تطوير وإدارة: سلمان اليافعي</div></div>
   `);
 };
 window.contactSupport = () => { closeDrawerUI(); openWhatsAppSafe(state.supportPhone, ''); };
@@ -4379,7 +4500,13 @@ function closeModalUI() { document.getElementById('modalOverlay').classList.remo
 window.closeModal = () => navBack();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').then((reg) => {
+  let _swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (_swReloaded) return;
+    _swReloaded = true;
+    window.location.reload();
+  });
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
     if (navigator.onLine) reg.update().catch(() => {});
     window.addEventListener('online', () => { reg.update().catch(() => {}); syncCloudStatus(false); });
   }).catch(() => {});
