@@ -194,6 +194,14 @@
     .pur-card { padding: 11px; border: 1px solid var(--border); border-radius: 13px; background: var(--bg); margin-bottom: 8px; }
     .stock-pill { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); margin-top: 4px; }
     .stock-pill.low { background: rgba(220,38,38,0.12); color: var(--red); }
+    .exp-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(37,99,235,0.10); color: var(--primary); margin-top: 4px; margin-right: 4px; }
+    .exp-pill.warn { background: rgba(245,158,11,0.16); color: #b45309; }
+    .exp-pill.expired { background: rgba(220,38,38,0.14); color: var(--red); }
+    .doc-filter-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+    .doc-filter-btn { flex: 1 1 auto; min-width: 62px; padding: 6px 8px; font-size: 11.5px; font-weight: 800; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; text-align: center; }
+    .doc-filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pur-exp-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 11px; color: var(--muted); }
+    .pur-exp-row input[type="date"] { flex: 1; padding: 4px 7px; font-size: 12px; border-radius: 7px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
     .audit-row { padding: 10px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); margin-bottom: 7px; }
     .audit-row.loss { border-color: #dc2626; background: rgba(220,38,38,0.07); }
     .audit-row.profit { border-color: rgba(22,163,74,0.45); background: rgba(22,163,74,0.05); }
@@ -605,7 +613,7 @@ async function ensureFirebase(timeoutMs = 7000) {
   return fbLoading;
 }
 
-const APP_VERSION = '7.6.0';
+const APP_VERSION = '7.7.0';
 const APP_URL = 'https://slmanalyafy531-arch.github.io/lak-wa-alayk/';
 const OLD_LS_KEY = 'lak_wa_alayk_db_v1';
 const FREE_LIMIT = 200;
@@ -988,7 +996,7 @@ function findCostEntry(itemName, currCode) {
   }
   return null;
 }
-function upsertCostCatalogItem(name, costPrice, curr, supplier = '', dateStr = '', stockDelta = 0, exactStock = null) {
+function upsertCostCatalogItem(name, costPrice, curr, supplier = '', dateStr = '', stockDelta = 0, exactStock = null, expDate = '') {
   const cleanName = String(name || '').trim().slice(0, 80);
   const price = Math.max(0, Number(costPrice) || 0);
   const c = safeId(curr || state.currentCurr || 'YER');
@@ -1000,11 +1008,14 @@ function upsertCostCatalogItem(name, costPrice, curr, supplier = '', dateStr = '
   const nextStock = exactStock !== null
     ? Math.max(0, Math.round((Number(exactStock) || 0) * 100) / 100)
     : Math.max(0, Math.round((prevStock + (Number(stockDelta) || 0)) * 100) / 100);
+  const cleanExp = String(expDate || '').trim().slice(0, 10);
+  const nextExp = cleanExp || (prev ? String(prev.expDate || '').trim().slice(0, 10) : '');
 
   state.costCatalog[key] = {
     name: cleanName, normName: normalizeItemName(cleanName),
     costPrice: Math.round(price * 100) / 100, curr: c,
     stockQty: nextStock,
+    expDate: nextExp,
     supplier: String(supplier || (prev ? prev.supplier : '') || '').trim().slice(0, 80),
     lastDate: String(dateStr || new Date().toISOString().slice(0, 10)).slice(0, 10),
     updatedAt: Date.now()
@@ -1844,7 +1855,7 @@ async function postToDirectGemini(imgDataUrl, apiKey, timeoutMs = 45000) {
   const mimeMatch = header.match(/data:(image\/[a-zA-Z0-9+.-]+);base64/);
   const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
 
-  const prompt = 'أنت محاسب خبير. اقرأ صورة الفاتورة العربية أو الإنجليزية بدقة واستخرج كل الأصناف كـ JSON فقط بالصيغة: {"supplier":"اسم المورد أو الشركة إن وجد","note":"رقم الفاتورة أو ملاحظة قصيرة","total":0,"items":[{"name":"اسم الصنف","qty":1,"price":0}]} حيث price هو سعر الوحدة وليس الإجمالي، و total هو الإجمالي المكتوب في الفاتورة (رقم فقط). إذا لم يظهر سعر الوحدة اقسم القيمة على الكمية. أعد JSON صالح فقط بدون أي نص إضافي.';
+  const prompt = 'أنت محاسب خبير. اقرأ صورة الفاتورة (مطبوعة أو بخط اليد، عربية أو إنجليزية) بدقة واستخرج جميع الأصناف بالكامل بدون حذف أي صنف كـ JSON فقط بالصيغة: {"supplier":"اسم المورد أو الشركة إن وجد","note":"رقم الفاتورة أو ملاحظة قصيرة","total":0,"items":[{"name":"اسم الصنف","qty":1,"price":0,"expDate":""}]} حيث price هو سعر الوحدة وليس الإجمالي، و qty هي الكمية، و expDate هو تاريخ الانتهاء بصيغة YYYY-MM-DD إن وجد وإلا فارغ، و total هو الإجمالي المكتوب في الفاتورة (رقم فقط). إذا لم يظهر سعر الوحدة اقسم القيمة على الكمية. أعد JSON صالح فقط بدون أي نص إضافي.';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -1902,63 +1913,279 @@ async function postToAiWorker(imgDataUrl, timeoutMs = 45000) {
   }
 }
 
-function parseInvoiceTextLines(rawText) {
-  const norm = String(rawText || '')
+function normalizeInvDigits(s) {
+  return String(s || '')
     .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
     .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
     .replace(/[٫]/g, '.')
     .replace(/(\d),(\d{3})(?!\d)/g, '$1$2')
     .replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2');
+}
+
+function normalizeExpiryDate(raw) {
+  const s = normalizeInvDigits(raw).trim();
+  if (!s) return '';
+  let m = s.match(/^(\d{4})[\/\-.\s](\d{1,2})[\/\-.\s](\d{1,2})$/);
+  if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m = s.match(/^(\d{1,2})[\/\-.\s](\d{1,2})[\/\-.\s](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  m = s.match(/^(\d{1,2})[\/\-.\s](\d{1,2})[\/\-.\s](\d{2})$/);
+  if (m) {
+    const yy = Number(m[3]) >= 70 ? '19' + m[3] : '20' + m[3];
+    return `${yy}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  }
+  m = s.match(/^(\d{4})[\/\-](\d{1,2})$/);
+  if (m && Number(m[2]) >= 1 && Number(m[2]) <= 12) return `${m[1]}-${m[2].padStart(2,'0')}-28`;
+  m = s.match(/^(\d{1,2})[\/\-](\d{4})$/);
+  if (m && Number(m[1]) >= 1 && Number(m[1]) <= 12) return `${m[2]}-${m[1].padStart(2,'0')}-28`;
+  return '';
+}
+
+function parseInvoiceTextLines(rawText) {
+  const norm = normalizeInvDigits(rawText);
   const lines = norm.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const items = [];
   let handTotal = null;
-  const skipRe = /^(اجمالي|إجمالي|المجموع|الصافي|صافي|الخصم|الضريبة|التاريخ|رقم الفاتورة|المطلوب|التوقيع|المستلم|العميل|امين|أمين|الحسابات|اسم الصنف|الكمية|سعر|القيمة|الوحدة|total|subtotal|discount|date|invoice)/i;
+  let supplier = '';
+  let note = '';
 
-  for (const line of lines) {
-    const nums = (line.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => Number.isFinite(n));
-    if (/(اجمالي|إجمالي|الصافي|صافي القيمة|المجموع|grand total|net total|total)/i.test(line) && nums.length) {
-      const candidate = nums[nums.length - 1];
-      if (candidate > 0) handTotal = candidate;
+  const skipHeaderRe = /^(اجمالي|إجمالي|المجموع|الصافي|صافي|الخصم|الضريبة|تاريخ الفاتورة|التاريخ|رقم الفاتورة|المطلوب|التوقيع|المستلم|العميل|امين|أمين|الحسابات|اسم الصنف|الكمية|سعر الوحدة|القيمة|الوحدة|طريقة الدفع|ملاحظة|صفحة|فاكس|تليفون|تلفون|total|subtotal|discount|date|invoice|payment|page|tel|fax)/i;
+  const unitWordsRe = /(?:^|\s)(كرتون|كراتين|باكت|بكت|حبة|حبه|شدة|شده|علبة|علبه|كيس|قطعة|قطعه|درزن|رول|صندوق|طبقة|طبقه|جالون|عبوة|عبوه|كيلو|جرام|لتر|ملي|ctn|pcs|pkt|box|unit)(?=\s|$)/gi;
+
+  for (const origLine of lines) {
+    // 0) Metadata lines generated by app's own Copy Invoice feature
+    const metaSup = origLine.match(/^#?\s*(?:فاتورة|المورد|الشركة)\s*[:：]\s*(.+)$/);
+    if (metaSup && !supplier) { supplier = metaSup[1].trim().slice(0, 100); continue; }
+    const metaNote = origLine.match(/^#?\s*(?:ملاحظة|رقم الفاتورة)\s*[:：]\s*(.+)$/);
+    if (metaNote && !note) { note = metaNote[1].trim().slice(0, 150); continue; }
+    const metaDate = origLine.match(/^#?\s*التاريخ\s*[:：]\s*(.+)$/);
+    if (metaDate) continue;
+    const metaTot = origLine.match(/^#?\s*(?:الاجمالي|الإجمالي|الصافي|صافي القيمة|المجموع|grand total|net total|total)\s*[:：]?\s*(\d+(?:\.\d+)?)/i);
+    if (metaTot) {
+      const cand = Number(metaTot[1]);
+      if (cand > 0) handTotal = cand;
       continue;
     }
-    if (skipRe.test(line) || !nums.length) continue;
 
-    const namePart = line
-      .replace(/\b\d{5,}\b/g, ' ')
+    // 1) Exact structured pipe/tab format: [1)] name | qty | price [| expDate]
+    const strippedBullet = origLine.replace(/^\s*\d+\s*[\)\.\-–—]\s*/, '').trim();
+    if (strippedBullet.includes('|') || strippedBullet.includes('\t')) {
+      const sep = strippedBullet.includes('|') ? '|' : '\t';
+      const cols = strippedBullet.split(sep).map(c => c.trim()).filter(c => c !== '');
+      if (cols.length >= 3) {
+        const name = cols[0].slice(0, 80);
+        const qty = parseLocalizedNum(cols[1]);
+        const price = parseLocalizedNum(cols[2]);
+        const expDate = cols.length >= 4 ? normalizeExpiryDate(cols[3]) : '';
+        if (name && name.length >= 2 && price > 0) {
+          items.push({ name, qty: Math.max(0.01, qty || 1), price: Math.max(0, price), expDate });
+          continue;
+        }
+      }
+    }
+
+    // 2) Labeled natural format: اسم الصنف كمية: 10 سعر: 50 انتهاء: 2027-08-01
+    if (/(كمية|الكمية|سعر|السعر)/.test(strippedBullet)) {
+      const qtyM = strippedBullet.match(/(?:كمية|الكمية|عدد)\s*[:：=]?\s*(\d+(?:\.\d+)?)/i);
+      const priceM = strippedBullet.match(/(?:سعر|السعر|تكلفة|التكلفة|قيمة|القيمة)\s*[:：=]?\s*(\d+(?:\.\d+)?)/i);
+      const expM = strippedBullet.match(/(?:انتهاء|الانتهاء|صلاحية|الصلاحية|تاريخ|exp(?:iry)?)\s*[:：=]?\s*(\d{1,4}[\/\-]\d{1,2}(?:[\/\-]\d{1,4})?)/i);
+      if (priceM) {
+        const nameClean = strippedBullet
+          .replace(/(?:كمية|الكمية|عدد|سعر|السعر|تكلفة|التكلفة|قيمة|القيمة|انتهاء|الانتهاء|صلاحية|الصلاحية|تاريخ|exp(?:iry)?)\s*[:：=]?\s*[^\s،,|]+/gi, ' ')
+          .replace(/[×xX*|=\-–—:،,]+/g, ' ')
+          .replace(/\s+/g, ' ').trim();
+        const qty = qtyM ? Math.max(0.01, Number(qtyM[1]) || 1) : 1;
+        const price = Math.max(0, Number(priceM[1]) || 0);
+        const expDate = expM ? normalizeExpiryDate(expM[1]) : '';
+        if (nameClean && price > 0) {
+          items.push({ name: nameClean.slice(0, 80), qty, price, expDate });
+          continue;
+        }
+      }
+    }
+
+    // 3) Freeform OCR / CamScanner / iPhone Live Text line
+    let work = strippedBullet;
+
+    // Extract & remove any total keyword line before parsing as item
+    if (/(اجمالي|إجمالي|الصافي|صافي القيمة|المجموع|grand total|net total)/i.test(work)) {
+      const tNums = (work.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => n > 0 && Number.isFinite(n));
+      if (tNums.length) handTotal = tNums[tNums.length - 1];
+      continue;
+    }
+    if (skipHeaderRe.test(work)) continue;
+
+    // Extract & strip expiry dates FIRST so date numbers are NEVER confused with qty/price!
+    let expDate = '';
+    const dateRe = /\b(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}[\/\-]\d{1,2}|\d{1,2}[\/\-]\d{4})\b/g;
+    const dateMatches = work.match(dateRe) || [];
+    for (const dm of dateMatches) {
+      const parsed = normalizeExpiryDate(dm);
+      if (parsed && !expDate) expDate = parsed;
+    }
+    work = work.replace(dateRe, ' ');
+
+    // Remove barcodes / long item codes (6+ digits)
+    work = work.replace(/\b\d{6,}\b/g, ' ');
+
+    const nums = (work.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => Number.isFinite(n) && n > 0 && n < 1000000);
+    if (!nums.length) continue;
+
+    // Build clean item name
+    const namePart = work
       .replace(/\d+(?:\.\d+)?/g, ' ')
-      .replace(/[×xX*|=\-–—:\/\\()\[\]،,]+/g, ' ')
+      .replace(unitWordsRe, ' ')
+      .replace(/[×xX*|=\-–—:\/\()\[\]،,]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
     if (!namePart || namePart.length < 2) continue;
 
-    const cleanNums = nums.filter(n => n > 0 && n < 1000000);
-    const useNums = cleanNums.length ? cleanNums : nums;
-
     let qty = 1, price = 0;
-    if (useNums.length >= 3) {
-      const a = useNums[useNums.length - 3];
-      const b = useNums[useNums.length - 2];
-      const c = useNums[useNums.length - 1];
-      if (Math.abs((a * b) - c) <= Math.max(1, c * 0.05)) {
+    if (nums.length >= 3) {
+      const a = nums[nums.length - 3];
+      const b = nums[nums.length - 2];
+      const c = nums[nums.length - 1];
+      if (Math.abs((a * b) - c) <= Math.max(1, c * 0.06)) {
         qty = a; price = b;
-      } else if (Math.abs((b * a) - c) <= Math.max(1, c * 0.05)) {
+      } else if (Math.abs((b * a) - c) <= Math.max(1, c * 0.06)) {
         qty = b; price = a;
       } else {
+        // Fallback: if last number is larger than previous two, assume total = b * price
         qty = b; price = c;
       }
-    } else if (useNums.length === 2) {
-      qty = useNums[0];
-      price = useNums[1];
+    } else if (nums.length === 2) {
+      qty = nums[0];
+      price = nums[1];
     } else {
       qty = 1;
-      price = useNums[0];
+      price = nums[0];
     }
     if (price > 0) {
-      items.push({ name: namePart.slice(0, 80), qty: Math.max(0.01, qty), price: Math.max(0, price) });
+      items.push({ name: namePart.slice(0, 80), qty: Math.max(0.01, qty), price: Math.max(0, price), expDate });
     }
   }
-  return { items, handTotal };
+  return { items, handTotal, supplier, note };
 }
+
+function copyTextSafe(text, okMsg = 'تم النسخ للحافظة ✅') {
+  const str = String(text || '');
+  if (!str) return showToast('لا يوجد نص لنسخه');
+  const fallbackCopy = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, str.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(ok ? okMsg : 'تعذر النسخ التلقائي — حدد النص وانسخه يدوياً');
+    } catch { showToast('تعذر النسخ التلقائي'); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(str).then(() => showToast(okMsg)).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
+
+function formatInvoiceAsStructuredText({ supplier = '', date = '', note = '', items = [], total = 0 }) {
+  const lines = [];
+  if (supplier) lines.push(`#فاتورة: ${supplier}`);
+  if (date) lines.push(`#التاريخ: ${date}`);
+  if (note) lines.push(`#ملاحظة: ${note}`);
+  items.forEach((it, idx) => {
+    const nm = String(it.name || '').trim();
+    if (!nm) return;
+    const qty = Number(it.qty) || 1;
+    const price = Number(it.price) || 0;
+    const exp = String(it.expDate || '').trim();
+    lines.push(`${idx + 1}) ${nm} | ${qty} | ${price}${exp ? ' | ' + exp : ''}`);
+  });
+  const calcTotal = total > 0 ? total : Math.round(items.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0) * 100) / 100;
+  lines.push(`#الاجمالي: ${calcTotal}`);
+  return lines.join('\n');
+}
+
+window.copyStructuredPurchase = (purId) => {
+  const p = (state.purchases || []).find(x => x.id === purId);
+  if (!p) return showToast('الفاتورة غير موجودة');
+  const txt = formatInvoiceAsStructuredText({
+    supplier: p.supplier || '',
+    date: p.date || '',
+    note: p.note || '',
+    items: p.items || [],
+    total: fromMinor(p.totalMinor || 0)
+  });
+  copyTextSafe(txt, 'تم نسخ الفاتورة بصيغة منظمة — جاهزة للصق في أي وقت ✅');
+};
+
+window.copyCurrentDraftInvoice = (context = 'purchase') => {
+  if (context === 'purchase') {
+    const items = tempPurchaseItems.filter(it => it && String(it.name || '').trim());
+    if (!items.length) return showToast('أضف صنفاً واحداً على الأقل للنسخ');
+    const txt = formatInvoiceAsStructuredText({
+      supplier: (document.getElementById('purSupplier')?.value || '').trim(),
+      date: (document.getElementById('purDate')?.value || '').trim(),
+      note: (document.getElementById('purNote')?.value || '').trim(),
+      items
+    });
+    copyTextSafe(txt, 'تم نسخ أصناف الفاتورة المنظمة ✅');
+  } else {
+    const items = tempInvoiceItems.filter(it => it && String(it.name || '').trim());
+    if (!items.length) return showToast('أضف صنفاً واحداً على الأقل للنسخ');
+    const txt = formatInvoiceAsStructuredText({
+      supplier: '',
+      date: (document.getElementById('txDate')?.value || document.getElementById('edDate')?.value || '').slice(0, 10),
+      note: (document.getElementById('txNote')?.value || document.getElementById('edNote')?.value || '').trim(),
+      items
+    });
+    copyTextSafe(txt, 'تم نسخ أصناف الفاتورة المنظمة ✅');
+  }
+};
+
+window.previewOfflineTextParse = () => {
+  const raw = document.getElementById('offlineInvTextInput')?.value || '';
+  const box = document.getElementById('offlineParsePreview');
+  if (!box) return;
+  if (!raw.trim()) { box.innerHTML = ''; return; }
+  const { items, handTotal } = parseInvoiceTextLines(raw);
+  if (!items.length) {
+    box.innerHTML = `<div style="font-size:12px;color:var(--red);padding:8px;background:rgba(220,38,38,.07);border-radius:9px;">لم يتم التعرف على أصناف بعد. جرّب الصيغة المنظمة:<br><b dir="ltr">اسم الصنف | الكمية | السعر | تاريخ الانتهاء</b></div>`;
+    return;
+  }
+  const calcTotal = Math.round(items.reduce((s, it) => s + (it.qty * it.price), 0) * 100) / 100;
+  const mismatch = handTotal && Math.abs(handTotal - calcTotal) > 0.5;
+  const rows = items.map((it, idx) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px dashed var(--border);font-size:12px;">
+      <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>${idx + 1}.</b> ${escapeHtml(it.name)}${it.expDate ? ` <span style="color:var(--primary);font-size:10.5px;">(${escapeHtml(it.expDate)})</span>` : ''}</div>
+      <div style="flex-shrink:0;direction:ltr;font-weight:700;">${fmtNum(it.qty)} × ${fmtNum(it.price)} = ${fmtNum(it.qty * it.price)}</div>
+    </div>`).join('');
+  box.innerHTML = `
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:9px;margin-top:8px;">
+      <div style="font-size:12.5px;font-weight:800;color:var(--green);margin-bottom:5px;">
+        ✅ تم اكتشاف ${items.length} صنف (بدون حد أقصى!) — الإجمالي: <span dir="ltr">${fmtNum(calcTotal)}</span>
+      </div>
+      ${mismatch ? `<div style="font-size:11.5px;color:#b45309;margin-bottom:5px;">⚠️ تنبيه: الإجمالي المكتوب بالفاتورة (${fmtNum(handTotal)}) يختلف عن المجموع الصحيح (${fmtNum(calcTotal)}).</div>` : ''}
+      <div style="max-height:170px;overflow-y:auto;">${rows}</div>
+    </div>`;
+};
+
+window.pasteFromClipboardToOffline = async () => {
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      const txt = await navigator.clipboard.readText();
+      if (txt) {
+        const ta = document.getElementById('offlineInvTextInput');
+        if (ta) { ta.value = txt; previewOfflineTextParse(); showToast('تم اللصق والمعاينة تلقائياً ✅'); return; }
+      }
+    }
+  } catch {}
+  showToast('اضغط مطولاً داخل المربع واختر "لصق"');
+};
 
 window.openOfflineTextParseModal = (context = 'tx') => {
   const mc = document.getElementById('modalContent');
@@ -1971,13 +2198,19 @@ window.openOfflineTextParseModal = (context = 'tx') => {
   }
   showModal(`
     <h2>📋 استخراج أصناف من نص الفاتورة (بدون نت) <button class="icon-btn" onclick="restoreAfterTextParse()">❮</button></h2>
-    <div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:10px;">
-      💡 <b>طريقة سريعة 100% بدون نت:</b> افتح صورة الفاتورة في الاستوديو وانسخ النص (النص الحي في الآيفون أو عدسة جوجل)، أو اكتب كل صنف بسطر مثل:<br>
-      <span style="direction:ltr;display:inline-block;background:var(--bg);padding:3px 7px;border-radius:6px;margin-top:4px;font-weight:700;color:var(--text);">كيك ميني رول 10 48</span>
+    <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:8px;">
+      يدعم <b>عدداً غير محدود</b> من الأصناف مع <b>السعر والكمية وتاريخ الانتهاء</b>:<br>
+      • منسوخ من التطبيق نفسه: <span dir="ltr" style="background:var(--bg);padding:2px 6px;border-radius:6px;font-weight:700;color:var(--text);">كندر بوينو | 2 | 32 | 2027-12-31</span><br>
+      • أو منسوخ من عدسة جوجل / النص الحي في الآيفون (سطر لكل صنف).
     </div>
-    <textarea id="offlineInvTextInput" rows="7" placeholder="ألصق نص الفاتورة هنا..." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13.5px;"></textarea>
+    <div class="row2" style="margin-bottom:6px;">
+      <button type="button" class="btn-sec" style="padding:7px;font-size:12px;font-weight:800;" onclick="pasteFromClipboardToOffline()">📥 لصق من الحافظة</button>
+      <button type="button" class="btn-sec" style="padding:7px;font-size:12px;color:var(--red);" onclick="const t=document.getElementById('offlineInvTextInput');if(t){t.value='';previewOfflineTextParse();}">🗑️ مسح</button>
+    </div>
+    <textarea id="offlineInvTextInput" rows="7" oninput="previewOfflineTextParse()" placeholder="ألصق نص الفاتورة هنا لمشاهدة المعاينة الفورية قبل الاعتماد..." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;"></textarea>
+    <div id="offlineParsePreview"></div>
     <div class="row2" style="margin-top:12px;">
-      <button type="button" class="btn-primary" onclick="applyOfflineTextParse('${context}')">⚡ استخراج الأصناف وحساب الإجمالي</button>
+      <button type="button" class="btn-primary" style="background:#059669;" onclick="applyOfflineTextParse('${context}')">⚡ اعتماد وترحيل الأصناف</button>
       <button type="button" class="btn-sec" onclick="restoreAfterTextParse()">إلغاء</button>
     </div>
   `);
@@ -2003,7 +2236,7 @@ window.restoreAfterTextParse = () => {
 
 window.applyOfflineTextParse = (context = 'tx') => {
   const raw = document.getElementById('offlineInvTextInput')?.value || '';
-  const { items, handTotal } = parseInvoiceTextLines(raw);
+  const { items, handTotal, supplier, note } = parseInvoiceTextLines(raw);
   if (!items.length) return showToast('لم يتم العثور على أصناف وأسعار، تأكد من وجود اسم الصنف والسعر في كل سطر');
   const calcTotal = Math.round(items.reduce((s, it) => s + (it.qty * it.price), 0) * 100) / 100;
   if (context === 'purchase') {
@@ -2013,7 +2246,14 @@ window.applyOfflineTextParse = (context = 'tx') => {
     if (handTotal && handTotal > 0) tempInvoiceHandTotal = handTotal;
   }
   restoreAfterTextParse();
-  showToast(`تم استخراج ${items.length} صنف والإجمالي الصحيح (${fmtNum(calcTotal)}) بدون نت ⚡`);
+  if (context === 'purchase') {
+    if (supplier) { const sEl = document.getElementById('purSupplier'); if (sEl && !sEl.value.trim()) sEl.value = supplier; }
+    if (note) { const nEl = document.getElementById('purNote'); if (nEl && !nEl.value.trim()) nEl.value = note; }
+  } else if (note) {
+    const nEl = document.getElementById('txNote') || document.getElementById('edNote');
+    if (nEl && !nEl.value.trim()) nEl.value = note;
+  }
+  showToast(`تم اعتماد ${items.length} صنف والإجمالي الصحيح (${fmtNum(calcTotal)}) بدون نت ⚡`);
 };
 
 window.openGeminiKeySettings = (returnContext = null) => {
@@ -2095,23 +2335,23 @@ window.scanInvoiceWithAI = async (context = 'tx') => {
     let data = null;
     if (directKey) {
       try {
-        const opt1 = await recompressDataUrl(img, 1280, 0.78);
-        data = await postToDirectGemini(opt1, directKey, 45000);
+        const opt1 = await recompressDataUrl(img, 1800, 0.86);
+        data = await postToDirectGemini(opt1, directKey, 50000);
       } catch (directErr) {
         if (btn) btn.innerHTML = '⏳ إعادة المحاولة عبر الخادم الاحتياطي...';
-        const opt2 = await recompressDataUrl(img, 900, 0.65);
+        const opt2 = await recompressDataUrl(img, 1200, 0.78);
         data = await postToAiWorker(opt2, 45000);
       }
     } else {
       try {
-        const optimized1 = await recompressDataUrl(img, 1024, 0.72);
+        const optimized1 = await recompressDataUrl(img, 1400, 0.82);
         data = await postToAiWorker(optimized1, 45000);
       } catch (firstErr) {
         const msg1 = String(firstErr && firstErr.message || '');
         const isNetworkDrop = firstErr.name === 'TypeError' || /load failed|failed to fetch|network/i.test(msg1);
         if (!isNetworkDrop) throw firstErr;
         if (btn) btn.innerHTML = '⏳ إعادة المحاولة بضغط أخف للصورة...';
-        const optimized2 = await recompressDataUrl(img, 768, 0.60);
+        const optimized2 = await recompressDataUrl(img, 960, 0.68);
         data = await postToAiWorker(optimized2, 45000);
       }
     }
@@ -2125,7 +2365,8 @@ window.scanInvoiceWithAI = async (context = 'tx') => {
     const parsed = data.items.map(it => ({
       name: String(it.name || 'صنف').trim().slice(0, 80),
       qty: Math.max(0.01, parseLocalizedNum(it.qty) || 1),
-      price: Math.max(0, parseLocalizedNum(it.price) || 0)
+      price: Math.max(0, parseLocalizedNum(it.price) || 0),
+      expDate: normalizeExpiryDate(it.expDate || it.expiry || '')
     }));
     const calcTotal = Math.round(parsed.reduce((s, it) => s + (it.qty * it.price), 0) * 100) / 100;
 
@@ -2193,14 +2434,23 @@ window.renderCostCatalogList = () => {
 
   window._costCatalogKeys = entries.map(([k]) => k);
 
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const soonDate = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
   listEl.innerHTML = entries.length ? entries.map(([, v], idx) => {
     const stock = Number(v.stockQty) || 0;
+    const exp = String(v.expDate || '').trim();
+    let expBadge = '';
+    if (exp) {
+      if (exp < todayStr) expBadge = `<span class="exp-pill expired">⚠️ منتهي: ${escapeHtml(exp)}</span>`;
+      else if (exp <= soonDate) expBadge = `<span class="exp-pill warn">⏳ ينتهي قريباً: ${escapeHtml(exp)}</span>`;
+      else expBadge = `<span class="exp-pill">📅 الانتهاء: ${escapeHtml(exp)}</span>`;
+    }
     return `
       <div class="pur-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div style="min-width:0;">
           <div style="font-size:14.5px;font-weight:800;">${escapeHtml(v.name)}</div>
           <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${v.supplier ? `المورد: ${escapeHtml(v.supplier)} • ` : ''}${escapeHtml(v.lastDate || '')}</div>
-          <span class="stock-pill ${stock <= 0 ? 'low' : ''}">📦 بالمخزون: ${fmtNum(stock)}</span>
+          <span class="stock-pill ${stock <= 0 ? 'low' : ''}">📦 بالمخزون: ${fmtNum(stock)}</span>${expBadge}
         </div>
         <div style="text-align:left;flex-shrink:0;">
           <div style="font-size:14.5px;font-weight:800;color:var(--primary);direction:ltr;">${fmtNum(v.costPrice)} ${escapeHtml(getCurrName(v.curr))}</div>
@@ -2237,6 +2487,7 @@ window.renderPurchasesModalBody = () => {
         </div>
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
           ${isSafeImg(p.image) ? `<button class="btn-sec" style="padding:5px 9px;font-size:12px;" onclick="viewPurchasePhoto('${safeId(p.id)}')">🖼️ الصورة</button>` : ''}
+          <button class="btn-sec" style="padding:5px 9px;font-size:12px;color:var(--green);font-weight:700;" onclick="copyStructuredPurchase('${safeId(p.id)}')">📋 نسخ</button>
           <button class="btn-sec" style="padding:5px 9px;font-size:12px;" onclick="openAddPurchaseModal('${safeId(p.id)}')">✏️ تعديل</button>
           <button class="btn-sec" style="padding:5px 9px;font-size:12px;color:var(--red);" onclick="deletePurchase('${safeId(p.id)}')">🗑️ حذف</button>
         </div>
@@ -2260,8 +2511,10 @@ window.openAddPurchaseModal = (purId = null) => {
   editingPurchaseId = existing ? existing.id : null;
   tempPurchaseImage = existing && isSafeImg(existing.image) ? existing.image : null;
   tempPurchaseItems = existing && Array.isArray(existing.items) && existing.items.length
-    ? existing.items.map(it => ({ ...it }))
-    : [{ name: '', qty: 1, price: 0 }];
+    ? existing.items.map(it => ({ ...it, expDate: it.expDate || '' }))
+    : [{ name: '', qty: 1, price: 0, expDate: '' }];
+  window._docScanState = window._docScanState || { purchase: { raw: null, filter: 'orig', rot: 0 }, tx: { raw: null, filter: 'orig', rot: 0 } };
+  window._docScanState.purchase = { raw: tempPurchaseImage, filter: 'orig', rot: 0 };
 
   const currOpts = state.currencies.map(c => `<option value="${safeId(c.code)}" ${(existing ? existing.curr : state.currentCurr) === c.code ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
   const today = existing ? (existing.date || new Date().toISOString().slice(0, 10)) : new Date().toISOString().slice(0, 10);
@@ -2305,11 +2558,12 @@ function updatePurchasePreviewUI() {
       : (canScan ? `✨ قراءة الفاتورة وترحيلها للمخزون (متبقي ${rem} مجانية)` : '🔒 انتهت المحاولات المجانية — اشترك للفتح'));
   box.innerHTML = `
     <img src="${tempPurchaseImage}" class="img-preview" onclick="activeImageContext='purchase';viewTempPhoto()" />
+    ${renderDocFilterBar('purchase')}
     <button type="button" id="purAiScanBtn" class="ai-scan-btn ${(canScan && navigator.onLine) ? '' : 'locked'}" onclick="scanInvoiceWithAI('purchase')">${aiLabel}</button>
     <button type="button" class="btn-sec" style="width:100%;margin-top:6px;color:var(--green);font-weight:800;" onclick="openOfflineTextParseModal('purchase')">📋 لصق نص الفاتورة (استخراج فوري بدون نت)</button>
     <div class="row2" style="margin-top:6px;">
       <button type="button" class="btn-sec" onclick="activeImageContext='purchase';viewTempPhoto()">🔍 تكبير</button>
-      <button type="button" class="btn-sec" style="color:var(--red);" onclick="tempPurchaseImage=null;updatePurchasePreviewUI()">🗑️ حذف</button>
+      <button type="button" class="btn-sec" style="color:var(--red);" onclick="clearDocImage('purchase')">🗑️ حذف</button>
     </div>`;
 }
 
@@ -2317,17 +2571,26 @@ function renderPurchaseItemsEditor() {
   const box = document.getElementById('purItemsBox'); if (!box) return;
   const total = Math.round(tempPurchaseItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0) * 100) / 100;
   const rows = tempPurchaseItems.map((it, idx) => `
-    <div class="inv-row" style="margin-bottom:6px;">
-      <input type="text" value="${escapeHtml(it.name)}" placeholder="اسم الصنف" oninput="updatePurchaseRow(${idx},'name',this.value)" />
-      <input type="number" step="0.01" inputmode="decimal" value="${it.qty}" placeholder="الكمية" oninput="updatePurchaseRow(${idx},'qty',this.value)" />
-      <input type="number" step="0.01" inputmode="decimal" value="${it.price}" placeholder="التكلفة" oninput="updatePurchaseRow(${idx},'price',this.value)" />
-      <button type="button" class="inv-del" onclick="removePurchaseRow(${idx})">✕</button>
+    <div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--border);">
+      <div class="inv-row">
+        <input type="text" value="${escapeHtml(it.name)}" placeholder="اسم الصنف" oninput="updatePurchaseRow(${idx},'name',this.value)" />
+        <input type="number" step="0.01" inputmode="decimal" value="${it.qty}" placeholder="الكمية" oninput="updatePurchaseRow(${idx},'qty',this.value)" />
+        <input type="number" step="0.01" inputmode="decimal" value="${it.price}" placeholder="التكلفة" oninput="updatePurchaseRow(${idx},'price',this.value)" />
+        <button type="button" class="inv-del" onclick="removePurchaseRow(${idx})">✕</button>
+      </div>
+      <div class="pur-exp-row">
+        <span>📅 الانتهاء (اختياري):</span>
+        <input type="date" value="${escapeHtml(it.expDate || '')}" oninput="updatePurchaseRow(${idx},'expDate',this.value)" />
+      </div>
     </div>`).join('');
   box.innerHTML = `
     <div class="inv-box">
       <div class="inv-head">
         <span>📦 أصناف فاتورة الشراء (${tempPurchaseItems.length})</span>
-        <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11.5px;" onclick="addPurchaseRow()">+ صنف</button>
+        <div style="display:flex;gap:5px;">
+          <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11.5px;color:var(--green);" onclick="copyCurrentDraftInvoice('purchase')">📋 نسخ</button>
+          <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11.5px;" onclick="addPurchaseRow()">+ صنف</button>
+        </div>
       </div>
       <div class="inv-row" style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px;">
         <span>الصنف</span><span>الكمية</span><span>سعر التكلفة</span><span></span>
@@ -2339,15 +2602,16 @@ function renderPurchaseItemsEditor() {
     </div>`;
 }
 
-window.addPurchaseRow = () => { tempPurchaseItems.push({ name: '', qty: 1, price: 0 }); renderPurchaseItemsEditor(); };
+window.addPurchaseRow = () => { tempPurchaseItems.push({ name: '', qty: 1, price: 0, expDate: '' }); renderPurchaseItemsEditor(); };
 window.removePurchaseRow = (idx) => {
   tempPurchaseItems.splice(idx, 1);
-  if (!tempPurchaseItems.length) tempPurchaseItems.push({ name: '', qty: 1, price: 0 });
+  if (!tempPurchaseItems.length) tempPurchaseItems.push({ name: '', qty: 1, price: 0, expDate: '' });
   renderPurchaseItemsEditor();
 };
 window.updatePurchaseRow = (idx, field, val) => {
   if (!tempPurchaseItems[idx]) return;
   if (field === 'name') tempPurchaseItems[idx].name = String(val).slice(0, 80);
+  else if (field === 'expDate') tempPurchaseItems[idx].expDate = String(val || '').trim().slice(0, 10);
   else tempPurchaseItems[idx][field] = Math.max(0, parseLocalizedNum(val));
   const total = Math.round(tempPurchaseItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0) * 100) / 100;
   const el = document.getElementById('purTotalVal');
@@ -2367,7 +2631,8 @@ window.savePurchase = async () => {
     .map(it => ({
       name: String(it.name).trim().slice(0, 80),
       qty: Math.max(0.01, parseLocalizedNum(it.qty) || 1),
-      price: Math.max(0, parseLocalizedNum(it.price))
+      price: Math.max(0, parseLocalizedNum(it.price)),
+      expDate: String(it.expDate || '').trim().slice(0, 10)
     }));
 
   const quickTotal = Math.max(0, parseLocalizedNum(document.getElementById('purQuickTotal')?.value || 0));
@@ -2409,7 +2674,7 @@ window.savePurchase = async () => {
   if (prevItems.length) deductInventoryForItems(prevItems, prevCurr);
 
   let updatedCatalog = 0;
-  cleanItems.forEach(it => { if (upsertCostCatalogItem(it.name, it.price, curr, supplier, date, it.qty, null)) updatedCatalog++; });
+  cleanItems.forEach(it => { if (upsertCostCatalogItem(it.name, it.price, curr, supplier, date, it.qty, null, it.expDate || '')) updatedCatalog++; });
 
   editingPurchaseId = null; tempPurchaseImage = null; tempPurchaseItems = []; activeImageContext = 'tx';
   hasUnsavedBackup = true;
@@ -2449,8 +2714,9 @@ window.openEditCostItemModal = (key = '') => {
     </div>
     <div class="row2">
       <div class="field"><label>العملة</label><select id="costItemCurr">${currOpts}</select></div>
-      <div class="field"><label>المورد (اختياري)</label><input id="costItemSupplier" value="${escapeHtml(item ? (item.supplier || '') : '')}" /></div>
+      <div class="field"><label>تاريخ الانتهاء (اختياري)</label><input id="costItemExp" type="date" value="${escapeHtml(item ? (item.expDate || '') : '')}" /></div>
     </div>
+    <div class="field"><label>المورد (اختياري)</label><input id="costItemSupplier" value="${escapeHtml(item ? (item.supplier || '') : '')}" /></div>
     <button class="btn-primary" onclick="saveCostItem()">💾 حفظ في المخزون ودليل التكلفة</button>
   `);
 };
@@ -2462,11 +2728,12 @@ window.saveCostItem = async () => {
   const price = parseFloat(document.getElementById('costItemPrice')?.value);
   const stockQty = Math.max(0, parseFloat(document.getElementById('costItemStock')?.value) || 0);
   const curr = safeId(document.getElementById('costItemCurr')?.value || state.currentCurr);
+  const expDate = (document.getElementById('costItemExp')?.value || '').trim().slice(0, 10);
   const supplier = (document.getElementById('costItemSupplier')?.value || '').trim().slice(0, 80);
   if (!name) return showToast('أدخل اسم الصنف');
   if (!price || price <= 0 || !isFinite(price)) return showToast('أدخل سعر تكلفة صحيحاً');
   if (oldKey && state.costCatalog && Object.prototype.hasOwnProperty.call(state.costCatalog, oldKey)) delete state.costCatalog[oldKey];
-  upsertCostCatalogItem(name, price, curr, supplier, new Date().toISOString().slice(0, 10), 0, stockQty);
+  upsertCostCatalogItem(name, price, curr, supplier, new Date().toISOString().slice(0, 10), 0, stockQty, expDate);
   window._editingCostKey = '';
   hasUnsavedBackup = true; await saveState(); scheduleGDriveAutoBackup();
   openPurchasesModal('catalog'); showToast('تم الحفظ في المخزون ودليل التكلفة ✅');
@@ -2833,30 +3100,183 @@ function getAccStats(accId) {
   return { count: txs.length, bal, lastDate };
 }
 
+window._docScanState = { purchase: { raw: null, filter: 'orig', rot: 0 }, tx: { raw: null, filter: 'orig', rot: 0 } };
+
+function renderDocFilterBar(context) {
+  const st = (window._docScanState && window._docScanState[context]) || { filter: 'orig' };
+  const f = st.filter || 'orig';
+  return `
+    <div class="doc-filter-bar">
+      <button type="button" class="doc-filter-btn ${f==='orig'?'active':''}" onclick="applyDocFilter('${context}','orig')">🖼️ أصلي</button>
+      <button type="button" class="doc-filter-btn ${f==='scan'?'active':''}" onclick="applyDocFilter('${context}','scan')">✨ ماسح ضوئي</button>
+      <button type="button" class="doc-filter-btn ${f==='bw'?'active':''}" onclick="applyDocFilter('${context}','bw')">📄 أبيض وأسود</button>
+      <button type="button" class="doc-filter-btn ${f==='sharp'?'active':''}" onclick="applyDocFilter('${context}','sharp')">🔍 توضيح</button>
+      <button type="button" class="doc-filter-btn" onclick="rotateDocImage('${context}')">↻ تدوير</button>
+    </div>`;
+}
+
+function processDocCanvas(rawDataUrl, filter = 'orig', rot = 0, maxDim = 2000) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const swap = (rot === 90 || rot === 270);
+        let sw = img.width, sh = img.height;
+        const scale = Math.min(1, maxDim / Math.max(sw, sh));
+        sw = Math.max(1, Math.round(sw * scale));
+        sh = Math.max(1, Math.round(sh * scale));
+
+        const c = document.createElement('canvas');
+        c.width = swap ? sh : sw;
+        c.height = swap ? sw : sh;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.save();
+        ctx.translate(c.width / 2, c.height / 2);
+        ctx.rotate((rot * Math.PI) / 180);
+        ctx.drawImage(img, -sw / 2, -sh / 2, sw, sh);
+        ctx.restore();
+
+        if (filter === 'scan' || filter === 'bw' || filter === 'sharp') {
+          const w = c.width, h = c.height;
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+
+          if (filter === 'scan' || filter === 'bw') {
+            const bgW = Math.max(16, Math.round(w / 16));
+            const bgH = Math.max(16, Math.round(h / 16));
+            const bgC = document.createElement('canvas');
+            bgC.width = bgW; bgC.height = bgH;
+            const bgCtx = bgC.getContext('2d');
+            bgCtx.drawImage(c, 0, 0, bgW, bgH);
+            const bgD = bgCtx.getImageData(0, 0, bgW, bgH).data;
+
+            for (let y = 0; y < h; y++) {
+              const by = Math.min(bgH - 1, Math.floor((y * bgH) / h));
+              for (let x = 0; x < w; x++) {
+                const bx = Math.min(bgW - 1, Math.floor((x * bgW) / w));
+                const idx = (y * w + x) * 4;
+                const bIdx = (by * bgW + bx) * 4;
+                const lum = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+                const bgLum = Math.max(60, 0.299 * bgD[bIdx] + 0.587 * bgD[bIdx + 1] + 0.114 * bgD[bIdx + 2]);
+                const ratio = (lum / bgLum) * 255;
+
+                if (filter === 'bw') {
+                  const v = ratio > 195 ? 255 : (ratio < 145 ? 0 : Math.round((ratio - 145) * 5.1));
+                  d[idx] = d[idx + 1] = d[idx + 2] = v;
+                } else {
+                  let v = (ratio - 115) * 2.15;
+                  v = Math.max(0, Math.min(255, v));
+                  d[idx] = Math.min(255, Math.max(0, Math.round(v * 0.98 + (d[idx] - lum) * 0.45)));
+                  d[idx + 1] = Math.min(255, Math.max(0, Math.round(v * 0.99 + (d[idx + 1] - lum) * 0.45)));
+                  d[idx + 2] = Math.min(255, Math.max(0, Math.round(v + (d[idx + 2] - lum) * 0.45)));
+                }
+              }
+            }
+          } else if (filter === 'sharp') {
+            const copy = new Uint8ClampedArray(d);
+            const contrast = 1.28;
+            for (let y = 1; y < h - 1; y++) {
+              for (let x = 1; x < w - 1; x++) {
+                const i = (y * w + x) * 4;
+                for (let ch = 0; ch < 3; ch++) {
+                  const center = copy[i + ch];
+                  const neighbors = (copy[i - 4 + ch] + copy[i + 4 + ch] + copy[i - w * 4 + ch] + copy[i + w * 4 + ch]) * 0.25;
+                  let v = center + (center - neighbors) * 0.85;
+                  v = (v - 128) * contrast + 132;
+                  d[i + ch] = Math.max(0, Math.min(255, v));
+                }
+              }
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+        }
+        resolve(c.toDataURL('image/jpeg', filter === 'orig' ? 0.90 : 0.88));
+      } catch { resolve(rawDataUrl); }
+    };
+    img.onerror = () => resolve(rawDataUrl);
+    img.src = rawDataUrl;
+  });
+}
+
+window.applyDocFilter = (context, filter) => {
+  const st = window._docScanState[context];
+  if (!st || !st.raw) return;
+  st.filter = filter;
+  showToast('⏳ جاري تحسين وضوح الفاتورة...');
+  setTimeout(async () => {
+    const out = await processDocCanvas(st.raw, st.filter, st.rot, 2000);
+    if (context === 'purchase') { tempPurchaseImage = out; updatePurchasePreviewUI(); }
+    else { tempImageData = out; updatePreviewUI(); }
+    const labelMap = { orig: 'الصورة الأصلية', scan: 'وضع الماسح الضوئي ✨', bw: 'أبيض وأسود حاد 📄', sharp: 'توضيح النص 🔍' };
+    showToast(`تم التفعيل: ${labelMap[filter] || filter}`);
+  }, 30);
+};
+
+window.rotateDocImage = (context) => {
+  const st = window._docScanState[context];
+  if (!st || !st.raw) return;
+  st.rot = (st.rot + 90) % 360;
+  setTimeout(async () => {
+    const out = await processDocCanvas(st.raw, st.filter, st.rot, 2000);
+    if (context === 'purchase') { tempPurchaseImage = out; updatePurchasePreviewUI(); }
+    else { tempImageData = out; updatePreviewUI(); }
+    showToast('تم تدوير الصورة ↻');
+  }, 20);
+};
+
+window.clearDocImage = (context) => {
+  window._docScanState[context] = { raw: null, filter: 'orig', rot: 0 };
+  if (context === 'purchase') { tempPurchaseImage = null; updatePurchasePreviewUI(); }
+  else { tempImageData = null; tempInvoiceHandTotal = null; updatePreviewUI(); }
+};
+
 window.handleImageFile = (e) => {
-  const file = e.target.files[0]; e.target.value = ''; if (!file || !file.type.startsWith('image/')) return;
-  compressImg(file, 1200, 0.80, (dataUrl) => {
-    if (activeImageContext === 'purchase') {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const isImgLike = !file.type || file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(file.name || '');
+  if (!isImgLike) return showToast('يرجى اختيار ملف صورة صالح');
+  showToast('⏳ جاري تجهيز الصورة بدقة عالية...');
+  compressImg(file, 2048, 0.90, async (dataUrl) => {
+    if (!dataUrl) return showToast('تعذر فتح هذه الصورة — جرّب صورة JPG أو PNG أو لقطة شاشة');
+    const ctx = activeImageContext === 'purchase' ? 'purchase' : 'tx';
+    window._docScanState[ctx] = { raw: dataUrl, filter: 'orig', rot: 0 };
+    if (ctx === 'purchase') {
       tempPurchaseImage = dataUrl; updatePurchasePreviewUI();
     } else {
       tempImageData = dataUrl; updatePreviewUI();
     }
-    showToast('تم إرفاق صورة الفاتورة');
+    showToast('تم إرفاق الفاتورة بدقة عالية — جرّب زر «✨ ماسح ضوئي» لتوضيحها');
   });
 };
 window.handleLogoFile = (e) => {
-  const file = e.target.files[0]; e.target.value = ''; if (!file || !file.type.startsWith('image/')) return;
-  compressImg(file, 260, 0.82, async (dataUrl) => { state.businessLogo = dataUrl; await saveState(); showToast('تم حفظ شعار المحل'); openPersonalSettings(); });
+  const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
+  compressImg(file, 260, 0.82, async (dataUrl) => {
+    if (!dataUrl) return showToast('تعذر قراءة صورة الشعار');
+    state.businessLogo = dataUrl; await saveState(); showToast('تم حفظ شعار المحل'); openPersonalSettings();
+  });
 };
 function compressImg(file, maxW, quality, cb) {
   const reader = new FileReader();
+  reader.onerror = () => cb(null);
   reader.onload = (ev) => {
     const img = new Image();
+    img.onerror = () => cb(null);
     img.onload = () => {
-      const canvas = document.createElement('canvas'); let w = img.width, h = img.height;
-      if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
-      canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      cb(canvas.toDataURL('image/jpeg', quality));
+      try {
+        const canvas = document.createElement('canvas'); let w = img.width, h = img.height;
+        const scale = Math.min(1, maxW / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        canvas.width = w; canvas.height = h;
+        const cctx = canvas.getContext('2d');
+        cctx.fillStyle = '#ffffff';
+        cctx.fillRect(0, 0, w, h);
+        cctx.drawImage(img, 0, 0, w, h);
+        cb(canvas.toDataURL('image/jpeg', quality));
+      } catch { cb(null); }
     };
     img.src = ev.target.result;
   };
@@ -2868,20 +3288,21 @@ function updatePreviewUI() {
   const canScan = canUseAiScan();
   const rem = getAiRemaining();
   const aiLabel = !navigator.onLine
-    ? '📶 قراءة الصورة ذكياً تتطلب نت (يمكنك الإدخال اليدوي بالأسفل)'
+    ? '📶 قراءة الصورة ذكياً تتطلب نت (يمكنك لصق النص بالأسفل)'
     : (isSubscriptionActive()
       ? '✨ قراءة ومراجعة الفاتورة ذكياً وتصحيح الإجمالي'
       : (canScan ? `✨ قراءة ومراجعة الفاتورة ذكياً (متبقي ${rem} مجانية)` : '🔒 انتهت المحاولات المجانية — اشترك للفتح'));
   box.innerHTML = `
     <img src="${tempImageData}" class="img-preview" onclick="activeImageContext='tx';viewTempPhoto()" />
+    ${renderDocFilterBar('tx')}
     <button type="button" id="aiScanBtn" class="ai-scan-btn ${(canScan && navigator.onLine) ? '' : 'locked'}" onclick="scanInvoiceWithAI('tx')">${aiLabel}</button>
     <button type="button" class="btn-sec" style="width:100%;margin-top:6px;color:var(--green);font-weight:800;" onclick="openOfflineTextParseModal('tx')">📋 لصق نص الفاتورة (استخراج فوري بدون نت)</button>
     <div class="row2" style="margin-top:6px;">
       <button type="button" class="btn-sec" onclick="activeImageContext='tx';viewTempPhoto()">🔍 تكبير</button>
-      <button type="button" class="btn-sec" style="color:var(--red);" onclick="removeTempImg()">🗑️ حذف</button>
+      <button type="button" class="btn-sec" style="color:var(--red);" onclick="clearDocImage('tx')">🗑️ حذف</button>
     </div>`;
 }
-window.removeTempImg = () => { tempImageData = null; tempInvoiceHandTotal = null; updatePreviewUI(); };
+window.removeTempImg = () => { clearDocImage('tx'); };
 
 function updateBellBadge() {
   const today = new Date().toISOString().slice(0, 10);
@@ -3414,6 +3835,7 @@ window.openAddTxModal = (preAccId = null) => {
   if (!isWriteAllowed()) return;
   activeImageContext = 'tx';
   tempImageData = null; tempInvoiceItems = []; tempInvoiceHandTotal = null;
+  window._docScanState.tx = { raw: null, filter: 'orig', rot: 0 };
   window._savedTxModalSnapshot = null;
   const targetId = preAccId || currentAccId;
   activeTxAccId = targetId || null;
@@ -3500,6 +3922,7 @@ window.saveTx = async (type) => {
 
   state.lifetimeTxCount = Math.max((state.lifetimeTxCount || 0) + 1, state.transactions.length);
   hasUnsavedBackup = true; tempImageData = null; tempInvoiceItems = []; tempInvoiceHandTotal = null; activeTxAccId = null;
+  window._docScanState.tx = { raw: null, filter: 'orig', rot: 0 };
   window._savedTxModalSnapshot = null;
 
   await saveState(); scheduleGDriveAutoBackup();
@@ -3545,6 +3968,7 @@ window.openEditTxModal = (txId) => {
   window._savedTxModalSnapshot = null;
   const tid = safeId(tx.id);
   tempImageData = isSafeImg(tx.image) ? tx.image : null;
+  window._docScanState.tx = { raw: tempImageData, filter: 'orig', rot: 0 };
   tempInvoiceItems = Array.isArray(tx.invoiceItems) ? tx.invoiceItems.map(it => ({ ...it })) : [];
   showModal(`
     <h2>تعديل / حذف العملية <button class="icon-btn" onclick="navBack()">✕</button></h2>
@@ -3583,6 +4007,7 @@ window.updateTx = async (txId) => {
   }));
   tx.invoiceItems = cleanInv.length ? cleanInv : null;
   tempImageData = null; tempInvoiceItems = []; tempInvoiceHandTotal = null; activeTxAccId = null;
+  window._docScanState.tx = { raw: null, filter: 'orig', rot: 0 };
   window._savedTxModalSnapshot = null;
   const acc = state.accounts.find(a => a.id === tx.accId); if (acc) acc.updatedAt = Date.now();
   hasUnsavedBackup = true; await saveState(); scheduleGDriveAutoBackup(); navBack();
@@ -3775,7 +4200,7 @@ async function applyRestoredData(data) {
     accId: safeId(t.accId), amountMinor: Math.max(0, Math.round(t.amountMinor)),
     type: t.type === 'credit' ? 'credit' : 'debit', note: String(t.note || '').slice(0, 300),
     date: String(t.date || '').slice(0, 20), image: isSafeImg(t.image) ? t.image : null,
-    invoiceItems: Array.isArray(t.invoiceItems) ? t.invoiceItems.slice(0, 60).map(it => ({ name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0) })) : null,
+    invoiceItems: Array.isArray(t.invoiceItems) ? t.invoiceItems.map(it => ({ name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0) })) : null,
     deleted: Boolean(t.deleted)
   }));
   if (Array.isArray(data.purchases)) {
@@ -3786,7 +4211,7 @@ async function applyRestoredData(data) {
       date: String(p.date || '').slice(0, 10),
       note: String(p.note || '').slice(0, 200),
       image: isSafeImg(p.image) ? p.image : null,
-      items: p.items.slice(0, 80).map(it => ({ name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0) })),
+      items: p.items.map(it => ({ name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0), expDate: String(it.expDate || '').trim().slice(0, 10) })),
       totalMinor: Math.max(0, Math.round(Number(p.totalMinor) || 0)),
       createdAt: Number(p.createdAt) || Date.now()
     }));
@@ -3796,7 +4221,7 @@ async function applyRestoredData(data) {
     const blocked = new Set(['__proto__', 'constructor', 'prototype']);
     Object.entries(data.costCatalog).forEach(([k, v]) => {
       if (blocked.has(k) || !v || typeof v !== 'object') return;
-      upsertCostCatalogItem(v.name, v.costPrice, v.curr, v.supplier, v.lastDate, 0, Number(v.stockQty) || 0);
+      upsertCostCatalogItem(v.name, v.costPrice, v.curr, v.supplier, v.lastDate, 0, Number(v.stockQty) || 0, v.expDate || '');
     });
   }
   state.lifetimeTxCount = Math.max(state.lifetimeTxCount || 0, state.transactions.length);
@@ -3935,7 +4360,7 @@ window.openAbout = () => {
   closeDrawerUI();
   showModal(`
     <h2>حول «لك وعليك» <button class="icon-btn" onclick="navBack()">✕</button></h2>
-    <div class="status-box"><div style="font-size:18px;font-weight:800;color:var(--primary);">تطبيق لك وعليك</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">الإصدار ${APP_VERSION} • المشتريات والمخزون وكاشف الأرباح + الفاتورة الذكية + Google Drive</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">تطوير وإدارة: سلمان اليافعي</div></div>
+    <div class="status-box"><div style="font-size:18px;font-weight:800;color:var(--primary);">تطبيق لك وعليك</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">الإصدار ${APP_VERSION} • الماسح الضوئي + المشتريات والمخزون وتاريخ الانتهاء + Google Drive</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">تطوير وإدارة: سلمان اليافعي</div></div>
   `);
 };
 window.contactSupport = () => { closeDrawerUI(); openWhatsAppSafe(state.supportPhone, ''); };
