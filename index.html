@@ -172,6 +172,21 @@
     .inv-row { display: grid; grid-template-columns: 1fr 56px 72px 28px; gap: 5px; align-items: center; }
     .inv-row input { padding: 7px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12.5px; width: 100%; }
     .inv-row-loss .inv-row input { border-color: #f87171; }
+    .inv-table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 10px; background: var(--card); margin-top: 6px; }
+    .inv-table-9 { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 11.5px; direction: rtl; }
+    .inv-table-9 th { background: var(--navy); color: #fff; font-weight: 800; padding: 6px 4px; text-align: center; border: 1px solid rgba(255,255,255,0.16); white-space: nowrap; font-size: 11px; line-height: 1.25; }
+    .inv-table-9 th small { display: block; font-size: 9px; font-weight: 600; color: #cbd5e1; }
+    .inv-table-9 td { padding: 3px 2px; border: 1px solid var(--border); vertical-align: middle; background: var(--card); }
+    .inv-table-9 tr.inv-tr-loss td { background: rgba(220,38,38,0.08); }
+    .inv-table-9 tr.inv-tr-profit td { background: rgba(22,163,74,0.05); }
+    .inv-table-9 tr.inv-tr-even td { background: rgba(217,119,6,0.06); }
+    .inv-table-9 input, .inv-table-9 select { width: 100%; padding: 5px 4px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--text); font-size: 11.5px; outline: none; box-sizing: border-box; }
+    .inv-table-9 input:focus, .inv-table-9 select:focus { border-color: var(--primary); background: var(--bg); }
+    .inv-val-cell { font-weight: 800; color: var(--navy); text-align: center; direction: ltr; padding: 0 5px !important; white-space: nowrap; font-size: 11.5px; }
+    .dark .inv-val-cell { color: #93c5fd; }
+    .inv-sum-row td { background: var(--bg) !important; font-weight: 800; padding: 6px 8px !important; font-size: 12px; }
+    .inv-net-row td { background: rgba(22,163,74,0.12) !important; color: var(--green); font-weight: 900; padding: 7px 8px !important; font-size: 13px; }
+    .inv-cost-mini td { padding: 2px 6px !important; border-top: none !important; }
     .inv-del { background: rgba(220,38,38,0.12); color: var(--red); border: none; border-radius: 8px; height: 32px; font-weight: 800; cursor: pointer; }
     .inv-cost-bar { margin-top: 4px; padding: 4px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .inv-cost-bar.loss { background: #dc2626; color: #fff; }
@@ -251,7 +266,8 @@
     .pv-title { font-size: 14px; font-weight: 700; flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pv-stage { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; background: #050505; }
     .pv-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center center; will-change: transform; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; -webkit-user-drag: none; }
-    .pv-stage.select-mode { touch-action: pan-x pan-y; }
+    .pv-stage.select-mode { touch-action: auto !important; overflow: auto !important; -webkit-overflow-scrolling: touch; }
+    .pv-stage.select-mode img { transform: none !important; will-change: auto !important; user-select: text !important; -webkit-user-select: text !important; -webkit-touch-callout: default !important; pointer-events: auto !important; max-width: none; width: 100%; height: auto; object-fit: contain; }
     .pv-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(10,25,47,0.75); color: #fff; font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 12; }
     .pv-nav.prev { right: 10px; }
     .pv-nav.next { left: 10px; }
@@ -573,6 +589,7 @@
   <input type="file" id="logoInput" accept="image/*" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;" onchange="handleLogoFile(event)" />
 
   <div id="toast" class="toast"></div>
+
 <script>
 const GOOGLE_CLIENT_ID = '979214318565-bn7p5prgmb8v8dc9qt1mrdu39iumbrde.apps.googleusercontent.com';
 const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
@@ -616,7 +633,7 @@ async function ensureFirebase(timeoutMs = 7000) {
   return fbLoading;
 }
 
-const APP_VERSION = '7.8.0';
+const APP_VERSION = '7.9.0';
 const APP_URL = 'https://slmanalyafy531-arch.github.io/lak-wa-alayk/';
 const OLD_LS_KEY = 'lak_wa_alayk_db_v1';
 const FREE_LIMIT = 200;
@@ -740,10 +757,21 @@ window.restoreFromGoogleDrive = async () => {
   }
 };
 
+function countAllSavedPhotos() {
+  const txImgs = (state.transactions || []).filter(t => !t.deleted && isSafeImg(t.image)).length;
+  const purImgs = (state.purchases || []).filter(p => isSafeImg(p.image)).length;
+  return { txImgs, purImgs, total: txImgs + purImgs };
+}
+
 function scheduleGDriveAutoBackup() {
-  if (!state.gdriveLinked || !gdriveAccessToken || !navigator.onLine) return;
+  if (!state.gdriveLinked || !navigator.onLine) return;
+  if (!gdriveAccessToken) {
+    state.gdriveNeedsReauth = true;
+    return;
+  }
+  state.gdriveNeedsReauth = false;
   clearTimeout(gdriveSyncTimer);
-  gdriveSyncTimer = setTimeout(() => backupToGoogleDrive(true), 3000);
+  gdriveSyncTimer = setTimeout(() => backupToGoogleDrive(true), 2500);
 }
 
 window.openGoogleDriveModal = () => {
@@ -757,7 +785,8 @@ window.openGoogleDriveModal = () => {
       <div style="font-size:15px;font-weight:800;color:${state.gdriveLinked ? 'var(--green)' : 'var(--primary)'};">
         ${state.gdriveLinked ? '✅ حساب جوجل مرتبط (الحفظ التلقائي مفعّل)' : 'اربط حسابك في جوجل لحفظ بياناتك وفواتيرك تلقائياً'}
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-top:6px;">آخر مزامنة: <b dir="ltr">${lastTxt}</b></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px;">آخر مزامنة: <b dir="ltr">${lastTxt}</b> • محفوظ معها: <b>${countAllSavedPhotos().total}</b> صورة فاتورة 📸</div>
+      ${state.gdriveLinked && !gdriveAccessToken ? `<div style="font-size:11.5px;color:#b45309;margin-top:5px;font-weight:700;">⚠️ انتهت جلسة Google المؤقتة — اضغط «نسخ احتياطي الآن» لتجديد الربط وحفظ آخر الفواتير والصور فوراً.</div>` : ''}
     </div>
     <button class="btn-primary" style="margin-bottom:8px;background:#16a34a;" onclick="backupToGoogleDrive(false)">
       ${state.gdriveLinked ? '☁️ نسخ احتياطي الآن إلى Drive' : '🔗 ربط حساب Google والنسخ الآن'}
@@ -1532,6 +1561,7 @@ window.togglePhotoSelectMode = () => {
     if (btn) { btn.style.background = ''; btn.textContent = '📝 تحديد ونسخ'; }
   }
 };
+
 function initPhotoViewerGestures() {
   const stage = document.getElementById('pvStage'); if (!stage) return;
   stage.addEventListener('touchstart', (e) => {
@@ -1550,6 +1580,7 @@ function initPhotoViewerGestures() {
     }
   }, { passive: true });
   stage.addEventListener('touchmove', (e) => {
+    if (stage.classList.contains('select-mode')) return;
     if (e.target.closest('button')) return;
     if (e.touches.length === 2 && pvPinchStartDist > 0) {
       e.preventDefault();
@@ -1561,6 +1592,7 @@ function initPhotoViewerGestures() {
     }
   }, { passive: false });
   stage.addEventListener('touchend', (e) => {
+    if (stage.classList.contains('select-mode')) return;
     if (e.target.closest('button')) return;
     if (pvScale === 1 && e.changedTouches.length === 1 && pvList.length > 1) {
       const dx = e.changedTouches[0].clientX - pvSwipeStartX, dy = e.changedTouches[0].clientY - pvSwipeStartY;
@@ -1634,49 +1666,127 @@ function updateInvoiceProfitBanner() {
     </div>`;
 }
 
+window.tempInvoiceDiscount = 0;
+
+function calcInvRow(it) {
+  const c = Math.max(0, Number(it.qtyCarton) || 0);
+  const p = Math.max(0, Number(it.qtyPack) || 0);
+  const hasSplit = (it.qtyCarton !== undefined && it.qtyCarton !== '' && it.qtyCarton !== null) || (it.qtyPack !== undefined && it.qtyPack !== '' && it.qtyPack !== null);
+  const qty = hasSplit ? Math.round((c + p) * 100) / 100 : Math.max(0, Number(it.qty) || 0);
+  const price = Math.max(0, Number(it.price) || 0);
+  const discPct = Math.min(100, Math.max(0, Number(it.discPct) || 0));
+  const rawVal = qty * price;
+  const lineVal = Math.round(rawVal * (1 - discPct / 100) * 100) / 100;
+  return { c, p, qty, price, discPct, lineVal };
+}
+
+function calcInvoiceSummary() {
+  let grossTotal = 0, totalCartons = 0, totalPacks = 0;
+  tempInvoiceItems.forEach(it => {
+    if (!it) return;
+    const r = calcInvRow(it);
+    grossTotal += r.lineVal;
+    totalCartons += r.c;
+    totalPacks += r.p;
+  });
+  grossTotal = Math.round(grossTotal * 100) / 100;
+  const invDisc = Math.max(0, Number(window.tempInvoiceDiscount) || 0);
+  const netTotal = Math.max(0, Math.round((grossTotal - invDisc) * 100) / 100);
+  return { grossTotal, invDisc, netTotal, totalCartons: Math.round(totalCartons * 100) / 100, totalPacks: Math.round(totalPacks * 100) / 100 };
+}
+
 function renderInvoiceEditor() {
   const box = document.getElementById('invoiceTableBox');
   if (!box) return;
   const curr = getActiveTxCurrency();
   if (!tempInvoiceItems.length) {
-    box.innerHTML = `<button type="button" class="btn-sec" style="width:100%;margin-top:8px;font-size:13px;" onclick="addInvoiceRow()">🧾 إضافة جدول أصناف إلكتروني (يدوياً)</button>`;
+    box.innerHTML = `
+      <div class="row2" style="margin-top:8px;">
+        <button type="button" class="btn-sec" style="font-size:12.5px;margin:0;" onclick="addInvoiceRow()">🧾 إضافة جدول الأصناف (9 أعمدة)</button>
+        <button type="button" class="btn-sec" style="font-size:12.5px;margin:0;color:var(--green);" onclick="openOfflineTextParseModal('tx')">📥 لصق نص الفاتورة للجدول</button>
+      </div>`;
     return;
   }
-  const total = Math.round(tempInvoiceItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0) * 100) / 100;
-  const corrHtml = (tempInvoiceHandTotal && Math.abs(tempInvoiceHandTotal - total) > 0.01)
-    ? `<div class="inv-corr-banner">🧮 تم تصحيح الإجمالي النهائي تلقائياً: الصحيح <b dir="ltr">${fmtNum(total)}</b> بدلاً من <b dir="ltr">${fmtNum(tempInvoiceHandTotal)}</b> في الفاتورة اليدوية (فارق ${fmtNum(Math.abs(total - tempInvoiceHandTotal))})</div>`
+  const sum = calcInvoiceSummary();
+  const corrHtml = (tempInvoiceHandTotal && Math.abs(tempInvoiceHandTotal - sum.netTotal) > 0.01)
+    ? `<div class="inv-corr-banner">🧮 تم تصحيح الصافي تلقائياً: الصحيح <b dir="ltr">${fmtNum(sum.netTotal)}</b> بدلاً من <b dir="ltr">${fmtNum(tempInvoiceHandTotal)}</b> في الفاتورة اليدوية (فارق ${fmtNum(Math.abs(sum.netTotal - tempInvoiceHandTotal))})</div>`
     : '';
   const rows = tempInvoiceItems.map((it, idx) => {
-    const ev = getItemCostEval(it, curr);
-    const cls = ev && ev.status === 'loss' ? 'inv-row-loss' : (ev && ev.status === 'profit' ? 'inv-row-profit' : (ev && ev.status === 'even' ? 'inv-row-even' : ''));
+    const r = calcInvRow(it);
+    const qtyC = (it.qtyCarton !== undefined && it.qtyCarton !== null) ? it.qtyCarton : (it.qty || '');
+    const qtyP = (it.qtyPack !== undefined && it.qtyPack !== null) ? it.qtyPack : '';
+    const ev = getItemCostEval({ name: it.name, qty: r.qty || 1, price: r.price }, curr);
+    const trCls = ev && ev.status === 'loss' ? 'inv-tr-loss' : (ev && ev.status === 'profit' ? 'inv-tr-profit' : (ev && ev.status === 'even' ? 'inv-tr-even' : ''));
+    const costBar = buildCostBarHtml(ev);
     return `
-      <div id="invWrap_${idx}" class="inv-row-wrap ${cls}">
-        <div class="inv-row">
-          <input type="text" list="costCatalogList" value="${escapeHtml(it.name)}" placeholder="الصنف" oninput="updateInvoiceRow(${idx},'name',this.value)" />
-          <input type="number" step="0.01" inputmode="decimal" value="${it.qty}" placeholder="الكمية" oninput="updateInvoiceRow(${idx},'qty',this.value)" />
-          <input type="number" step="0.01" inputmode="decimal" value="${it.price}" placeholder="السعر" oninput="updateInvoiceRow(${idx},'price',this.value)" />
-          <button type="button" class="inv-del" onclick="removeInvoiceRow(${idx})">✕</button>
-        </div>
-        <div id="invCostBar_${idx}">${buildCostBarHtml(ev)}</div>
-      </div>`;
+      <tr id="invWrap_${idx}" class="${trCls}">
+        <td style="text-align:center;"><button type="button" class="inv-del" style="width:22px;height:22px;font-size:11px;" onclick="removeInvoiceRow(${idx})">✕</button></td>
+        <td><input type="text" value="${escapeHtml(it.expDate || '')}" placeholder="YYYY-MM-DD" style="min-width:86px;direction:ltr;text-align:center;" oninput="updateInvoiceRow(${idx},'expDate',this.value)" /></td>
+        <td><input type="number" step="0.1" inputmode="decimal" value="${it.discPct || ''}" placeholder="0" style="min-width:44px;text-align:center;" oninput="updateInvoiceRow(${idx},'discPct',this.value)" /></td>
+        <td><input type="text" value="${escapeHtml(it.itemNo || '')}" placeholder="رقم" style="min-width:74px;direction:ltr;text-align:center;" oninput="updateInvoiceRow(${idx},'itemNo',this.value)" /></td>
+        <td><input type="text" list="costCatalogList" value="${escapeHtml(it.name || '')}" placeholder="اسم الصنف" style="min-width:165px;font-weight:700;" oninput="updateInvoiceRow(${idx},'name',this.value)" /></td>
+        <td><input type="text" value="${escapeHtml(it.unit || 'كرتون')}" placeholder="كرتون" style="min-width:54px;text-align:center;" oninput="updateInvoiceRow(${idx},'unit',this.value)" /></td>
+        <td><input type="number" step="0.01" inputmode="decimal" value="${qtyC}" placeholder="0" style="min-width:50px;text-align:center;" oninput="updateInvoiceRow(${idx},'qtyCarton',this.value)" /></td>
+        <td><input type="number" step="0.01" inputmode="decimal" value="${qtyP}" placeholder="0" style="min-width:48px;text-align:center;" oninput="updateInvoiceRow(${idx},'qtyPack',this.value)" /></td>
+        <td><input type="number" step="0.01" inputmode="decimal" value="${it.price || ''}" placeholder="0.00" style="min-width:68px;text-align:center;direction:ltr;" oninput="updateInvoiceRow(${idx},'price',this.value)" /></td>
+        <td id="invRowVal_${idx}" class="inv-val-cell">${fmtNum(r.lineVal)}</td>
+      </tr>
+      ${costBar ? `<tr class="inv-cost-mini ${trCls}"><td colspan="10" id="invCostBar_${idx}">${costBar}</td></tr>` : `<tr class="inv-cost-mini" style="display:none;"><td colspan="10" id="invCostBar_${idx}"></td></tr>`}`;
   }).join('');
+
   box.innerHTML = `
     ${getCostDatalistHtml(curr)}
     <div class="inv-box">
-      <div class="inv-head">
-        <span>🧾 جدول الفاتورة الإلكتروني (${tempInvoiceItems.length} صنف)</span>
-        <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11.5px;" onclick="addInvoiceRow()">+ صنف</button>
+      <div class="inv-head" style="flex-wrap:wrap;gap:6px;">
+        <span>🧾 جدول الفاتورة (${tempInvoiceItems.length} صنف • 9 أعمدة)</span>
+        <div style="display:flex;gap:5px;">
+          <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11px;color:var(--green);" onclick="openOfflineTextParseModal('tx')">📥 لصق نص</button>
+          <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11px;" onclick="addInvoiceRow()">+ صنف</button>
+        </div>
       </div>
-      <div class="inv-row" style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px;padding:0 4px;">
-        <span>الصنف</span><span>الكمية</span><span>السعر</span><span></span>
+      <div style="font-size:10.5px;color:var(--muted);margin-bottom:3px;">اسحب الجدول يميناً ويساراً لعرض جميع الأعمدة الـ 9 كاملة ↔️</div>
+      <div class="inv-table-scroll">
+        <table class="inv-table-9">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>تاريخ الإنتهاء<small>Exp. Date</small></th>
+              <th>الخصم %<small>Discount</small></th>
+              <th>رقم الصنف<small>Item No.</small></th>
+              <th>إسم الصنف<small>Item Name</small></th>
+              <th>الوحدة<small>Unit</small></th>
+              <th>كرتون<small>Carton</small></th>
+              <th>باكت<small>Pack</small></th>
+              <th>سعر الوحدة<small>U. Price</small></th>
+              <th>القيمة<small>Value</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+            <tr class="inv-sum-row">
+              <td colspan="6" style="text-align:right;">إجمالي القيمة</td>
+              <td id="invSumCartons" style="text-align:center;">${fmtNum(sum.totalCartons)}</td>
+              <td id="invSumPacks" style="text-align:center;">${fmtNum(sum.totalPacks)}</td>
+              <td></td>
+              <td id="invGrossTotal" class="inv-val-cell">${fmtNum(sum.grossTotal)}</td>
+            </tr>
+            <tr class="inv-sum-row">
+              <td colspan="9" style="text-align:left;color:var(--muted);">الخصم العام (مبلغ ثابت)</td>
+              <td><input id="invGlobalDiscount" type="number" step="0.01" inputmode="decimal" value="${sum.invDisc || ''}" placeholder="0.00" style="text-align:center;direction:ltr;font-weight:800;" oninput="updateInvoiceDiscount(this.value)" /></td>
+            </tr>
+            <tr class="inv-net-row">
+              <td colspan="9" style="text-align:left;">صافي القيمة (الإجمالي النهائي)</td>
+              <td id="invNetTotal" class="inv-val-cell" style="color:var(--green);font-size:13px;">${fmtNum(sum.netTotal)}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      ${rows}
       ${corrHtml}
       <div id="invProfitSummary"></div>
       <div class="inv-foot">
-        <span>الإجمالي النهائي الصحيح: <b style="color:var(--green);direction:ltr;display:inline-block;">${fmtNum(total)}</b></span>
+        <span>صافي الفاتورة: <b id="invFootNet" style="color:var(--green);direction:ltr;display:inline-block;">${fmtNum(sum.netTotal)}</b></span>
         <div style="display:flex;gap:5px;">
-          <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11.5px;color:var(--green);" onclick="recalcInvoiceTotalUI()">🔄 إعادة الإجمالي</button>
+          <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11.5px;color:var(--green);" onclick="recalcInvoiceTotalUI()">🔄 تحديث الإجمالي</button>
           <button type="button" class="btn-sec" style="padding:4px 8px;font-size:11.5px;color:var(--primary);" onclick="applyInvoiceTotalToAmount()">تطبيق</button>
         </div>
       </div>
@@ -1686,33 +1796,60 @@ function renderInvoiceEditor() {
   updateInvoiceProfitBanner();
 }
 
-window.addInvoiceRow = () => { tempInvoiceItems.push({ name: '', qty: 1, price: 0 }); renderInvoiceEditor(); };
+window.addInvoiceRow = () => { tempInvoiceItems.push({ itemNo: '', name: '', unit: 'كرتون', qtyCarton: 1, qtyPack: 0, qty: 1, price: 0, discPct: 0, expDate: '' }); renderInvoiceEditor(); };
 window.removeInvoiceRow = (idx) => { tempInvoiceItems.splice(idx, 1); renderInvoiceEditor(); applyInvoiceTotalToAmount(true); };
+window.updateInvoiceDiscount = (val) => {
+  window.tempInvoiceDiscount = Math.max(0, parseLocalizedNum(val));
+  const sum = calcInvoiceSummary();
+  const netEl = document.getElementById('invNetTotal');
+  const footB = document.getElementById('invFootNet');
+  if (netEl) netEl.textContent = fmtNum(sum.netTotal);
+  if (footB) footB.textContent = fmtNum(sum.netTotal);
+  applyInvoiceTotalToAmount(true);
+};
 window.updateInvoiceRow = (idx, field, val) => {
-  if (!tempInvoiceItems[idx]) return;
-  if (field === 'name') tempInvoiceItems[idx].name = String(val).slice(0, 80);
-  else tempInvoiceItems[idx][field] = Math.max(0, parseLocalizedNum(val));
-  const total = Math.round(tempInvoiceItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0) * 100) / 100;
-  const footB = document.querySelector('#invoiceTableBox .inv-foot b');
-  if (footB) footB.textContent = fmtNum(total);
+  const it = tempInvoiceItems[idx];
+  if (!it) return;
+  if (field === 'name') it.name = String(val).slice(0, 80);
+  else if (field === 'itemNo') it.itemNo = String(val).slice(0, 30);
+  else if (field === 'unit') it.unit = String(val).slice(0, 20);
+  else if (field === 'expDate') it.expDate = String(val).slice(0, 15);
+  else if (field === 'discPct') it.discPct = Math.min(100, Math.max(0, parseLocalizedNum(val)));
+  else {
+    it[field] = Math.max(0, parseLocalizedNum(val));
+    if (field === 'qtyCarton' || field === 'qtyPack') {
+      it.qty = Math.round(((Number(it.qtyCarton) || 0) + (Number(it.qtyPack) || 0)) * 100) / 100;
+    }
+  }
+  const r = calcInvRow(it);
+  it.qty = r.qty;
+  const rowValEl = document.getElementById(`invRowVal_${idx}`);
+  if (rowValEl) rowValEl.textContent = fmtNum(r.lineVal);
+  const sum = calcInvoiceSummary();
+  const sc = document.getElementById('invSumCartons'); if (sc) sc.textContent = fmtNum(sum.totalCartons);
+  const sp = document.getElementById('invSumPacks'); if (sp) sp.textContent = fmtNum(sum.totalPacks);
+  const sg = document.getElementById('invGrossTotal'); if (sg) sg.textContent = fmtNum(sum.grossTotal);
+  const sn = document.getElementById('invNetTotal'); if (sn) sn.textContent = fmtNum(sum.netTotal);
+  const fn = document.getElementById('invFootNet'); if (fn) fn.textContent = fmtNum(sum.netTotal);
   updateInvoiceRowCostUI(idx);
   updateInvoiceProfitBanner();
   applyInvoiceTotalToAmount(true);
 };
 window.recalcInvoiceTotalUI = () => {
-  const total = Math.round(tempInvoiceItems.reduce((s, it) => s + (parseLocalizedNum(it.qty) * parseLocalizedNum(it.price)), 0) * 100) / 100;
-  const footB = document.querySelector('#invoiceTableBox .inv-foot b');
-  if (footB) footB.textContent = fmtNum(total);
+  const sum = calcInvoiceSummary();
+  const sg = document.getElementById('invGrossTotal'); if (sg) sg.textContent = fmtNum(sum.grossTotal);
+  const sn = document.getElementById('invNetTotal'); if (sn) sn.textContent = fmtNum(sum.netTotal);
+  const fn = document.getElementById('invFootNet'); if (fn) fn.textContent = fmtNum(sum.netTotal);
   const amtEl = document.getElementById('txAmount') || document.getElementById('edAmount');
-  if (amtEl && total > 0) amtEl.value = total;
+  if (amtEl && sum.netTotal > 0) amtEl.value = sum.netTotal;
   updateInvoiceProfitBanner();
-  showToast(total > 0 ? `تمت إعادة حساب الإجمالي الصحيح: ${fmtNum(total)} ✅` : 'أضف صنفاً وسعراً أولاً لحساب الإجمالي');
+  showToast(sum.netTotal > 0 ? `صافي الفاتورة المحدّث: ${fmtNum(sum.netTotal)} ✅` : 'أضف صنفاً وسعراً أولاً لحساب الإجمالي');
 };
 window.applyInvoiceTotalToAmount = (silent = false) => {
-  const total = Math.round(tempInvoiceItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0) * 100) / 100;
+  const sum = calcInvoiceSummary();
   const amtEl = document.getElementById('txAmount') || document.getElementById('edAmount');
-  if (amtEl && total > 0) amtEl.value = total;
-  if (!silent) showToast('تم تحديث المبلغ بالإجمالي النهائي الصحيح ✅');
+  if (amtEl && sum.netTotal > 0) amtEl.value = sum.netTotal;
+  if (!silent) showToast('تم تحديث المبلغ بصافي الفاتورة الصحيح ✅');
 };
 
 window.openInvoiceAuditModal = (source = 'temp') => {
@@ -1915,7 +2052,7 @@ async function postToDirectGemini(imgDataUrl, apiKey, timeoutMs = 45000) {
   const mimeMatch = header.match(/data:(image\/[a-zA-Z0-9+.-]+);base64/);
   const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
 
-  const prompt = 'أنت محاسب خبير. اقرأ صورة الفاتورة (مطبوعة أو بخط اليد، عربية أو إنجليزية) بدقة واستخرج جميع الأصناف بالكامل بدون حذف أي صنف كـ JSON فقط بالصيغة: {"supplier":"اسم المورد أو الشركة إن وجد","note":"رقم الفاتورة أو ملاحظة قصيرة","total":0,"items":[{"name":"اسم الصنف","qty":1,"price":0,"expDate":""}]} حيث price هو سعر الوحدة وليس الإجمالي، و qty هي الكمية، و expDate هو تاريخ الانتهاء بصيغة YYYY-MM-DD إن وجد وإلا فارغ، و total هو الإجمالي المكتوب في الفاتورة (رقم فقط). إذا لم يظهر سعر الوحدة اقسم القيمة على الكمية. أعد JSON صالح فقط بدون أي نص إضافي.';
+  const prompt = 'أنت محاسب خبير. اقرأ صورة الفاتورة (مطبوعة أو بخط اليد، عربية أو إنجليزية) بدقة واستخرج جميع الأصناف بالكامل بدون حذف أي صنف كـ JSON فقط بالصيغة: {"supplier":"اسم المورد أو الشركة إن وجد","note":"رقم الفاتورة أو ملاحظة قصيرة","discount":0,"total":0,"items":[{"itemNo":"","name":"اسم الصنف","unit":"كرتون","qtyCarton":1,"qtyPack":0,"qty":1,"price":0,"discPct":0,"expDate":""}]} حيث price هو سعر الوحدة وليس الإجمالي، و qtyCarton كمية الكراتين و qtyPack كمية الباكتات و qty إجمالي الكمية، و discPct نسبة الخصم % إن وجدت، و expDate تاريخ الانتهاء بصيغة YYYY-MM-DD إن وجد، و discount الخصم العام إن وجد، و total الإجمالي النهائي المكتوب بالفاتورة. أعد JSON صالح فقط بدون أي نص إضافي.';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -2394,18 +2531,25 @@ window.scanInvoiceWithAI = async (context = 'tx') => {
   const directKey = getDirectGeminiKey();
   try {
     let data = null;
+    let aiInputImg = img;
+    try {
+      if (btn) btn.innerHTML = '✨ جاري توضيح الصورة ضوئياً قبل القراءة...';
+      aiInputImg = await processDocCanvas(img, 'scan', 0, 1900);
+    } catch { aiInputImg = img; }
+    if (btn) btn.innerHTML = '⏳ جاري قراءة الفاتورة وحساب الإجمالي...';
+
     if (directKey) {
       try {
-        const opt1 = await recompressDataUrl(img, 1800, 0.86);
+        const opt1 = await recompressDataUrl(aiInputImg, 1800, 0.88);
         data = await postToDirectGemini(opt1, directKey, 50000);
       } catch (directErr) {
-        if (btn) btn.innerHTML = '⏳ إعادة المحاولة عبر الخادم الاحتياطي...';
-        const opt2 = await recompressDataUrl(img, 1200, 0.78);
-        data = await postToAiWorker(opt2, 45000);
+        if (btn) btn.innerHTML = '⏳ إعادة المحاولة بالصورة الأصلية...';
+        const opt2 = await recompressDataUrl(img, 1600, 0.84);
+        data = await postToDirectGemini(opt2, directKey, 50000);
       }
     } else {
       try {
-        const optimized1 = await recompressDataUrl(img, 1400, 0.82);
+        const optimized1 = await recompressDataUrl(aiInputImg, 1400, 0.84);
         data = await postToAiWorker(optimized1, 45000);
       } catch (firstErr) {
         const msg1 = String(firstErr && firstErr.message || '');
@@ -2422,12 +2566,26 @@ window.scanInvoiceWithAI = async (context = 'tx') => {
       if (context === 'purchase') updatePurchasePreviewUI(); else updatePreviewUI();
       return;
     }
-    const parsed = data.items.map(it => ({
-      name: String(it.name || 'صنف').trim().slice(0, 80),
-      qty: Math.max(0.01, parseLocalizedNum(it.qty) || 1),
-      price: Math.max(0, parseLocalizedNum(it.price) || 0),
-      expDate: normalizeExpiryDate(it.expDate || it.expiry || '')
-    }));
+
+    const parsed = data.items.map(it => {
+      const qtyC = Math.max(0, parseLocalizedNum(it.qtyCarton));
+      const qtyP = Math.max(0, parseLocalizedNum(it.qtyPack));
+      const rawQty = Math.max(0, parseLocalizedNum(it.qty));
+      const finalQtyC = (qtyC > 0 || qtyP > 0) ? qtyC : (rawQty || 1);
+      const finalQty = Math.max(0.01, (qtyC > 0 || qtyP > 0) ? (qtyC + qtyP) : (rawQty || 1));
+      return {
+        itemNo: String(it.itemNo || '').trim().slice(0, 30),
+        name: String(it.name || 'صنف').trim().slice(0, 80),
+        unit: String(it.unit || 'كرتون').trim().slice(0, 20),
+        qtyCarton: finalQtyC,
+        qtyPack: qtyP,
+        qty: finalQty,
+        price: Math.max(0, parseLocalizedNum(it.price) || 0),
+        discPct: Math.min(100, Math.max(0, parseLocalizedNum(it.discPct) || 0)),
+        expDate: normalizeExpiryDate(it.expDate || it.expiry || '')
+      };
+    });
+    window.tempInvoiceDiscount = Math.max(0, parseLocalizedNum(data.discount) || 0);
     const calcTotal = Math.round(parsed.reduce((s, it) => s + (it.qty * it.price), 0) * 100) / 100;
 
     if (context === 'purchase') {
@@ -3198,6 +3356,7 @@ function processDocCanvas(rawDataUrl, filter = 'orig', rot = 0, maxDim = 2200) {
         ctx.rotate((rot * Math.PI) / 180);
         ctx.drawImage(img, -sw / 2, -sh / 2, sw, sh);
         ctx.restore();
+
         if (filter === 'scan' || filter === 'bw' || filter === 'sharp') {
           const w = c.width, h = c.height;
           const imgData = ctx.getImageData(0, 0, w, h);
@@ -3348,7 +3507,7 @@ window.rotateDocImage = (context) => {
     if (context === 'purchase') { tempPurchaseImage = out; updatePurchasePreviewUI(); }
     else { tempImageData = out; updatePreviewUI(); }
     showToast('تم تدوير الصورة ↻');
-  }, 20);
+  }, 30);
 };
 
 window.clearDocImage = (context) => {
@@ -3913,6 +4072,7 @@ window.completeReminder = async (id) => {
   const r = state.reminders.find(x => x.id === id);
   if (r) { r.done = true; hasUnsavedBackup = true; await saveState(); scheduleGDriveAutoBackup(); updateBellBadge(); openRemindersModal(); }
 };
+
 window.openEditAccountModal = () => {
   if (!isWriteAllowed()) return;
   const acc = state.accounts.find(a => a.id === currentAccId); if (!acc) return;
@@ -3959,7 +4119,7 @@ window.deleteAccountPermanently = async (accId) => {
 window.openAddTxModal = (preAccId = null) => {
   if (!isWriteAllowed()) return;
   activeImageContext = 'tx';
-  tempImageData = null; tempInvoiceItems = []; tempInvoiceHandTotal = null;
+  tempImageData = null; tempInvoiceItems = []; tempInvoiceHandTotal = null; window.tempInvoiceDiscount = 0;
   window._savedTxModalSnapshot = null;
   const targetId = preAccId || currentAccId;
   activeTxAccId = targetId || null;
@@ -4030,9 +4190,20 @@ window.saveTx = async (type) => {
     }
   }
 
-  const cleanInv = tempInvoiceItems.filter(it => it && (it.name || it.price > 0)).map(it => ({
-    name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0)
-  }));
+  const cleanInv = tempInvoiceItems.filter(it => it && (it.name || it.price > 0)).map(it => {
+    const r = calcInvRow(it);
+    return {
+      itemNo: String(it.itemNo || '').slice(0, 30),
+      name: String(it.name || 'صنف').slice(0, 80),
+      unit: String(it.unit || 'كرتون').slice(0, 20),
+      qtyCarton: r.c,
+      qtyPack: r.p,
+      qty: Math.max(0.01, r.qty || 1),
+      price: Math.max(0, r.price),
+      discPct: r.discPct,
+      expDate: String(it.expDate || '').slice(0, 15)
+    };
+  });
 
   const newTxId = 'tx_' + Date.now() + '_' + Math.floor(Math.random()*999);
   state.transactions.push({
@@ -4045,7 +4216,7 @@ window.saveTx = async (type) => {
   if (cleanInv.length && type === 'debit') deductInventoryForItems(cleanInv, acc.curr);
 
   state.lifetimeTxCount = Math.max((state.lifetimeTxCount || 0) + 1, state.transactions.length);
-  hasUnsavedBackup = true; tempImageData = null; tempInvoiceItems = []; tempInvoiceHandTotal = null; activeTxAccId = null;
+  hasUnsavedBackup = true; tempImageData = null; tempInvoiceItems = []; tempInvoiceHandTotal = null; window.tempInvoiceDiscount = 0; activeTxAccId = null;
   window._savedTxModalSnapshot = null;
 
   await saveState(); scheduleGDriveAutoBackup();
@@ -4124,11 +4295,22 @@ window.updateTx = async (txId) => {
   tx.amountMinor = toMinor(amount); tx.type = document.getElementById('edType').value === 'credit' ? 'credit' : 'debit';
   tx.date = document.getElementById('edDate').value; tx.note = document.getElementById('edNote').value.trim().slice(0, 300);
   tx.image = isSafeImg(tempImageData) ? tempImageData : null;
-  const cleanInv = tempInvoiceItems.filter(it => it && (it.name || it.price > 0)).map(it => ({
-    name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0)
-  }));
+  const cleanInv = tempInvoiceItems.filter(it => it && (it.name || it.price > 0)).map(it => {
+    const r = calcInvRow(it);
+    return {
+      itemNo: String(it.itemNo || '').slice(0, 30),
+      name: String(it.name || 'صنف').slice(0, 80),
+      unit: String(it.unit || 'كرتون').slice(0, 20),
+      qtyCarton: r.c,
+      qtyPack: r.p,
+      qty: Math.max(0.01, r.qty || 1),
+      price: Math.max(0, r.price),
+      discPct: r.discPct,
+      expDate: String(it.expDate || '').slice(0, 15)
+    };
+  });
   tx.invoiceItems = cleanInv.length ? cleanInv : null;
-  tempImageData = null; tempInvoiceItems = []; tempInvoiceHandTotal = null; activeTxAccId = null;
+  tempImageData = null; tempInvoiceItems = []; tempInvoiceHandTotal = null; window.tempInvoiceDiscount = 0; activeTxAccId = null;
   window._savedTxModalSnapshot = null;
   const acc = state.accounts.find(a => a.id === tx.accId); if (acc) acc.updatedAt = Date.now();
   hasUnsavedBackup = true; await saveState(); scheduleGDriveAutoBackup(); navBack();
@@ -4261,7 +4443,7 @@ window.openBackupModal = () => {
   const accCount = state.accounts.filter(a => !a.deleted).length, txCount = state.transactions.filter(t => !t.deleted).length;
   showModal(`
     <h2>💾 حفظ ونقل نسخة احتياطية <button class="icon-btn" onclick="navBack()">✕</button></h2>
-    <div class="status-box">لديك حالياً <b>${accCount}</b> حساب و <b>${txCount}</b> عملية و <b>${(state.purchases || []).length}</b> فاتورة مشتريات.</div>
+    <div class="status-box">لديك حالياً <b>${accCount}</b> حساب و <b>${txCount}</b> عملية و <b>${(state.purchases || []).length}</b> فاتورة مشتريات و <b>${countAllSavedPhotos().total}</b> صورة فاتورة (تُحفظ وتُسترجع كاملة 100%).</div>
     <button class="btn-primary" style="margin-bottom:10px;background:#16a34a;" onclick="backupToGoogleDrive(false)">☁️ حفظ في Google Drive</button>
     <button class="btn-primary" style="margin-bottom:10px;" onclick="copyBackupToClipboard(true)">📋 نسخ كود النسخة (الأسرع للآيفون)</button>
     <button class="btn-sec" style="width:100%;" onclick="exportBackupFile(true)">📁 حفظ / مشاركة كملف JSON</button>
@@ -4321,7 +4503,17 @@ async function applyRestoredData(data) {
     accId: safeId(t.accId), amountMinor: Math.max(0, Math.round(t.amountMinor)),
     type: t.type === 'credit' ? 'credit' : 'debit', note: String(t.note || '').slice(0, 300),
     date: String(t.date || '').slice(0, 20), image: isSafeImg(t.image) ? t.image : null,
-    invoiceItems: Array.isArray(t.invoiceItems) ? t.invoiceItems.slice(0, 60).map(it => ({ name: String(it.name || 'صنف').slice(0, 80), qty: Math.max(0.01, Number(it.qty) || 1), price: Math.max(0, Number(it.price) || 0) })) : null,
+    invoiceItems: Array.isArray(t.invoiceItems) ? t.invoiceItems.slice(0, 80).map(it => ({
+      itemNo: String(it.itemNo || '').slice(0, 30),
+      name: String(it.name || 'صنف').slice(0, 80),
+      unit: String(it.unit || 'كرتون').slice(0, 20),
+      qtyCarton: Math.max(0, Number(it.qtyCarton ?? it.qty) || 0),
+      qtyPack: Math.max(0, Number(it.qtyPack) || 0),
+      qty: Math.max(0.01, Number(it.qty) || 1),
+      price: Math.max(0, Number(it.price) || 0),
+      discPct: Math.min(100, Math.max(0, Number(it.discPct) || 0)),
+      expDate: String(it.expDate || '').slice(0, 15)
+    })) : null,
     deleted: Boolean(t.deleted)
   }));
   if (Array.isArray(data.purchases)) {
